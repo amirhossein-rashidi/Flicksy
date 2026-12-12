@@ -35,6 +35,7 @@ import { handleNotifPrefsGet, handleNotifPrefsSet } from "./notify.js";
 import { handleFollowList } from "./followlist.js";
 import { handleBadgePin } from "./badges.js";
 import { handleRecap } from "./recap.js";
+import { handleCut } from "./cut.js";
 import {
   handleListFollow,
   handleListFollowers,
@@ -236,6 +237,9 @@ export default {
         }
         if (path === "/api/recap" && method === "GET") {
           return await handleRecap(url, env, user);
+        }
+        if (path === "/api/cut" && method === "GET") {
+          return await handleCut(url, env, user);
         }
         if (path === "/api/profile" && method === "GET") {
           return await handleProfile(url, env, user);
