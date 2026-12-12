@@ -22,7 +22,7 @@
 .fxset .round-btn {
   width: 34px; height: 34px;
   top: calc(14px + env(safe-area-inset-top));
-  background: transparent; border: 1px solid var(--border-soft);
+  background: var(--set-bg); border: 1px solid var(--border-soft);
   backdrop-filter: none; -webkit-backdrop-filter: none;
   color: var(--s-text);
 }
@@ -114,3 +114,150 @@
 .fxset .story-card { padding: 17px 17px 15px; border-bottom: 1px solid var(--divider); }
 .fxset .story-card p { margin: 0; font-size: 14.5px; line-height: 1.68; color: var(--s-text); }
 .fxset .s-tmdb { height: 20px; width: auto; display: block; }
+
+/* preview note at the top of pages that are not connected yet */
+.fxset .e-preview {
+  margin: 0 0 12px; padding: 8px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.45;
+  color: var(--accent-label); background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* account: the profile header is one tappable card */
+.fxset .e-card { margin-bottom: 14px; }
+.fxset .e-card .row { padding: 14px; min-height: 0; }
+.fxset .e-card .tt { display: block; font-size: 17px; font-weight: 700; line-height: 1.3; }
+.fxset .e-card .sub { display: block; font-size: 13.5px; color: var(--s-muted); line-height: 1.4; margin-top: 1px; }
+.fxset .e-av {
+  flex: 0 0 auto; width: 56px; height: 56px; border-radius: 50%; object-fit: cover;
+  background: linear-gradient(135deg, #8b5cf6, #4c3fd9); display: grid; place-items: center;
+  font-size: 22px; font-weight: 700; color: #fff;
+}
+.fxset .e-av.big { width: 76px; height: 76px; font-size: 30px; border: 4px solid var(--set-bg); }
+
+/* three-way choice (slim pill track, violet pill on the active one) */
+.fxset .e-seg { display: flex; gap: 2px; margin: 0; padding: 3px; border-radius: 999px; background: var(--card); }
+.fxset .e-seg button {
+  flex: 1; border: 0; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600;
+  color: var(--s-muted); background: transparent; border-radius: 999px; padding: 5px 8px; min-height: 32px;
+  display: flex; align-items: center; justify-content: center; transition: all .2s;
+}
+.fxset .e-seg button.active { background: var(--accent); color: #fff; }
+
+/* big buttons: slim violet pill and the red delete pill */
+.fxset .e-pill {
+  width: 100%; border: 0; cursor: pointer; font: inherit; font-size: 14.5px; font-weight: 600;
+  background: var(--accent); color: #fff; border-radius: 999px; padding: 0 20px; min-height: 44px;
+  margin-top: 22px; transition: background .15s, transform .1s;
+}
+.fxset .e-pill:active:not(:disabled) { background: color-mix(in srgb, var(--accent) 82%, #000); transform: scale(.985); }
+.fxset .e-pill:disabled { background: var(--btn-off); color: var(--s-faint); cursor: default; }
+.fxset .e-pillnote { text-align: center; font-size: 12.5px; color: var(--s-faint); line-height: 1.55; margin: 10px 8px 0; }
+.fxset .e-danger {
+  width: 100%; border: 0; cursor: pointer; font: inherit; font-size: 14.5px; font-weight: 600;
+  background: rgba(239, 68, 68, .12); color: #f87171; border-radius: 999px; padding: 0 18px; min-height: 44px;
+  transition: background .15s, transform .1s;
+}
+.fxset .e-danger:active { background: rgba(239, 68, 68, .22); transform: scale(.985); }
+
+/* confirm sheet */
+.fxset.e-modal {
+  position: fixed; inset: 0; z-index: 99; padding: 18px; background: rgba(5, 5, 15, .62);
+  display: grid; place-items: end center;
+}
+.fxset .e-modal-card { width: 100%; max-width: 520px; background: var(--card); color: var(--s-text); border-radius: 20px; padding: 18px; }
+.fxset .e-modal-card h3 { margin: 0 0 6px; font-size: 17px; font-weight: 700; }
+.fxset .e-modal-card p { margin: 0 0 16px; color: var(--s-muted); font-size: 13.5px; line-height: 1.6; }
+.fxset .e-modal-btns { display: flex; gap: 8px; }
+.fxset .e-modal-btns button {
+  flex: 1; cursor: pointer; font: inherit; font-size: 14.5px; font-weight: 600; border-radius: 999px;
+  padding: 0 14px; min-height: 44px; border: 0; transition: background .15s, transform .1s;
+}
+.fxset .e-modal-btns button:active { transform: scale(.985); }
+.fxset .e-modal-btns .e-cancel { background: var(--btn-off); color: var(--s-text); }
+.fxset .e-modal-btns .e-del { background: rgba(239, 68, 68, .16); color: #f87171; }
+
+/* edit profile: cover banner, avatar over it, then labeled separate boxes */
+.fxset .e-cover {
+  height: 148px; margin: 4px -16px 0; position: relative; overflow: hidden;
+  background:
+    radial-gradient(420px 200px at 82% 0%, rgba(167, 139, 250, .55), transparent 62%),
+    radial-gradient(360px 220px at 8% 115%, rgba(76, 195, 255, .28), transparent 60%),
+    linear-gradient(118deg, #241447 0%, #171730 52%, #0d0d24 100%);
+}
+.fxset .e-cover::before, .fxset .e-cover::after {
+  content: ""; position: absolute; inset-inline: 0; height: 14px;
+  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, .20) 0 10px, transparent 10px 26px);
+  background-size: 26px 7px; background-repeat: repeat-x; background-position: center; opacity: .5;
+}
+.fxset .e-cover::before { top: 9px; }
+.fxset .e-cover::after { bottom: 9px; }
+.fxset .e-beam {
+  position: absolute; top: -40%; inset-inline-end: 16%; width: 120px; height: 190%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .14), transparent 70%); transform: rotate(18deg); filter: blur(6px);
+}
+.fxset .e-avrow { display: flex; align-items: flex-end; gap: 12px; margin-top: -38px; position: relative; z-index: 1; padding-bottom: 2px; }
+.fxset .e-avwrap { position: relative; display: block; flex: 0 0 auto; }
+.fxset .e-cam {
+  position: absolute; bottom: 2px; inset-inline-end: 2px; width: 26px; height: 26px; border-radius: 50%;
+  border: 2.5px solid var(--set-bg); cursor: pointer; padding: 0; background: var(--card); color: var(--s-muted);
+  display: grid; place-items: center;
+}
+.fxset .e-cam svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fxset .e-fromtg {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border-soft); color: var(--s-muted);
+  font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 5px 12px; margin-bottom: 8px;
+}
+.fxset .e-fromtg svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.fxset .e-stack { display: grid; gap: 10px; }
+.fxset .e-stack:empty { display: none; }
+.fxset .e-box {
+  background: var(--card); border-radius: 14px; min-height: 52px; display: flex; align-items: center; gap: 12px;
+  padding: 0 14px; cursor: text; transition: box-shadow .15s;
+}
+.fxset .e-box:focus-within { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.fxset .e-box.locked { cursor: default; }
+.fxset .e-box .e-val { flex: 1; min-width: 0; font-size: 15px; color: var(--s-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fxset .e-box.locked .e-val { color: var(--s-muted); }
+.fxset .e-lock { flex: 0 0 auto; display: grid; place-items: center; color: var(--s-faint); }
+.fxset .e-lock svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.fxset .e-box.e-bio { display: block; padding: 12px 14px; }
+.fxset .e-bio textarea {
+  width: 100%; border: 0; background: transparent; color: var(--s-text); font: inherit; font-size: 15px;
+  line-height: 1.5; outline: none; resize: none; padding: 0; display: block;
+}
+.fxset .e-bio textarea::placeholder { color: var(--s-faint); }
+.fxset .e-count { display: block; text-align: end; margin-top: 2px; font-size: 12px; color: var(--s-faint); }
+.fxset .e-brand { flex: 0 0 auto; width: 22px; display: grid; place-items: center; color: var(--s-muted); transition: color .15s; }
+.fxset .e-brand svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fxset .e-social { direction: ltr; }
+.fxset .e-social:focus-within .e-brand { color: var(--accent-label); }
+.fxset .e-social input {
+  flex: 1; min-width: 0; border: 0; background: transparent; color: var(--s-text); font: inherit; font-size: 15px;
+  outline: none; padding: 0; direction: ltr; text-align: left;
+}
+.fxset .e-social input::placeholder { color: var(--s-faint); }
+.fxset .e-rm {
+  flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; border: 0; cursor: pointer; background: transparent;
+  color: var(--s-faint); display: grid; place-items: center; padding: 0;
+}
+.fxset .e-rm:active { background: var(--card-press); color: var(--s-text); }
+.fxset .e-rm svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; }
+.fxset button.e-box { width: 100%; border: 0; font: inherit; color: var(--s-text); text-align: start; cursor: pointer; }
+.fxset button.e-box:active { background: var(--card-press); }
+.fxset .e-addlink .e-brand, .fxset .e-addlink .e-val { color: var(--accent-label); font-weight: 600; }
+.fxset .e-addlink:disabled { cursor: default; opacity: .55; }
+.fxset .e-addlink:disabled .e-brand, .fxset .e-addlink:disabled .e-val { color: var(--s-faint); }
+.fxset .e-reorder .chev { flex: 0 0 auto; color: var(--s-faint); display: grid; place-items: center; }
+.fxset .e-reorder .chev svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] .fxset .e-reorder .chev svg { transform: scaleX(-1); }
+
+/* my characters: up to 3, dashed Add circle */
+.fxset .e-chars { display: flex; gap: 18px; padding: 4px 2px 0; }
+.fxset .e-char { width: 72px; text-align: center; background: none; border: 0; font: inherit; cursor: pointer; padding: 0; color: inherit; }
+.fxset .e-face {
+  position: relative; width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center;
+  color: var(--s-muted); background: transparent; border: 1.5px dashed var(--border-soft);
+}
+.fxset .e-face svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+.fxset .e-char:active .e-face { border-color: var(--accent); color: var(--accent-label); }
+.fxset .e-charname { display: block; margin-top: 7px; font-size: 12.5px; line-height: 1.35; color: var(--s-muted); }
