@@ -1,0 +1,60 @@
+/* Settings pages, new look (reference: flicksy-settings-sample.html).
+   Everything is scoped to .fxset, so the rest of the app is not affected. */
+.fxset {
+  --set-bg: #0c0c1e;
+  --card: #171730;
+  --card-press: #1e1e3d;
+  --divider: rgba(255, 255, 255, .07);
+  --s-text: #f3f3fa;
+  --s-muted: #9292ad;
+  --s-faint: #6d6d8c;
+  --border-soft: rgba(255, 255, 255, .16);
+  background: var(--set-bg);
+  color: var(--s-text);
+}
+
+/* back button (34px outlined circle) and page title (21px) */
+.fxset .round-btn {
+  width: 34px; height: 34px;
+  top: calc(14px + env(safe-area-inset-top));
+  background: transparent; border: 1px solid var(--border-soft);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  color: var(--s-text);
+}
+.fxset .round-btn svg { width: 17px; height: 17px; stroke-width: 2.2; }
+.fxset .fxp-body { padding: calc(56px + env(safe-area-inset-top)) 16px 32px; }
+.fxset .fxp-h1 { font-size: 21px; font-weight: 700; letter-spacing: -.2px; line-height: 1.25; margin: 0 0 12px; }
+
+/* grouped sections */
+.fxset .sec-label {
+  font-size: 11.5px; font-weight: 600; letter-spacing: 1.3px; color: var(--s-faint);
+  margin: 18px 4px 6px; text-transform: uppercase;
+}
+.fxset .sec-label:first-child { margin-top: 2px; }
+[dir="rtl"] .fxset .sec-label { letter-spacing: 0; font-size: 12.5px; text-transform: none; }
+.fxset .group { background: var(--card); border-radius: 14px; overflow: hidden; }
+.fxset .row {
+  width: 100%; display: flex; align-items: center; gap: 10px; text-align: start;
+  background: transparent; border: 0; cursor: pointer; color: var(--s-text);
+  font: inherit; padding: 0 14px; min-height: 48px; position: relative;
+  transition: background .15s;
+}
+.fxset .row:active { background: var(--card-press); }
+.fxset .row + .row::before {
+  content: ""; position: absolute; top: 0; inset-inline-start: 52px; inset-inline-end: 0;
+  height: 1px; background: var(--divider);
+}
+.fxset .chip {
+  --c: #8b5cf6;
+  flex: 0 0 auto; width: 28px; height: 28px; border-radius: 7px;
+  display: grid; place-items: center;
+  background: color-mix(in srgb, var(--c) 17%, transparent); color: var(--c);
+}
+.fxset .chip svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.fxset .row .tx { flex: 1; min-width: 0; }
+.fxset .row .tt { font-size: 15px; font-weight: 500; line-height: 1.3; letter-spacing: -.1px; }
+.fxset .row .val { font-size: 13px; color: var(--s-muted); flex: 0 0 auto; }
+.fxset .row .chev { flex: 0 0 auto; color: var(--s-faint); display: grid; place-items: center; }
+.fxset .row .chev svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] .fxset .row .chev.go svg { transform: scaleX(-1); }
+.fxset .sec-note { font-size: 12px; color: var(--s-faint); line-height: 1.55; margin: 7px 4px 0; }
