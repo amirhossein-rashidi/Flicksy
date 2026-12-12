@@ -2720,6 +2720,7 @@
   FX.openLanguage = openLanguageSheet;
   FX.openAbout = openAboutSheet;
   FX.languageName = languageName;
+  FX.setLanguage = setLanguage;
   FX.refreshLock = function () { syncLock(); tgBack(); };
   FX.pushBack = function (fn) { FX.backStack.push(fn); FX.refreshLock(); };
   FX.popBack = function (fn) {
