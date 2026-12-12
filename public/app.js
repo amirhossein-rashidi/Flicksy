@@ -2717,6 +2717,9 @@
   FX.goTab = goTab;
   FX.openSettings = openSettingsSheet;
   FX.openPage = openPage;
+  FX.openLanguage = openLanguageSheet;
+  FX.openAbout = openAboutSheet;
+  FX.languageName = languageName;
   FX.refreshLock = function () { syncLock(); tgBack(); };
   FX.pushBack = function (fn) { FX.backStack.push(fn); FX.refreshLock(); };
   FX.popBack = function (fn) {
