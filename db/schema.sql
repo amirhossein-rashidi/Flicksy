@@ -389,3 +389,15 @@ ALTER TABLE titles ADD COLUMN next_episode INTEGER;
 ALTER TABLE titles ADD COLUMN next_checked_at TEXT;
 
 INSERT INTO schema_version (version) SELECT 20 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 20);
+
+-- ===== Migration 21: The Director's Cut =====
+-- One row per year: everyone's total watch minutes (sorted), used for "you watched more than X% of Flicksy".
+-- It is rebuilt by the first request that finds it older than 12 hours (see src/cutconfig.js).
+CREATE TABLE IF NOT EXISTS cut_global (
+  year INTEGER PRIMARY KEY,
+  minutes_json TEXT NOT NULL,
+  users INTEGER NOT NULL,
+  built_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+INSERT INTO schema_version (version) SELECT 21 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 21);
