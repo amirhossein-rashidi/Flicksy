@@ -11,3 +11,10 @@ export const MOVIE_MIN = 100; // minutes counted for a movie without a runtime
 export const EPISODE_MIN = 40; // minutes counted for an episode without a runtime
 export const BINGE_MIN = 3; // fewest episodes of one show in one day that still counts as a binge
 export const BINGE_TYPE = 10; // episodes of one show in a day that make someone "The Marathoner"
+
+// ---- the message that goes to people (src/cutdm.js) ----
+export const DM_YEAR = 2026; // which year's cut the message is about
+export const DM_MODE = "off"; // "off" = nobody gets anything (the /cutdm test command still works); "live" = send to everyone who qualifies
+export const DM_SEND_AFTER = "2026-12-30T14:30:00Z"; // even in "live" mode nothing goes out before this moment (this one is 18:00 in Tehran)
+export const DM_BATCH = 6; // people handled per minute (the free plan allows about 50 requests per run, each person needs about 7)
+export const DM_PREVIEW_IDS = []; // Telegram ids allowed to use /cutdm. Empty list = everyone (they only ever get their own message)
