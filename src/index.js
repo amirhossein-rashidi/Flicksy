@@ -36,6 +36,7 @@ import { handleFollowList } from "./followlist.js";
 import { handleBadgePin } from "./badges.js";
 import { handleRecap } from "./recap.js";
 import { handleCut } from "./cut.js";
+import { runCutDm } from "./cutdm.js";
 import {
   handleListFollow,
   handleListFollowers,
@@ -69,6 +70,11 @@ function tooMany() {
 }
 
 export default {
+  // the cron trigger (wrangler.jsonc) calls this every minute; it does nothing unless the Director's Cut message is switched on
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runCutDm(env));
+  },
+
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
