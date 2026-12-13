@@ -152,7 +152,7 @@
       r.appendChild(val);
     }
     if (opts.control) r.appendChild(opts.control);
-    else if (tappable) {
+    else if (tappable && !opts.noChev) {
       var chev = el("span", opts.external ? "chev" : "chev go");
       chev.innerHTML = opts.external ? OUT : CHEV;
       r.appendChild(chev);
@@ -180,7 +180,7 @@
       }
       d.label = it.label ? it.label() : st("m_" + id);
       d.value = it.value ? it.value() : "";
-      d.soon = !!it.soon;
+      d.soon = !!(it.soon || it.preview);
       d.onTap = it.soon ? soonToast : function () { it.open(FX.me ? FX.me() : null); };
       return d;
     };
