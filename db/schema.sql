@@ -401,3 +401,17 @@ CREATE TABLE IF NOT EXISTS cut_global (
 );
 
 INSERT INTO schema_version (version) SELECT 21 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 21);
+
+-- The message about the Director's Cut: one row per person per year, so nobody can ever get it twice.
+-- status: queued -> sending -> sent | skipped_off (messages switched off) | skipped_few (not enough titles) | blocked (never started the bot) | failed
+CREATE TABLE IF NOT EXISTS cut_dm (
+  year INTEGER NOT NULL,
+  user_id INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'queued',
+  detail TEXT,
+  sent_at TEXT,
+  PRIMARY KEY (year, user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_cut_dm_queue ON cut_dm (year, status);
+
+INSERT INTO schema_version (version) SELECT 22 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 22);
