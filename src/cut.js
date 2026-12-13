@@ -148,7 +148,12 @@ export async function handleCut(url, env, user) {
   if (!(year >= C.FIRST_YEAR && year <= thisYear)) return json({ error: "bad_year" }, 400);
   let tz = parseInt(url.searchParams.get("tz") || "0", 10);
   if (!isFinite(tz)) tz = 0;
-  tz = Math.max(-840, Math.min(840, tz));
+  return json(await buildCut(env, user, year, tz));
+}
+
+// The whole answer as a plain object (the bot message in src/cutdm.js uses it too).
+export async function buildCut(env, user, year, tz) {
+  tz = Math.max(-840, Math.min(840, isFinite(tz) ? tz : 0));
   const shift = (tz >= 0 ? "+" : "-") + Math.abs(tz) + " minutes";
   const from = year + "-01-01";
   const to = year + "-12-31";
@@ -162,7 +167,7 @@ export async function handleCut(url, env, user) {
   const undated = (one(15) || { n: 0 }).n;
   const name = user.display_name || "";
   if (!total.titles || total.titles < C.MIN_TITLES) {
-    return json({ status: "not_enough_data", year: year, dated_titles: total.titles || 0, threshold: C.MIN_TITLES, undated_excluded_count: undated, user: { name: name } });
+    return ({ status: "not_enough_data", year: year, dated_titles: total.titles || 0, threshold: C.MIN_TITLES, undated_excluded_count: undated, user: { name: name } });
   }
 
   // numbers
@@ -261,7 +266,7 @@ export async function handleCut(url, env, user) {
   });
   const percentile = await percentileOf(env, year, from, to, minutes);
 
-  return json({
+  return ({
     status: "ok",
     year: year,
     user: { name: name },
