@@ -4,6 +4,7 @@ import { searchCards, loadCard, supportedLang } from "./titlecard.js";
 import { handleBackupSend } from "./backup.js";
 import { LANGS, S, ABOUT, DESC, CMDS } from "./bottext.js";
 import { sendHelp } from "./botrich.js";
+import { sendCutPreview } from "./cutdm.js";
 
 const APP_URL = "https://flicksy.rashidi-a96.workers.dev/";
 function s(lang, key, params) {
@@ -147,14 +148,19 @@ async function show(env, target, chatId, view) {
 
 // ---------- entry points ----------
 
-// A command (/start, /menu, /search, /lists, /settings, /app). Returns true when it was one of ours.
+// A command (/start, /menu, /search, /lists, /settings, /app, and the hidden /cutdm). Returns true when it was one of ours.
 export async function handleMenuCommand(env, message, user, lang) {
   const text = message.text || "";
-  const m = /^\/(start|help|menu|search|lists|settings|app)(@\w+)?(\s|$)/i.exec(text);
+  const m = /^\/(start|help|menu|search|lists|settings|app|cutdm)(@\w+)?(\s|$)/i.exec(text);
   if (!m) return false;
   const cmd = m[1].toLowerCase();
   const chatId = message.chat.id;
 
+  if (cmd === "cutdm") {
+    // not in the command list on purpose: a preview of the Director's Cut message, sent only to the person who asks
+    await sendCutPreview(env, message, user);
+    return true;
+  }
   if (cmd === "app") {
     await tg(env, "sendMessage", { chat_id: chatId, text: "🎬", reply_markup: { inline_keyboard: [[appButton(lang)]] } });
     return true;
