@@ -1,0 +1,677 @@
+// Settings: Account and Edit profile pages, new look. This is the design preview: the controls respond,
+// but nothing is saved yet (the "Soon" tag on the Account row says so). The real data (email, birth year,
+// country, gender, bio, links) gets connected in a later step.
+// Needs settings.js (FX.set).
+(function () {
+  "use strict";
+
+  var FX = window.FX;
+  if (!FX || !FX.set || !window.I18N) return;
+  var S = FX.set;
+  var el = FX.el;
+  var st = S.st;
+
+  S.addStrings({
+  "en": {
+    "ac_title": "Account",
+    "ac_connected": "Connected with Telegram",
+    "ac_email": "Email",
+    "ac_birth": "Birth year",
+    "ac_country": "Country",
+    "ac_gender": "Gender",
+    "ac_woman": "Woman",
+    "ac_man": "Man",
+    "ac_other": "Other",
+    "ac_identity": "Identity",
+    "ac_fid": "Flicksy ID",
+    "ac_tg": "Telegram",
+    "ac_conn": "Connected",
+    "ac_idnote": "Tap your Flicksy ID to copy it for friends. Your Telegram username is kept for search, so people can find you by it too.",
+    "ac_delete": "Delete account",
+    "ac_delnote": "Deleting your account permanently removes your watch history, lists and profile. This can't be undone.",
+    "ac_deltitle": "Delete your account?",
+    "ac_delbody": "Your watch history, lists and profile will be permanently removed. This can't be undone.",
+    "ac_cancel": "Cancel",
+    "ac_delbtn": "Delete",
+    "ac_copied": "Copied",
+    "ac_unset": "Not set",
+    "pv_note": "Preview. Saving is coming soon.",
+    "ep_title": "Edit profile",
+    "ep_fromtg": "From Telegram",
+    "ep_name": "Display name",
+    "ep_handle": "Handle",
+    "ep_lock": "Your name, handle and photo come from Telegram. You can change them on flicksy.cv, and they'll sync here.",
+    "ep_bio": "Bio",
+    "ep_bioph": "Tell people what you love watching…",
+    "ep_social": "Social links",
+    "ep_addlink": "Add link",
+    "ep_alllinks": "All links added",
+    "ep_socialnote": "Add the places people can find you. Only the links you fill in are shown.",
+    "ep_showsoc": "Show social links on profile",
+    "ep_chars": "My characters",
+    "ep_charsnote": "Choose up to 3 characters that feel like you.",
+    "ep_add": "Add",
+    "ep_sections": "Profile sections",
+    "ep_reorder": "Reorder sections",
+    "ep_save": "Save changes",
+    "ep_savenote": "Your bio and links appear on your public profile."
+  },
+  "fa": {
+    "ac_title": "حساب کاربری",
+    "ac_connected": "وصل‌شده با تلگرام",
+    "ac_email": "ایمیل",
+    "ac_birth": "سال تولد",
+    "ac_country": "کشور",
+    "ac_gender": "جنسیت",
+    "ac_woman": "زن",
+    "ac_man": "مرد",
+    "ac_other": "دیگر",
+    "ac_identity": "هویت",
+    "ac_fid": "آیدی Flicksy",
+    "ac_tg": "تلگرام",
+    "ac_conn": "وصل است",
+    "ac_idnote": "روی آیدی Flicksy بزن تا برای دوستات کپی بشه. یوزرنیم تلگرامت هم برای جستجو نگه داشته می‌شه و آدم‌ها با اون هم پیدات می‌کنن.",
+    "ac_delete": "حذف اکانت",
+    "ac_delnote": "با حذف اکانت، تاریخچه‌ی تماشا، لیست‌ها و پروفایلت برای همیشه پاک می‌شن. برگشتی نداره.",
+    "ac_deltitle": "اکانتت حذف بشه؟",
+    "ac_delbody": "تاریخچه‌ی تماشا، لیست‌ها و پروفایلت برای همیشه پاک می‌شن. برگشتی نداره.",
+    "ac_cancel": "انصراف",
+    "ac_delbtn": "حذف",
+    "ac_copied": "کپی شد",
+    "ac_unset": "ثبت نشده",
+    "pv_note": "پیش‌نمایش. ذخیره‌کردن به‌زودی میاد.",
+    "ep_title": "ویرایش پروفایل",
+    "ep_fromtg": "از تلگرام",
+    "ep_name": "نام نمایشی",
+    "ep_handle": "هندل",
+    "ep_lock": "اسم، هندل و عکست از تلگرام میاد. می‌تونی توی flicksy.cv عوضشون کنی و اینجا سینک می‌شن.",
+    "ep_bio": "بیو",
+    "ep_bioph": "به بقیه بگو دوست داری چی ببینی…",
+    "ep_social": "لینک‌های اجتماعی",
+    "ep_addlink": "افزودن لینک",
+    "ep_alllinks": "همه‌ی لینک‌ها اضافه شد",
+    "ep_socialnote": "جاهایی که آدم‌ها می‌تونن پیدات کنن رو اضافه کن. فقط لینک‌هایی که پر کنی نشون داده می‌شه.",
+    "ep_showsoc": "نمایش لینک‌های اجتماعی توی پروفایل",
+    "ep_chars": "شخصیت‌های من",
+    "ep_charsnote": "تا ۳ شخصیت که حس می‌کنی شبیه خودتن رو انتخاب کن.",
+    "ep_add": "افزودن",
+    "ep_sections": "بخش‌های پروفایل",
+    "ep_reorder": "مرتب‌کردن بخش‌ها",
+    "ep_save": "ذخیره‌ی تغییرات",
+    "ep_savenote": "بیو و لینک‌هات توی پروفایل عمومیت نشون داده می‌شن."
+  },
+  "ar": {
+    "ac_title": "الحساب",
+    "ac_connected": "متصل عبر تيليجرام",
+    "ac_email": "البريد الإلكتروني",
+    "ac_birth": "سنة الميلاد",
+    "ac_country": "الدولة",
+    "ac_gender": "الجنس",
+    "ac_woman": "أنثى",
+    "ac_man": "ذكر",
+    "ac_other": "آخر",
+    "ac_identity": "الهوية",
+    "ac_fid": "معرّف Flicksy",
+    "ac_tg": "تيليجرام",
+    "ac_conn": "متصل",
+    "ac_idnote": "اضغط على معرّف Flicksy لنسخه ومشاركته مع أصدقائك. يُحفظ اسم المستخدم في تيليجرام للبحث، فيمكن العثور عليك به أيضًا.",
+    "ac_delete": "حذف الحساب",
+    "ac_delnote": "حذف حسابك يزيل سجل المشاهدة والقوائم وملفك الشخصي نهائيًا. لا يمكن التراجع.",
+    "ac_deltitle": "حذف حسابك؟",
+    "ac_delbody": "سيتم حذف سجل المشاهدة والقوائم وملفك الشخصي نهائيًا. لا يمكن التراجع.",
+    "ac_cancel": "إلغاء",
+    "ac_delbtn": "حذف",
+    "ac_copied": "تم النسخ",
+    "ac_unset": "غير محدد",
+    "pv_note": "معاينة. الحفظ قريبًا.",
+    "ep_title": "تعديل الملف الشخصي",
+    "ep_fromtg": "من تيليجرام",
+    "ep_name": "الاسم المعروض",
+    "ep_handle": "المعرّف",
+    "ep_lock": "اسمك ومعرّفك وصورتك تأتي من تيليجرام. يمكنك تغييرها في flicksy.cv وستتزامن هنا.",
+    "ep_bio": "نبذة",
+    "ep_bioph": "أخبر الناس بما تحب مشاهدته…",
+    "ep_social": "الروابط الاجتماعية",
+    "ep_addlink": "إضافة رابط",
+    "ep_alllinks": "تمت إضافة كل الروابط",
+    "ep_socialnote": "أضف الأماكن التي يمكن للناس إيجادك فيها. تظهر الروابط التي تملؤها فقط.",
+    "ep_showsoc": "إظهار الروابط الاجتماعية في الملف",
+    "ep_chars": "شخصياتي",
+    "ep_charsnote": "اختر حتى 3 شخصيات تشبهك.",
+    "ep_add": "إضافة",
+    "ep_sections": "أقسام الملف الشخصي",
+    "ep_reorder": "إعادة ترتيب الأقسام",
+    "ep_save": "حفظ التغييرات",
+    "ep_savenote": "تظهر نبذتك وروابطك في ملفك العام."
+  },
+  "tr": {
+    "ac_title": "Hesap",
+    "ac_connected": "Telegram ile bağlı",
+    "ac_email": "E-posta",
+    "ac_birth": "Doğum yılı",
+    "ac_country": "Ülke",
+    "ac_gender": "Cinsiyet",
+    "ac_woman": "Kadın",
+    "ac_man": "Erkek",
+    "ac_other": "Diğer",
+    "ac_identity": "Kimlik",
+    "ac_fid": "Flicksy ID",
+    "ac_tg": "Telegram",
+    "ac_conn": "Bağlı",
+    "ac_idnote": "Flicksy ID'ne dokunup arkadaşların için kopyala. Telegram kullanıcı adın arama için saklanır, insanlar seni onunla da bulabilir.",
+    "ac_delete": "Hesabı sil",
+    "ac_delnote": "Hesabını silmek izleme geçmişini, listelerini ve profilini kalıcı olarak kaldırır. Bu geri alınamaz.",
+    "ac_deltitle": "Hesabın silinsin mi?",
+    "ac_delbody": "İzleme geçmişin, listelerin ve profilin kalıcı olarak kaldırılacak. Bu geri alınamaz.",
+    "ac_cancel": "Vazgeç",
+    "ac_delbtn": "Sil",
+    "ac_copied": "Kopyalandı",
+    "ac_unset": "Ayarlanmadı",
+    "pv_note": "Önizleme. Kaydetme yakında.",
+    "ep_title": "Profili düzenle",
+    "ep_fromtg": "Telegram'dan",
+    "ep_name": "Görünen ad",
+    "ep_handle": "Kullanıcı adı",
+    "ep_lock": "Adın, kullanıcı adın ve fotoğrafın Telegram'dan gelir. flicksy.cv'de değiştirebilirsin, burada eşitlenir.",
+    "ep_bio": "Biyografi",
+    "ep_bioph": "İnsanlara izlemeyi sevdiklerini anlat…",
+    "ep_social": "Sosyal bağlantılar",
+    "ep_addlink": "Bağlantı ekle",
+    "ep_alllinks": "Tüm bağlantılar eklendi",
+    "ep_socialnote": "İnsanların seni bulabileceği yerleri ekle. Yalnızca doldurduğun bağlantılar gösterilir.",
+    "ep_showsoc": "Sosyal bağlantıları profilde göster",
+    "ep_chars": "Karakterlerim",
+    "ep_charsnote": "Sana benzeyen en fazla 3 karakter seç.",
+    "ep_add": "Ekle",
+    "ep_sections": "Profil bölümleri",
+    "ep_reorder": "Bölümleri yeniden sırala",
+    "ep_save": "Değişiklikleri kaydet",
+    "ep_savenote": "Biyografin ve bağlantıların herkese açık profilinde görünür."
+  },
+  "ru": {
+    "ac_title": "Аккаунт",
+    "ac_connected": "Подключён через Telegram",
+    "ac_email": "Эл. почта",
+    "ac_birth": "Год рождения",
+    "ac_country": "Страна",
+    "ac_gender": "Пол",
+    "ac_woman": "Женщина",
+    "ac_man": "Мужчина",
+    "ac_other": "Другое",
+    "ac_identity": "Личность",
+    "ac_fid": "Flicksy ID",
+    "ac_tg": "Telegram",
+    "ac_conn": "Подключён",
+    "ac_idnote": "Нажми на Flicksy ID, чтобы скопировать для друзей. Твой username в Telegram сохраняется для поиска, так что тебя найдут и по нему.",
+    "ac_delete": "Удалить аккаунт",
+    "ac_delnote": "Удаление аккаунта навсегда стирает историю просмотров, списки и профиль. Это нельзя отменить.",
+    "ac_deltitle": "Удалить аккаунт?",
+    "ac_delbody": "История просмотров, списки и профиль будут удалены навсегда. Это нельзя отменить.",
+    "ac_cancel": "Отмена",
+    "ac_delbtn": "Удалить",
+    "ac_copied": "Скопировано",
+    "ac_unset": "Не указано",
+    "pv_note": "Предпросмотр. Сохранение скоро появится.",
+    "ep_title": "Редактировать профиль",
+    "ep_fromtg": "Из Telegram",
+    "ep_name": "Отображаемое имя",
+    "ep_handle": "Имя пользователя",
+    "ep_lock": "Имя, username и фото берутся из Telegram. Их можно изменить на flicksy.cv, и они синхронизируются здесь.",
+    "ep_bio": "О себе",
+    "ep_bioph": "Расскажи, что любишь смотреть…",
+    "ep_social": "Соцсети",
+    "ep_addlink": "Добавить ссылку",
+    "ep_alllinks": "Все ссылки добавлены",
+    "ep_socialnote": "Добавь места, где тебя можно найти. Показываются только заполненные ссылки.",
+    "ep_showsoc": "Показывать соцсети в профиле",
+    "ep_chars": "Мои персонажи",
+    "ep_charsnote": "Выбери до 3 персонажей, похожих на тебя.",
+    "ep_add": "Добавить",
+    "ep_sections": "Разделы профиля",
+    "ep_reorder": "Изменить порядок разделов",
+    "ep_save": "Сохранить изменения",
+    "ep_savenote": "Раздел «О себе» и ссылки видны в твоём публичном профиле."
+  },
+  "es": {
+    "ac_title": "Cuenta",
+    "ac_connected": "Conectado con Telegram",
+    "ac_email": "Correo",
+    "ac_birth": "Año de nacimiento",
+    "ac_country": "País",
+    "ac_gender": "Género",
+    "ac_woman": "Mujer",
+    "ac_man": "Hombre",
+    "ac_other": "Otro",
+    "ac_identity": "Identidad",
+    "ac_fid": "ID de Flicksy",
+    "ac_tg": "Telegram",
+    "ac_conn": "Conectado",
+    "ac_idnote": "Toca tu ID de Flicksy para copiarlo y compartirlo. Tu usuario de Telegram se guarda para la búsqueda, así que también pueden encontrarte con él.",
+    "ac_delete": "Eliminar cuenta",
+    "ac_delnote": "Eliminar tu cuenta borra para siempre tu historial, listas y perfil. No se puede deshacer.",
+    "ac_deltitle": "¿Eliminar tu cuenta?",
+    "ac_delbody": "Tu historial, listas y perfil se borrarán para siempre. No se puede deshacer.",
+    "ac_cancel": "Cancelar",
+    "ac_delbtn": "Eliminar",
+    "ac_copied": "Copiado",
+    "ac_unset": "Sin definir",
+    "pv_note": "Vista previa. Guardar llegará pronto.",
+    "ep_title": "Editar perfil",
+    "ep_fromtg": "De Telegram",
+    "ep_name": "Nombre visible",
+    "ep_handle": "Usuario",
+    "ep_lock": "Tu nombre, usuario y foto vienen de Telegram. Puedes cambiarlos en flicksy.cv y se sincronizarán aquí.",
+    "ep_bio": "Bio",
+    "ep_bioph": "Cuenta qué te encanta ver…",
+    "ep_social": "Enlaces sociales",
+    "ep_addlink": "Añadir enlace",
+    "ep_alllinks": "Todos los enlaces añadidos",
+    "ep_socialnote": "Añade dónde pueden encontrarte. Solo se muestran los enlaces que rellenes.",
+    "ep_showsoc": "Mostrar enlaces sociales en el perfil",
+    "ep_chars": "Mis personajes",
+    "ep_charsnote": "Elige hasta 3 personajes que se parezcan a ti.",
+    "ep_add": "Añadir",
+    "ep_sections": "Secciones del perfil",
+    "ep_reorder": "Reordenar secciones",
+    "ep_save": "Guardar cambios",
+    "ep_savenote": "Tu bio y tus enlaces aparecen en tu perfil público."
+  },
+  "fr": {
+    "ac_title": "Compte",
+    "ac_connected": "Connecté avec Telegram",
+    "ac_email": "E-mail",
+    "ac_birth": "Année de naissance",
+    "ac_country": "Pays",
+    "ac_gender": "Genre",
+    "ac_woman": "Femme",
+    "ac_man": "Homme",
+    "ac_other": "Autre",
+    "ac_identity": "Identité",
+    "ac_fid": "ID Flicksy",
+    "ac_tg": "Telegram",
+    "ac_conn": "Connecté",
+    "ac_idnote": "Touche ton ID Flicksy pour le copier pour tes amis. Ton nom d'utilisateur Telegram est gardé pour la recherche : on peut aussi te trouver avec.",
+    "ac_delete": "Supprimer le compte",
+    "ac_delnote": "Supprimer ton compte efface définitivement ton historique, tes listes et ton profil. C'est irréversible.",
+    "ac_deltitle": "Supprimer ton compte ?",
+    "ac_delbody": "Ton historique, tes listes et ton profil seront définitivement supprimés. C'est irréversible.",
+    "ac_cancel": "Annuler",
+    "ac_delbtn": "Supprimer",
+    "ac_copied": "Copié",
+    "ac_unset": "Non défini",
+    "pv_note": "Aperçu. L'enregistrement arrive bientôt.",
+    "ep_title": "Modifier le profil",
+    "ep_fromtg": "Depuis Telegram",
+    "ep_name": "Nom affiché",
+    "ep_handle": "Identifiant",
+    "ep_lock": "Ton nom, ton identifiant et ta photo viennent de Telegram. Tu peux les changer sur flicksy.cv, ils se synchroniseront ici.",
+    "ep_bio": "Bio",
+    "ep_bioph": "Dis ce que tu aimes regarder…",
+    "ep_social": "Liens sociaux",
+    "ep_addlink": "Ajouter un lien",
+    "ep_alllinks": "Tous les liens sont ajoutés",
+    "ep_socialnote": "Ajoute les endroits où l'on peut te trouver. Seuls les liens renseignés sont affichés.",
+    "ep_showsoc": "Afficher les liens sociaux sur le profil",
+    "ep_chars": "Mes personnages",
+    "ep_charsnote": "Choisis jusqu'à 3 personnages qui te ressemblent.",
+    "ep_add": "Ajouter",
+    "ep_sections": "Sections du profil",
+    "ep_reorder": "Réorganiser les sections",
+    "ep_save": "Enregistrer les modifications",
+    "ep_savenote": "Ta bio et tes liens apparaissent sur ton profil public."
+  },
+  "de": {
+    "ac_title": "Konto",
+    "ac_connected": "Mit Telegram verbunden",
+    "ac_email": "E-Mail",
+    "ac_birth": "Geburtsjahr",
+    "ac_country": "Land",
+    "ac_gender": "Geschlecht",
+    "ac_woman": "Frau",
+    "ac_man": "Mann",
+    "ac_other": "Andere",
+    "ac_identity": "Identität",
+    "ac_fid": "Flicksy-ID",
+    "ac_tg": "Telegram",
+    "ac_conn": "Verbunden",
+    "ac_idnote": "Tippe auf deine Flicksy-ID, um sie für Freunde zu kopieren. Dein Telegram-Benutzername bleibt für die Suche erhalten, sodass man dich auch damit findet.",
+    "ac_delete": "Konto löschen",
+    "ac_delnote": "Beim Löschen deines Kontos werden Verlauf, Listen und Profil dauerhaft entfernt. Das lässt sich nicht rückgängig machen.",
+    "ac_deltitle": "Konto löschen?",
+    "ac_delbody": "Dein Verlauf, deine Listen und dein Profil werden dauerhaft entfernt. Das lässt sich nicht rückgängig machen.",
+    "ac_cancel": "Abbrechen",
+    "ac_delbtn": "Löschen",
+    "ac_copied": "Kopiert",
+    "ac_unset": "Nicht festgelegt",
+    "pv_note": "Vorschau. Speichern kommt bald.",
+    "ep_title": "Profil bearbeiten",
+    "ep_fromtg": "Von Telegram",
+    "ep_name": "Anzeigename",
+    "ep_handle": "Handle",
+    "ep_lock": "Name, Handle und Foto kommen von Telegram. Du kannst sie auf flicksy.cv ändern, sie werden hier synchronisiert.",
+    "ep_bio": "Bio",
+    "ep_bioph": "Erzähl, was du gern schaust…",
+    "ep_social": "Social Links",
+    "ep_addlink": "Link hinzufügen",
+    "ep_alllinks": "Alle Links hinzugefügt",
+    "ep_socialnote": "Füge hinzu, wo man dich finden kann. Nur ausgefüllte Links werden angezeigt.",
+    "ep_showsoc": "Social Links im Profil zeigen",
+    "ep_chars": "Meine Charaktere",
+    "ep_charsnote": "Wähle bis zu 3 Charaktere, die zu dir passen.",
+    "ep_add": "Hinzufügen",
+    "ep_sections": "Profilbereiche",
+    "ep_reorder": "Bereiche neu anordnen",
+    "ep_save": "Änderungen speichern",
+    "ep_savenote": "Deine Bio und Links erscheinen in deinem öffentlichen Profil."
+  }
+});
+
+  function ic(inner) { return '<svg viewBox="0 0 24 24">' + inner + "</svg>"; }
+  var I = {
+    mail: ic('<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/>'),
+    cake: ic('<rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3.5v4"/><path d="M16 3.5v4"/>'),
+    pin: ic('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
+    hash: ic('<path d="M9 4L7.5 20"/><path d="M16.5 4L15 20"/><path d="M4.5 9h16"/><path d="M3.5 15h16"/>'),
+    tg: ic('<path d="M21 3L10.2 13.8"/><path d="M21 3l-6.8 18-3.9-7.2L3 9.9 21 3z"/>'),
+    lock: ic('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+    cam: ic('<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.2-1.8h6.2L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.2"/>'),
+    x: ic('<path d="M6 6l12 12M18 6L6 18"/>'),
+    plus: ic('<path d="M12 5v14M5 12h14"/>'),
+    link: ic('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+    order: ic('<path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>')
+  };
+
+  var COLORS = { mail: "#5b9dff", cake: "#ffb84d", pin: "#3ecf8e", hash: "#8b7cff", tg: "#4cc3ff" };
+
+  // Social networks the user can add, in the order they drop in.
+  var NETS = {
+    instagram: { name: "Instagram", ph: "@username", icon: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor" stroke="none"/>' },
+    x: { name: "X", ph: "@username", icon: '<path d="M4 4l16 16"/><path d="M20 4L4 20"/>' },
+    telegram: { name: "Telegram", ph: "@username", icon: '<path d="M21 3L10.2 13.8"/><path d="M21 3l-6.8 18-3.9-7.2L3 9.9 21 3z"/>' },
+    letterboxd: { name: "Letterboxd", ph: "@username", icon: '<circle cx="6.5" cy="12" r="3.6"/><circle cx="12" cy="12" r="3.6"/><circle cx="17.5" cy="12" r="3.6"/>' },
+    tiktok: { name: "TikTok", ph: "@username", icon: '<path d="M10 18V5l9-2v11"/><circle cx="6.8" cy="18" r="3.2"/><circle cx="15.8" cy="14" r="3.2"/>' },
+    youtube: { name: "YouTube", ph: "@username", icon: '<rect x="2.8" y="6" width="18.4" height="12" rx="3.5"/><path d="M10.2 9.4l5 2.6-5 2.6z" fill="currentColor" stroke="none"/>' },
+    website: { name: "Website", ph: "yourwebsite.com", icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.4 2.5 3.6 5.6 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.6-3.6-9S9.6 5.5 12 3z"/>' }
+  };
+  var NET_ORDER = ["instagram", "x", "telegram", "letterboxd", "tiktok", "youtube", "website"];
+
+  function avatar(me, cls) {
+    if (me && me.photo_url) {
+      var img = el("img", cls);
+      img.src = me.photo_url;
+      img.alt = "";
+      return img;
+    }
+    return el("div", cls, ((me && me.display_name) || "F").charAt(0).toUpperCase());
+  }
+
+  function flicksyId(me) {
+    var id = me && me.public_id ? String(me.public_id) : "";
+    return id.replace(/(\d{4})(?=\d)/g, "$1 ");
+  }
+
+  function copyText(text) {
+    function legacy() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(legacy);
+        return;
+      }
+    } catch (e) {}
+    legacy();
+  }
+
+  function previewNote() { return el("p", "e-preview", st("pv_note")); }
+
+  // Three-way choice (gender). Local only for now.
+  function seg(options, active, onChange) {
+    var box = el("div", "e-seg");
+    box.setAttribute("role", "group");
+    options.forEach(function (o) {
+      var b = FX.button(o.key === active ? "active" : "", null, function () {
+        FX.haptic();
+        Array.prototype.forEach.call(box.children, function (c) { c.classList.remove("active"); c.setAttribute("aria-pressed", "false"); });
+        b.classList.add("active");
+        b.setAttribute("aria-pressed", "true");
+        if (onChange) onChange(o.key);
+      });
+      b.textContent = o.label;
+      b.setAttribute("aria-pressed", o.key === active ? "true" : "false");
+      box.appendChild(b);
+    });
+    return box;
+  }
+
+  // Delete account: only the confirm sheet for now, the button on it does nothing yet.
+  function confirmDelete() {
+    var ov = el("div", "fxset e-modal");
+    var card = el("div", "e-modal-card");
+    card.appendChild(el("h3", "", st("ac_deltitle")));
+    card.appendChild(el("p", "", st("ac_delbody")));
+    var btns = el("div", "e-modal-btns");
+    function close() { ov.remove(); FX.popBack(close); }
+    var cancel = FX.button("e-cancel", null, close);
+    cancel.textContent = st("ac_cancel");
+    var del = FX.button("e-del", null, function () { close(); S.soonToast(); });
+    del.textContent = st("ac_delbtn");
+    btns.appendChild(cancel);
+    btns.appendChild(del);
+    card.appendChild(btns);
+    ov.appendChild(card);
+    ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    document.body.appendChild(ov);
+    FX.pushBack(close);
+  }
+
+  // ---------- Account ----------
+  function openAccount(me) {
+    S.page(st("ac_title"), function (body) {
+      body.appendChild(previewNote());
+
+      var card = S.group("e-card");
+      var prof = FX.button("row e-profile", null, function () { FX.haptic(); openEditProfile(me); });
+      prof.appendChild(avatar(me, "e-av"));
+      var tx = el("span", "tx");
+      tx.appendChild(el("span", "tt", (me && me.display_name) || "Flicksy"));
+      tx.appendChild(el("span", "sub", st("ac_connected")));
+      prof.appendChild(tx);
+      var chev = el("span", "chev go");
+      chev.innerHTML = S.CHEV;
+      prof.appendChild(chev);
+      card.appendChild(prof);
+      body.appendChild(card);
+
+      var info = S.group();
+      [["mail", "ac_email"], ["cake", "ac_birth"], ["pin", "ac_country"]].forEach(function (r) {
+        info.appendChild(S.row({ label: st(r[1]), value: st("ac_unset"), icon: I[r[0]], color: COLORS[r[0]], onTap: S.soonToast }));
+      });
+      body.appendChild(info);
+
+      body.appendChild(S.label(st("ac_gender")));
+      body.appendChild(seg([{ key: "woman", label: st("ac_woman") }, { key: "man", label: st("ac_man") }, { key: "other", label: st("ac_other") }], ""));
+
+      body.appendChild(S.label(st("ac_identity")));
+      var idg = S.group();
+      var fid = flicksyId(me);
+      idg.appendChild(S.row({
+        label: st("ac_fid"), value: fid, ltr: true, noChev: true, icon: I.hash, color: COLORS.hash,
+        onTap: function () { if (!fid) return; copyText(fid.replace(/\s/g, "")); FX.toast(st("ac_copied") + ": \u2066" + fid + "\u2069"); }
+      }));
+      var tgRow = S.row({ label: st("ac_tg"), value: st("ac_conn"), icon: I.tg, color: COLORS.tg });
+      idg.appendChild(tgRow);
+      body.appendChild(idg);
+      body.appendChild(S.note(st("ac_idnote")));
+
+      var del = FX.button("e-danger", null, confirmDelete);
+      del.textContent = st("ac_delete");
+      del.style.marginTop = "18px";
+      body.appendChild(del);
+      body.appendChild(S.note(st("ac_delnote")));
+    });
+  }
+
+  // ---------- Edit profile ----------
+  function lockedBox(text, ltr) {
+    var b = el("div", "e-box locked");
+    if (ltr) b.setAttribute("dir", "ltr");
+    b.appendChild(el("span", "e-val", text));
+    var lk = el("span", "e-lock");
+    lk.innerHTML = I.lock;
+    b.appendChild(lk);
+    return b;
+  }
+
+  function openEditProfile(me) {
+    S.page(st("ep_title"), function (body) {
+      body.appendChild(previewNote());
+
+      var dirty = false;
+      var save = FX.button("e-pill", null, function () { S.soonToast(); });
+      save.textContent = st("ep_save");
+      save.disabled = true;
+      function markDirty() { if (!dirty) { dirty = true; save.disabled = false; } }
+
+      var cover = el("div", "e-cover");
+      cover.setAttribute("aria-hidden", "true");
+      cover.appendChild(el("span", "e-beam"));
+      body.appendChild(cover);
+
+      var row = el("div", "e-avrow");
+      var wrap = el("span", "e-avwrap");
+      wrap.appendChild(avatar(me, "e-av big"));
+      var cam = FX.button("e-cam", null, S.soonToast);
+      cam.innerHTML = I.cam;
+      cam.setAttribute("aria-label", st("ep_fromtg"));
+      wrap.appendChild(cam);
+      row.appendChild(wrap);
+      var from = el("span", "e-fromtg");
+      from.innerHTML = I.tg;
+      from.appendChild(el("span", "", st("ep_fromtg")));
+      row.appendChild(from);
+      body.appendChild(row);
+
+      body.appendChild(S.label(st("ep_name")));
+      body.appendChild(lockedBox((me && me.display_name) || "—"));
+      body.appendChild(S.label(st("ep_handle")));
+      body.appendChild(lockedBox(me && me.username ? "@" + me.username : "—", true));
+      body.appendChild(S.note(st("ep_lock")));
+
+      // bio
+      body.appendChild(S.label(st("ep_bio")));
+      var bioBox = el("label", "e-box e-bio");
+      var ta = document.createElement("textarea");
+      ta.rows = 3;
+      ta.maxLength = 160;
+      ta.placeholder = st("ep_bioph");
+      var count = el("span", "e-count", "0/160");
+      ta.addEventListener("input", function () { count.textContent = ta.value.length + "/160"; markDirty(); });
+      bioBox.appendChild(ta);
+      bioBox.appendChild(count);
+      body.appendChild(bioBox);
+
+      // social links
+      body.appendChild(S.label(st("ep_social")));
+      var list = el("div", "e-stack");
+      body.appendChild(list);
+      var pool = NET_ORDER.slice();
+      var addWrap = el("div", "e-stack");
+      addWrap.style.marginTop = "10px";
+      var addBtn = FX.button("e-box e-addlink", null, null);
+      var addIc = el("span", "e-brand");
+      addIc.innerHTML = I.plus;
+      var addLabel = el("span", "e-val", st("ep_addlink"));
+      addBtn.appendChild(addIc);
+      addBtn.appendChild(addLabel);
+      addWrap.appendChild(addBtn);
+      body.appendChild(addWrap);
+
+      function refreshAdd() {
+        var done = pool.length === 0;
+        addBtn.disabled = done;
+        addLabel.textContent = st(done ? "ep_alllinks" : "ep_addlink");
+      }
+      function netBox(key) {
+        var net = NETS[key];
+        var box = el("label", "e-box e-social");
+        var brand = el("span", "e-brand");
+        brand.innerHTML = ic(net.icon);
+        var input = document.createElement("input");
+        input.type = "text";
+        input.placeholder = net.ph;
+        input.setAttribute("aria-label", net.name);
+        input.setAttribute("autocomplete", "off");
+        input.setAttribute("autocapitalize", "none");
+        input.addEventListener("input", markDirty);
+        var rm = FX.button("e-rm", null, function (e) {
+          if (e && e.preventDefault) e.preventDefault();
+          box.remove();
+          if (pool.indexOf(key) === -1) { pool.push(key); pool.sort(function (a, b) { return NET_ORDER.indexOf(a) - NET_ORDER.indexOf(b); }); }
+          refreshAdd();
+          markDirty();
+        });
+        rm.innerHTML = I.x;
+        rm.setAttribute("aria-label", net.name);
+        box.appendChild(brand);
+        box.appendChild(input);
+        box.appendChild(rm);
+        return { box: box, input: input };
+      }
+      addBtn.addEventListener("click", function () {
+        if (!pool.length) return;
+        var made = netBox(pool.shift());
+        list.appendChild(made.box);
+        refreshAdd();
+        markDirty();
+        setTimeout(function () { made.input.focus(); }, 60);
+      });
+      body.appendChild(S.note(st("ep_socialnote")));
+
+      var showBox = el("div", "e-box");
+      showBox.style.marginTop = "14px";
+      showBox.style.cursor = "default";
+      showBox.appendChild(el("span", "e-val", st("ep_showsoc")));
+      showBox.appendChild(S.sw(true, function () { markDirty(); }, st("ep_showsoc")));
+      body.appendChild(showBox);
+
+      // characters (picker comes later)
+      body.appendChild(S.label(st("ep_chars")));
+      var cn = S.note(st("ep_charsnote"));
+      cn.style.margin = "0 4px 8px";
+      body.appendChild(cn);
+      var chars = el("div", "e-chars");
+      var add = FX.button("e-char e-char-add", null, S.soonToast);
+      var face = el("span", "e-face");
+      face.innerHTML = I.plus;
+      add.appendChild(face);
+      add.appendChild(el("span", "e-charname", st("ep_add")));
+      chars.appendChild(add);
+      body.appendChild(chars);
+
+      // sections (reorder comes later)
+      body.appendChild(S.label(st("ep_sections")));
+      var reorder = FX.button("e-box e-reorder", null, S.soonToast);
+      var rIc = el("span", "e-brand");
+      rIc.innerHTML = I.order;
+      reorder.appendChild(rIc);
+      reorder.appendChild(el("span", "e-val", st("ep_reorder")));
+      var rc = el("span", "chev go");
+      rc.innerHTML = S.CHEV;
+      reorder.appendChild(rc);
+      body.appendChild(reorder);
+
+      body.appendChild(save);
+      body.appendChild(el("p", "e-pillnote", st("ep_savenote")));
+    });
+  }
+
+  FX.settingsItems.account = { label: function () { return st("ac_title"); }, open: openAccount, preview: true };
+})();
