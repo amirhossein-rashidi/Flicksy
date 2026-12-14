@@ -1,6 +1,6 @@
-// Settings: Account and Edit profile pages, new look. This is the design preview: the controls respond,
-// but nothing is saved yet (the "Soon" tag on the Account row says so). The real data (email, birth year,
-// country, gender, bio, links) gets connected in a later step.
+// Settings: Account and Edit profile pages. Email (with a code sent by email), birth year, country, gender,
+// bio and social links are real and saved through /api/account. Characters, reorder sections, the delete
+// button and the profile photo are still previews (they show the "soon" toast).
 // Needs settings.js (FX.set).
 (function () {
   "use strict";
@@ -366,6 +366,76 @@
   }
 });
 
+  // Texts for the real (saving) version. English and Persian now; the other languages fall back to English until they are translated.
+  S.addStrings({
+  "en": {
+    "ac_saved": "Saved",
+    "ac_clear": "Clear",
+    "ac_private": "Email, birth year, country and gender are private. They are never shown on your profile.",
+    "em_title": "Email",
+    "em_intro": "Add your email to log in on the website and find your library there too.",
+    "em_current": "Your email is {e}. Enter a new one to change it.",
+    "em_ph": "name@example.com",
+    "em_send": "Send code",
+    "em_sent": "We sent a 6-digit code to {e}. It expires in 10 minutes.",
+    "em_verify": "Verify",
+    "em_resend": "Resend code",
+    "em_resend_in": "Resend in {s}s",
+    "em_change": "Use a different email",
+    "em_done": "Email saved",
+    "em_e_bad_email": "That doesn't look like an email address.",
+    "em_e_taken": "This email is already used by another account.",
+    "em_e_wait": "Please wait a little before asking for another code.",
+    "em_e_daily": "Too many codes today. Try again tomorrow.",
+    "em_e_busy": "Sending is busy right now. Try again in a while.",
+    "em_e_failed": "We couldn't send the email. Try again.",
+    "em_e_wrong": "Wrong code. {n} tries left.",
+    "em_e_expired": "That code expired. Ask for a new one.",
+    "em_e_many": "Too many wrong tries. Ask for a new code.",
+    "em_e_nocode": "Ask for a code first.",
+    "em_e_same": "That is already your email.",
+    "by_title": "Birth year",
+    "by_note": "Private. Only you can see it.",
+    "co_title": "Country",
+    "co_search": "Search",
+    "co_note": "Private. Only you can see it.",
+    "ep_badlinks": "One of your links doesn't look right. Check the usernames."
+  },
+  "fa": {
+    "ac_saved": "ذخیره شد",
+    "ac_clear": "پاک‌کردن",
+    "ac_private": "ایمیل، سال تولد، کشور و جنسیت خصوصی هستن و هیچ‌وقت توی پروفایلت نشون داده نمی‌شن.",
+    "em_title": "ایمیل",
+    "em_intro": "ایمیلت رو اضافه کن تا بتونی توی سایت هم وارد بشی و کتابخونه‌ت رو اون‌جا هم ببینی.",
+    "em_current": "ایمیل فعلی‌ت {e} هست. برای عوض‌کردنش یه ایمیل جدید وارد کن.",
+    "em_ph": "name@example.com",
+    "em_send": "ارسال کد",
+    "em_sent": "یه کد ۶ رقمی به {e} فرستادیم. ۱۰ دقیقه اعتبار داره.",
+    "em_verify": "تأیید",
+    "em_resend": "ارسال دوباره‌ی کد",
+    "em_resend_in": "ارسال دوباره تا {s} ثانیه‌ی دیگه",
+    "em_change": "استفاده از ایمیل دیگه",
+    "em_done": "ایمیل ذخیره شد",
+    "em_e_bad_email": "این شبیه یه ایمیل نیست.",
+    "em_e_taken": "این ایمیل قبلاً برای یه اکانت دیگه استفاده شده.",
+    "em_e_wait": "یه کم صبر کن و بعد دوباره کد بخواه.",
+    "em_e_daily": "امروز زیاد کد خواستی. فردا دوباره امتحان کن.",
+    "em_e_busy": "ارسال ایمیل الان شلوغه. یه کم بعد دوباره امتحان کن.",
+    "em_e_failed": "نتونستیم ایمیل رو بفرستیم. دوباره امتحان کن.",
+    "em_e_wrong": "کد اشتباهه. {n} بار دیگه می‌تونی امتحان کنی.",
+    "em_e_expired": "این کد منقضی شده. یه کد جدید بخواه.",
+    "em_e_many": "خیلی اشتباه زدی. یه کد جدید بخواه.",
+    "em_e_nocode": "اول یه کد بخواه.",
+    "em_e_same": "این همون ایمیل فعلی‌ته.",
+    "by_title": "سال تولد",
+    "by_note": "خصوصیه و فقط خودت می‌بینیش.",
+    "co_title": "کشور",
+    "co_search": "جستجو",
+    "co_note": "خصوصیه و فقط خودت می‌بینیش.",
+    "ep_badlinks": "یکی از لینک‌هات درست به نظر نمیاد. یوزرنیم‌ها رو چک کن."
+  }
+  });
+
   function ic(inner) { return '<svg viewBox="0 0 24 24">' + inner + "</svg>"; }
   var I = {
     mail: ic('<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/>'),
@@ -387,13 +457,11 @@
   var NETS = {
     instagram: { name: "Instagram", ph: "@username", icon: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor" stroke="none"/>' },
     x: { name: "X", ph: "@username", icon: '<path d="M4 4l16 16"/><path d="M20 4L4 20"/>' },
-    telegram: { name: "Telegram", ph: "@username", icon: '<path d="M21 3L10.2 13.8"/><path d="M21 3l-6.8 18-3.9-7.2L3 9.9 21 3z"/>' },
-    letterboxd: { name: "Letterboxd", ph: "@username", icon: '<circle cx="6.5" cy="12" r="3.6"/><circle cx="12" cy="12" r="3.6"/><circle cx="17.5" cy="12" r="3.6"/>' },
     tiktok: { name: "TikTok", ph: "@username", icon: '<path d="M10 18V5l9-2v11"/><circle cx="6.8" cy="18" r="3.2"/><circle cx="15.8" cy="14" r="3.2"/>' },
     youtube: { name: "YouTube", ph: "@username", icon: '<rect x="2.8" y="6" width="18.4" height="12" rx="3.5"/><path d="M10.2 9.4l5 2.6-5 2.6z" fill="currentColor" stroke="none"/>' },
     website: { name: "Website", ph: "yourwebsite.com", icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.4 2.5 3.6 5.6 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.6-3.6-9S9.6 5.5 12 3z"/>' }
   };
-  var NET_ORDER = ["instagram", "x", "telegram", "letterboxd", "tiktok", "youtube", "website"];
+  var NET_ORDER = ["instagram", "x", "tiktok", "youtube", "website"];
 
   function avatar(me, cls) {
     if (me && me.photo_url) {
@@ -430,14 +498,63 @@
     legacy();
   }
 
-  function previewNote() { return el("p", "e-preview", st("pv_note")); }
+  // ---------- real data helpers ----------
+  var COUNTRY_CODES = ("AF AX AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR IO VG BN BG BF BI KH CM CA CV BQ KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI XK KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF KP MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA KR SS ES LK BL SH KN LC MF PM VC SD SR SJ SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UY UM VI UZ VU VA VE VN WF EH YE ZM ZW").split(" ");
 
-  // Three-way choice (gender). Local only for now.
+  function countryName(code, lang) {
+    if (!code) return "";
+    try { return new Intl.DisplayNames([lang || I18N.lang], { type: "region" }).of(code) || code; } catch (e) { return code; }
+  }
+
+  function errText(res) {
+    var map = {
+      bad_email: "em_e_bad_email", email_taken: "em_e_taken", wait: "em_e_wait", daily_limit: "em_e_daily",
+      email_busy: "em_e_busy", email_failed: "em_e_failed", expired: "em_e_expired", too_many_attempts: "em_e_many",
+      no_code: "em_e_nocode", same_email: "em_e_same", bad_socials: "ep_badlinks"
+    };
+    var code = res && res.data && res.data.error;
+    if (code === "wrong_code") return st("em_e_wrong").replace("{n}", res.data.attempts_left);
+    if (map[code]) return st(map[code]);
+    return FX.problem(res || { status: 0 }, "err_generic");
+  }
+
+  // Saves some account fields. ok(account) runs on success, fail() on failure (a toast is shown either way).
+  function save(patch, ok, fail) {
+    FX.api("/api/account", { method: "PUT", body: patch }).then(function (res) {
+      if (res.status === 200 && res.data && res.data.account) { ok(res.data.account); return; }
+      if (fail) fail();
+      FX.toast(errText(res), true);
+    }).catch(function () {
+      if (fail) fail();
+      FX.toast(I18N.t("err_generic"), true);
+    });
+  }
+
+  function centered(b) { b.style.justifyContent = "center"; b.style.textAlign = "center"; return b; }
+
+  function textInputBox(iconSvg, type, placeholder, label) {
+    var box = el("label", "e-box e-social");
+    var brand = el("span", "e-brand");
+    brand.innerHTML = iconSvg;
+    var input = document.createElement("input");
+    input.type = type;
+    input.placeholder = placeholder;
+    input.setAttribute("aria-label", label);
+    input.setAttribute("autocomplete", "off");
+    input.setAttribute("autocapitalize", "none");
+    input.setAttribute("spellcheck", "false");
+    box.appendChild(brand);
+    box.appendChild(input);
+    return { box: box, input: input };
+  }
+
+  // Three-way choice (gender).
   function seg(options, active, onChange) {
     var box = el("div", "e-seg");
     box.setAttribute("role", "group");
     options.forEach(function (o) {
       var b = FX.button(o.key === active ? "active" : "", null, function () {
+        if (b.classList.contains("active")) return;
         FX.haptic();
         Array.prototype.forEach.call(box.children, function (c) { c.classList.remove("active"); c.setAttribute("aria-pressed", "false"); });
         b.classList.add("active");
@@ -472,50 +589,278 @@
     FX.pushBack(close);
   }
 
+  // ---------- Email: type it, get a code, enter the code ----------
+  function openEmail(acc, onChange) {
+    S.page(st("em_title"), function (body, close) {
+      var box = el("div");
+      body.appendChild(box);
+      var timer = null;
+      function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+      function stepEmail(prefill) {
+        stop();
+        FX.clear(box);
+        box.appendChild(S.note(acc.email ? st("em_current").replace("{e}", "\u2066" + acc.email + "\u2069") : st("em_intro")));
+        var f = textInputBox(I.mail, "email", st("em_ph"), st("em_title"));
+        f.input.setAttribute("inputmode", "email");
+        f.input.maxLength = 254;
+        f.input.value = prefill || "";
+        box.appendChild(f.box);
+        var busy = false;
+        var send = FX.button("e-pill", null, function () {
+          var email = f.input.value.trim();
+          if (!email || busy) return;
+          busy = true;
+          send.disabled = true;
+          FX.api("/api/account/email-code", { method: "POST", body: { email: email } }).then(function (res) {
+            busy = false;
+            send.disabled = false;
+            if (res.status === 200) { stepCode(email, 60); return; }
+            FX.toast(errText(res), true);
+          }).catch(function () { busy = false; send.disabled = false; FX.toast(I18N.t("err_generic"), true); });
+        });
+        send.textContent = st("em_send");
+        centered(send);
+        box.appendChild(send);
+        f.input.addEventListener("keydown", function (e) { if (e.key === "Enter") send.click(); });
+        setTimeout(function () { try { f.input.focus(); } catch (e) {} }, 80);
+      }
+
+      function stepCode(email, wait) {
+        stop();
+        FX.clear(box);
+        box.appendChild(S.note(st("em_sent").replace("{e}", "\u2066" + email + "\u2069")));
+        var f = textInputBox(I.lock, "text", "000000", st("em_verify"));
+        f.input.setAttribute("inputmode", "numeric");
+        f.input.setAttribute("autocomplete", "one-time-code");
+        f.input.maxLength = 6;
+        f.box.firstChild.style.display = "none";
+        f.input.style.textAlign = "center";
+        f.input.style.letterSpacing = ".4em";
+        f.input.style.fontSize = "20px";
+        f.input.style.fontWeight = "700";
+        box.appendChild(f.box);
+
+        var busy = false;
+        var verify = FX.button("e-pill", null, function () {
+          var code = f.input.value.replace(/\D/g, "");
+          if (code.length !== 6 || busy) return;
+          busy = true;
+          verify.disabled = true;
+          FX.api("/api/account/email-verify", { method: "POST", body: { code: code } }).then(function (res) {
+            busy = false;
+            if (res.status === 200 && res.data && res.data.ok) {
+              acc.email = res.data.email;
+              acc.email_verified = true;
+              onChange(acc);
+              FX.toast(st("em_done"));
+              stop();
+              close();
+              return;
+            }
+            verify.disabled = true;
+            f.input.value = "";
+            FX.toast(errText(res), true);
+            var e = res.data && res.data.error;
+            if (e === "expired" || e === "too_many_attempts" || e === "no_code") stepEmail(email);
+          }).catch(function () { busy = false; verify.disabled = false; FX.toast(I18N.t("err_generic"), true); });
+        });
+        verify.textContent = st("em_verify");
+        centered(verify);
+        verify.disabled = true;
+        box.appendChild(verify);
+        f.input.addEventListener("input", function () {
+          f.input.value = f.input.value.replace(/\D/g, "").slice(0, 6);
+          verify.disabled = f.input.value.length !== 6;
+          if (f.input.value.length === 6) verify.click();
+        });
+
+        var again = FX.button("e-box e-addlink", null, function () {
+          if (again.disabled) return;
+          again.disabled = true;
+          FX.api("/api/account/email-code", { method: "POST", body: { email: email } }).then(function (res) {
+            if (res.status === 200) { startCountdown(60); return; }
+            FX.toast(errText(res), true);
+            startCountdown(res.data && res.data.retry_after ? res.data.retry_after : 0);
+          }).catch(function () { again.disabled = false; FX.toast(I18N.t("err_generic"), true); });
+        });
+        var againLabel = el("span", "e-val", "");
+        againLabel.style.textAlign = "center";
+        again.appendChild(againLabel);
+        again.style.width = "100%";
+        again.style.marginTop = "10px";
+        again.style.border = "0";
+        again.style.font = "inherit";
+        again.style.justifyContent = "center";
+        box.appendChild(again);
+
+        function startCountdown(sec) {
+          stop();
+          var left = sec;
+          function tick() {
+            if (!document.body.contains(box)) { stop(); return; }
+            if (left > 0) {
+              again.disabled = true;
+              againLabel.textContent = st("em_resend_in").replace("{s}", left);
+              left--;
+            } else {
+              stop();
+              again.disabled = false;
+              againLabel.textContent = st("em_resend");
+            }
+          }
+          tick();
+          if (left > 0) timer = setInterval(tick, 1000);
+        }
+        startCountdown(wait || 0);
+
+        var other = FX.button("e-box e-addlink", null, function () { stepEmail(email); });
+        var otherLabel = el("span", "e-val", st("em_change"));
+        otherLabel.style.textAlign = "center";
+        other.appendChild(otherLabel);
+        other.style.width = "100%";
+        other.style.marginTop = "10px";
+        other.style.border = "0";
+        other.style.font = "inherit";
+        other.style.justifyContent = "center";
+        box.appendChild(other);
+        setTimeout(function () { try { f.input.focus(); } catch (e) {} }, 80);
+      }
+
+      stepEmail("");
+    });
+  }
+
+  // ---------- Birth year ----------
+  function openBirth(acc, onChange) {
+    S.page(st("by_title"), function (body, close) {
+      body.appendChild(S.note(st("by_note")));
+      var busy = false;
+      function pick(y) {
+        if (busy) return;
+        busy = true;
+        save({ birth_year: y }, function (a) { onChange(a); close(); }, function () { busy = false; });
+      }
+      if (acc.birth_year) {
+        var cg = S.group();
+        cg.appendChild(S.row({ label: st("ac_clear"), noChev: true, onTap: function () { pick(null); } }));
+        body.appendChild(cg);
+      }
+      var g = S.group();
+      var latest = new Date().getFullYear() - 13;
+      var chosen = null;
+      for (var y = latest; y >= 1930; y--) {
+        (function (yy) {
+          var r = S.row({ label: String(yy), value: acc.birth_year === yy ? "\u2713" : "", noChev: true, onTap: function () { pick(yy); } });
+          if (acc.birth_year === yy) chosen = r;
+          g.appendChild(r);
+        })(y);
+      }
+      body.appendChild(g);
+      if (chosen) setTimeout(function () { try { chosen.scrollIntoView({ block: "center" }); } catch (e) {} }, 60);
+    });
+  }
+
+  // ---------- Country ----------
+  function openCountry(acc, onChange) {
+    S.page(st("co_title"), function (body, close) {
+      body.appendChild(S.note(st("co_note")));
+      var s = textInputBox(I.pin, "text", st("co_search"), st("co_search"));
+      s.box.style.marginBottom = "12px";
+      body.appendChild(s.box);
+      var busy = false;
+      function pick(code) {
+        if (busy) return;
+        busy = true;
+        save({ country: code }, function (a) { onChange(a); close(); }, function () { busy = false; });
+      }
+      if (acc.country) {
+        var cg = S.group();
+        cg.appendChild(S.row({ label: st("ac_clear"), noChev: true, onTap: function () { pick(null); } }));
+        body.appendChild(cg);
+      }
+      var items = COUNTRY_CODES.map(function (c) {
+        var name = countryName(c);
+        return { code: c, name: name, key: (name + " " + countryName(c, "en") + " " + c).toLowerCase() };
+      }).sort(function (a, b) { return a.name.localeCompare(b.name, I18N.lang); });
+      var g = S.group();
+      items.forEach(function (it) {
+        it.row = S.row({ label: it.name, value: acc.country === it.code ? "\u2713" : "", noChev: true, onTap: function () { pick(it.code); } });
+        g.appendChild(it.row);
+      });
+      body.appendChild(g);
+      s.input.addEventListener("input", function () {
+        var q = s.input.value.trim().toLowerCase();
+        while (g.firstChild) g.removeChild(g.firstChild);
+        items.forEach(function (it) { if (!q || it.key.indexOf(q) !== -1) g.appendChild(it.row); });
+      });
+    });
+  }
+
   // ---------- Account ----------
   function openAccount(me) {
     S.page(st("ac_title"), function (body) {
-      body.appendChild(previewNote());
+      var box = el("div");
+      body.appendChild(box);
+      box.appendChild(FX.msg(I18N.t("loading")));
+      var acc = null;
 
-      var card = S.group("e-card");
-      var prof = FX.button("row e-profile", null, function () { FX.haptic(); openEditProfile(me); });
-      prof.appendChild(avatar(me, "e-av"));
-      var tx = el("span", "tx");
-      tx.appendChild(el("span", "tt", (me && me.display_name) || "Flicksy"));
-      tx.appendChild(el("span", "sub", st("ac_connected")));
-      prof.appendChild(tx);
-      var chev = el("span", "chev go");
-      chev.innerHTML = S.CHEV;
-      prof.appendChild(chev);
-      card.appendChild(prof);
-      body.appendChild(card);
+      function onChange(a) { acc = a; render(); }
 
-      var info = S.group();
-      [["mail", "ac_email"], ["cake", "ac_birth"], ["pin", "ac_country"]].forEach(function (r) {
-        info.appendChild(S.row({ label: st(r[1]), value: st("ac_unset"), icon: I[r[0]], color: COLORS[r[0]], onTap: S.soonToast }));
-      });
-      body.appendChild(info);
+      function render() {
+        FX.clear(box);
+        var card = S.group("e-card");
+        var prof = FX.button("row e-profile", null, function () { FX.haptic(); openEditProfile(me, acc, onChange); });
+        prof.appendChild(avatar(me, "e-av"));
+        var tx = el("span", "tx");
+        tx.appendChild(el("span", "tt", (me && me.display_name) || "Flicksy"));
+        tx.appendChild(el("span", "sub", st("ac_connected")));
+        prof.appendChild(tx);
+        var chev = el("span", "chev go");
+        chev.innerHTML = S.CHEV;
+        prof.appendChild(chev);
+        card.appendChild(prof);
+        box.appendChild(card);
 
-      body.appendChild(S.label(st("ac_gender")));
-      body.appendChild(seg([{ key: "woman", label: st("ac_woman") }, { key: "man", label: st("ac_man") }, { key: "other", label: st("ac_other") }], ""));
+        var info = S.group();
+        info.appendChild(S.row({ label: st("ac_email"), value: acc.email || st("ac_unset"), ltr: !!acc.email, icon: I.mail, color: COLORS.mail, onTap: function () { openEmail(acc, onChange); } }));
+        info.appendChild(S.row({ label: st("ac_birth"), value: acc.birth_year ? String(acc.birth_year) : st("ac_unset"), icon: I.cake, color: COLORS.cake, onTap: function () { openBirth(acc, onChange); } }));
+        info.appendChild(S.row({ label: st("ac_country"), value: acc.country ? countryName(acc.country) : st("ac_unset"), icon: I.pin, color: COLORS.pin, onTap: function () { openCountry(acc, onChange); } }));
+        box.appendChild(info);
 
-      body.appendChild(S.label(st("ac_identity")));
-      var idg = S.group();
-      var fid = flicksyId(me);
-      idg.appendChild(S.row({
-        label: st("ac_fid"), value: fid, ltr: true, noChev: true, icon: I.hash, color: COLORS.hash,
-        onTap: function () { if (!fid) return; copyText(fid.replace(/\s/g, "")); FX.toast(st("ac_copied") + ": \u2066" + fid + "\u2069"); }
-      }));
-      var tgRow = S.row({ label: st("ac_tg"), value: st("ac_conn"), icon: I.tg, color: COLORS.tg });
-      idg.appendChild(tgRow);
-      body.appendChild(idg);
-      body.appendChild(S.note(st("ac_idnote")));
+        box.appendChild(S.label(st("ac_gender")));
+        box.appendChild(seg([{ key: "woman", label: st("ac_woman") }, { key: "man", label: st("ac_man") }, { key: "other", label: st("ac_other") }], acc.gender || "", function (key) {
+          save({ gender: key }, function (a) { acc = a; }, function () { render(); });
+        }));
+        box.appendChild(S.note(st("ac_private")));
 
-      var del = FX.button("e-danger", null, confirmDelete);
-      del.textContent = st("ac_delete");
-      del.style.marginTop = "18px";
-      body.appendChild(del);
-      body.appendChild(S.note(st("ac_delnote")));
+        box.appendChild(S.label(st("ac_identity")));
+        var idg = S.group();
+        var fid = flicksyId(me);
+        idg.appendChild(S.row({
+          label: st("ac_fid"), value: fid, ltr: true, noChev: true, icon: I.hash, color: COLORS.hash,
+          onTap: function () { if (!fid) return; copyText(fid.replace(/\s/g, "")); FX.toast(st("ac_copied") + ": \u2066" + fid + "\u2069"); }
+        }));
+        idg.appendChild(S.row({ label: st("ac_tg"), value: st("ac_conn"), icon: I.tg, color: COLORS.tg }));
+        box.appendChild(idg);
+        box.appendChild(S.note(st("ac_idnote")));
+
+        var del = FX.button("e-danger", null, confirmDelete);
+        del.textContent = st("ac_delete");
+        del.style.marginTop = "18px";
+        box.appendChild(del);
+        box.appendChild(S.note(st("ac_delnote")));
+      }
+
+      FX.api("/api/account").then(function (res) {
+        if (res.status !== 200 || !res.data || !res.data.account) {
+          FX.clear(box);
+          box.appendChild(FX.msg(FX.problem(res, "err_generic"), true));
+          return;
+        }
+        acc = res.data.account;
+        render();
+      }).catch(function () { FX.clear(box); box.appendChild(FX.msg(I18N.t("err_generic"), true)); });
     });
   }
 
@@ -530,15 +875,31 @@
     return b;
   }
 
-  function openEditProfile(me) {
+  function openEditProfile(me, acc, onChange) {
     S.page(st("ep_title"), function (body) {
-      body.appendChild(previewNote());
-
       var dirty = false;
-      var save = FX.button("e-pill", null, function () { S.soonToast(); });
-      save.textContent = st("ep_save");
-      save.disabled = true;
-      function markDirty() { if (!dirty) { dirty = true; save.disabled = false; } }
+      var saving = false;
+      var save1 = FX.button("e-pill", null, function () {
+        if (!dirty || saving) return;
+        var socials = {};
+        NET_ORDER.forEach(function (k) {
+          var f = fields[k];
+          if (f && f.box.parentNode) { var v = f.input.value.trim(); if (v) socials[k] = v; }
+        });
+        saving = true;
+        save1.disabled = true;
+        save({ bio: ta.value, socials: socials, socials_visible: showOn ? 1 : 0 }, function (a) {
+          saving = false;
+          dirty = false;
+          NET_ORDER.forEach(function (k) { if (fields[k] && a.socials[k] !== undefined) fields[k].input.value = a.socials[k]; });
+          onChange(a);
+          FX.toast(st("ac_saved"));
+        }, function () { saving = false; save1.disabled = false; });
+      });
+      save1.textContent = st("ep_save");
+      centered(save1);
+      save1.disabled = true;
+      function markDirty() { if (!dirty) dirty = true; save1.disabled = false; }
 
       var cover = el("div", "e-cover");
       cover.setAttribute("aria-hidden", "true");
@@ -560,9 +921,9 @@
       body.appendChild(row);
 
       body.appendChild(S.label(st("ep_name")));
-      body.appendChild(lockedBox((me && me.display_name) || "—"));
+      body.appendChild(lockedBox((me && me.display_name) || "\u2014"));
       body.appendChild(S.label(st("ep_handle")));
-      body.appendChild(lockedBox(me && me.username ? "@" + me.username : "—", true));
+      body.appendChild(lockedBox(me && me.username ? "@" + me.username : "\u2014", true));
       body.appendChild(S.note(st("ep_lock")));
 
       // bio
@@ -572,16 +933,18 @@
       ta.rows = 3;
       ta.maxLength = 160;
       ta.placeholder = st("ep_bioph");
-      var count = el("span", "e-count", "0/160");
+      ta.value = acc.bio || "";
+      var count = el("span", "e-count", ta.value.length + "/160");
       ta.addEventListener("input", function () { count.textContent = ta.value.length + "/160"; markDirty(); });
       bioBox.appendChild(ta);
       bioBox.appendChild(count);
       body.appendChild(bioBox);
 
-      // social links
+      // social links (only the username is saved)
       body.appendChild(S.label(st("ep_social")));
       var list = el("div", "e-stack");
       body.appendChild(list);
+      var fields = {};
       var pool = NET_ORDER.slice();
       var addWrap = el("div", "e-stack");
       addWrap.style.marginTop = "10px";
@@ -599,7 +962,7 @@
         addBtn.disabled = done;
         addLabel.textContent = st(done ? "ep_alllinks" : "ep_addlink");
       }
-      function netBox(key) {
+      function netBox(key, value) {
         var net = NETS[key];
         var box = el("label", "e-box e-social");
         var brand = el("span", "e-brand");
@@ -607,6 +970,8 @@
         var input = document.createElement("input");
         input.type = "text";
         input.placeholder = net.ph;
+        input.maxLength = 120;
+        input.value = value || "";
         input.setAttribute("aria-label", net.name);
         input.setAttribute("autocomplete", "off");
         input.setAttribute("autocapitalize", "none");
@@ -623,11 +988,19 @@
         box.appendChild(brand);
         box.appendChild(input);
         box.appendChild(rm);
-        return { box: box, input: input };
+        fields[key] = { box: box, input: input };
+        return fields[key];
       }
+      NET_ORDER.forEach(function (k) {
+        if (acc.socials && acc.socials[k]) {
+          list.appendChild(netBox(k, acc.socials[k]).box);
+          pool.splice(pool.indexOf(k), 1);
+        }
+      });
+      refreshAdd();
       addBtn.addEventListener("click", function () {
         if (!pool.length) return;
-        var made = netBox(pool.shift());
+        var made = netBox(pool.shift(), "");
         list.appendChild(made.box);
         refreshAdd();
         markDirty();
@@ -635,11 +1008,12 @@
       });
       body.appendChild(S.note(st("ep_socialnote")));
 
+      var showOn = acc.socials_visible !== 0;
       var showBox = el("div", "e-box");
       showBox.style.marginTop = "14px";
       showBox.style.cursor = "default";
       showBox.appendChild(el("span", "e-val", st("ep_showsoc")));
-      showBox.appendChild(S.sw(true, function () { markDirty(); }, st("ep_showsoc")));
+      showBox.appendChild(S.sw(showOn, function (next) { showOn = next; markDirty(); }, st("ep_showsoc")));
       body.appendChild(showBox);
 
       // characters (picker comes later)
@@ -668,10 +1042,10 @@
       reorder.appendChild(rc);
       body.appendChild(reorder);
 
-      body.appendChild(save);
+      body.appendChild(save1);
       body.appendChild(el("p", "e-pillnote", st("ep_savenote")));
     });
   }
 
-  FX.settingsItems.account = { label: function () { return st("ac_title"); }, open: openAccount, preview: true };
+  FX.settingsItems.account = { label: function () { return st("ac_title"); }, open: openAccount };
 })();
