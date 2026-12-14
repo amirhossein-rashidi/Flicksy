@@ -415,3 +415,40 @@ CREATE TABLE IF NOT EXISTS cut_dm (
 CREATE INDEX IF NOT EXISTS idx_cut_dm_queue ON cut_dm (year, status);
 
 INSERT INTO schema_version (version) SELECT 22 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 22);
+
+-- ===== Migration 23: Account details (email, birth year, country, gender, bio, links, characters, sections) =====
+-- Private fields (never shown to other people): email, birth_year, country, gender.
+-- Public fields (shown on the profile): bio, socials_json, characters_json, sections_json.
+ALTER TABLE users ADD COLUMN email TEXT;
+ALTER TABLE users ADD COLUMN email_verified_at TEXT;
+ALTER TABLE users ADD COLUMN birth_year INTEGER;
+ALTER TABLE users ADD COLUMN country TEXT;
+ALTER TABLE users ADD COLUMN gender TEXT;
+ALTER TABLE users ADD COLUMN bio TEXT;
+ALTER TABLE users ADD COLUMN socials_json TEXT;
+ALTER TABLE users ADD COLUMN socials_visible INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE users ADD COLUMN characters_json TEXT;
+ALTER TABLE users ADD COLUMN sections_json TEXT;
+
+-- users.email only ever holds a VERIFIED address, and one address belongs to one account (needed for the website login later).
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users (lower(email)) WHERE email IS NOT NULL;
+
+-- One pending code per person. We keep only a hash of the code, never the code itself.
+CREATE TABLE IF NOT EXISTS email_codes (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  email TEXT NOT NULL,
+  code_hash TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  last_sent_at TEXT NOT NULL,
+  sends_day TEXT NOT NULL,
+  sends_today INTEGER NOT NULL DEFAULT 1
+);
+
+-- Emails sent per day across the whole app, so we never go over the free plan of the email service.
+CREATE TABLE IF NOT EXISTS email_quota (
+  day TEXT PRIMARY KEY,
+  sent INTEGER NOT NULL DEFAULT 0
+);
+
+INSERT INTO schema_version (version) SELECT 23 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 23);
