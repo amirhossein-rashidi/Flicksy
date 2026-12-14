@@ -436,6 +436,17 @@
   }
   });
 
+  S.addStrings({
+  "en": { "by_age": "age {n}", "ac_save": "Save", "by_hint": "Scroll, or tap a year." },
+  "fa": { "by_age": "سن {n}", "ac_save": "ذخیره", "by_hint": "اسکرول کن یا روی یه سال بزن." },
+  "ar": { "by_age": "العمر {n}", "ac_save": "حفظ" },
+  "tr": { "by_age": "{n} yaş", "ac_save": "Kaydet" },
+  "ru": { "by_age": "возраст {n}", "ac_save": "Сохранить" },
+  "es": { "by_age": "{n} años", "ac_save": "Guardar" },
+  "fr": { "by_age": "{n} ans", "ac_save": "Enregistrer" },
+  "de": { "by_age": "{n} Jahre", "ac_save": "Speichern" }
+  });
+
   function ic(inner) { return '<svg viewBox="0 0 24 24">' + inner + "</svg>"; }
   var I = {
     mail: ic('<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/>'),
@@ -530,6 +541,52 @@
     });
   }
 
+  // Styles for the pickers (kept here so this file works on its own).
+  (function () {
+    var css = [
+      ".fxset .e-wheel-box{position:relative;height:220px;border-radius:16px;background:var(--card);overflow:hidden}",
+      ".fxset .e-wheel{height:100%;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:88px 0;overscroll-behavior:contain;contain:content}",
+      ".fxset .e-wheel::-webkit-scrollbar{display:none}",
+      ".fxset .e-wi{height:44px;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;scroll-snap-align:center;font-size:19px;font-weight:650;color:var(--s-muted);font-variant-numeric:tabular-nums;opacity:.35;transform:scale(.94);transition:opacity .12s linear,transform .12s linear;cursor:pointer}",
+      ".fxset .e-wi .sp,.fxset .e-wi .age{min-width:56px}",
+      ".fxset .e-wi .age{font-size:12px;font-weight:600;text-align:start;color:var(--s-faint)}",
+      ".fxset .e-wi.near{opacity:.65;transform:scale(.98)}",
+      ".fxset .e-wi.sel{color:var(--s-text);font-weight:800;opacity:1;transform:scale(1.12)}",
+      ".fxset .e-wi.sel .age{color:var(--accent)}",
+      ".fxset .e-wband{position:absolute;left:12px;right:12px;top:88px;height:44px;border-radius:12px;background:rgba(139,92,246,.14);box-shadow:inset 0 0 0 1px rgba(139,92,246,.45);pointer-events:none}",
+      ".fxset .e-flag{display:inline-grid;place-items:center;width:28px;flex:none;font-size:20px;line-height:1}",
+      ".fxset .e-flag svg{width:28px;height:19px;display:block}",
+      ".fxset .e-flag.sm{width:22px;font-size:16px}",
+      ".fxset .e-flag.sm svg{width:22px;height:15px}",
+      "@media (prefers-reduced-motion:reduce){.fxset .e-wi{transition:none}}"
+    ].join("\n");
+    var tag = document.createElement("style");
+    tag.textContent = css;
+    document.head.appendChild(tag);
+  })();
+
+  // Flags: the flag emoji for every country, and the Lion and Sun for Iran.
+  function ensureFlagSprite() {
+    if (document.getElementById("fx-flag-sprite")) return;
+    var d = document.createElement("div");
+    d.id = "fx-flag-sprite";
+    d.setAttribute("aria-hidden", "true");
+    d.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+    d.innerHTML = '<svg width="0" height="0"><symbol id="fx-flag-ir" viewBox="0 0 60 40"><defs><clipPath id="fxir-c"><rect width="60" height="40" rx="4"/></clipPath><path id="fxir-r" d="M33 6.4l1.15 2.9h-2.3z"/></defs> <g clip-path="url(#fxir-c)"> <rect width="60" height="13.4" fill="#239f40"/> <rect y="13.3" width="60" height="13.4" fill="#fff"/> <rect y="26.6" width="60" height="13.4" fill="#da0000"/> <g fill="#f6c445"><circle cx="33" cy="16" r="6"/><use href="#fxir-r"/><use href="#fxir-r" transform="rotate(30 33 16)"/><use href="#fxir-r" transform="rotate(60 33 16)"/><use href="#fxir-r" transform="rotate(90 33 16)"/><use href="#fxir-r" transform="rotate(120 33 16)"/><use href="#fxir-r" transform="rotate(150 33 16)"/><use href="#fxir-r" transform="rotate(180 33 16)"/><use href="#fxir-r" transform="rotate(210 33 16)"/><use href="#fxir-r" transform="rotate(240 33 16)"/><use href="#fxir-r" transform="rotate(270 33 16)"/><use href="#fxir-r" transform="rotate(300 33 16)"/><use href="#fxir-r" transform="rotate(330 33 16)"/></g> <g fill="none" stroke="#c07d12" stroke-linecap="round"> <path d="M41 23.2c3.6-.2 5.3-3 4.6-6.2" stroke-width="1.7"/> <path d="M37.4 26.4l.9 6M33.4 27.2l.2 5.6M26 26.4l-.7 6" stroke-width="2.4"/> <path d="M25.6 23.2L17 21.4" stroke-width="2.7"/> </g> <circle cx="45.6" cy="16.2" r="1.5" fill="#c07d12"/> <ellipse cx="32.6" cy="24.4" rx="9.6" ry="4.1" fill="#c07d12"/> <circle cx="22.4" cy="20.2" r="5.3" fill="#9c5f0c"/> <circle cx="21.7" cy="21" r="3.3" fill="#eab04a"/> <circle cx="20.6" cy="20" r=".6" fill="#3f2504"/> <path d="M18.6 22.6q1.2.9 2.4.3" fill="none" stroke="#3f2504" stroke-width=".55" stroke-linecap="round"/> <path d="M16.6 21.6L13.6 7.4" stroke="#eef1f6" stroke-width="1.5" stroke-linecap="round"/> <path d="M14.4 19.6l4.4.9" stroke="#c07d12" stroke-width="1.3" stroke-linecap="round"/> <circle cx="16.8" cy="21.6" r="1.7" fill="#c07d12"/> <rect x=".5" y=".5" width="59" height="39" rx="3.5" fill="none" stroke="rgba(0,0,0,.1)"/> </g></symbol></svg>';
+    document.body.appendChild(d);
+  }
+  function flagEl(code, small) {
+    var f = el("span", "e-flag" + (small ? " sm" : ""));
+    f.setAttribute("aria-hidden", "true");
+    if (code === "IR") {
+      ensureFlagSprite();
+      f.innerHTML = '<svg viewBox="0 0 60 40"><use href="#fx-flag-ir"/></svg>';
+    } else if (/^[A-Z]{2}$/.test(code)) {
+      f.textContent = String.fromCodePoint(0x1F1E6 + code.charCodeAt(0) - 65, 0x1F1E6 + code.charCodeAt(1) - 65);
+    }
+    return f;
+  }
+
   // Telegram on Android sometimes keeps the window short after the keyboard closes (the empty strip at the bottom).
   // So: let go of the focused field before a page is removed, and ask Telegram to re-expand once the keyboard is gone.
   function blurActive() {
@@ -550,23 +607,11 @@
     if (b) blurActive();
   }, true);
 
-  // The "Clear" button of the pickers: its own red pill, so it never looks like one of the years or countries.
+  // The "Clear" button of the pickers: the same red pill as "Delete account".
   function clearButton(onTap) {
-    var b = FX.button("e-box e-addlink", null, onTap);
-    var icn = el("span", "e-brand");
-    icn.innerHTML = I.x;
-    var lb = el("span", "e-val", st("ac_clear"));
-    icn.style.color = "#f87171";
-    lb.style.color = "#f87171";
-    lb.style.flex = "0 0 auto";
-    b.appendChild(icn);
-    b.appendChild(lb);
-    b.style.width = "100%";
-    b.style.border = "0";
-    b.style.font = "inherit";
-    b.style.justifyContent = "center";
-    b.style.gap = "8px";
-    b.style.background = "rgba(239, 68, 68, .12)";
+    var b = FX.button("e-danger", null, onTap);
+    b.textContent = st("ac_clear");
+    centered(b);
     b.style.marginBottom = "18px";
     return b;
   }
@@ -771,30 +816,95 @@
     });
   }
 
-  // ---------- Birth year ----------
+  // ---------- Birth year: a scroll wheel ----------
   function openBirth(acc, onChange) {
     S.page(st("by_title"), function (body, close) {
       body.appendChild(S.note(st("by_note")));
-      var busy = false;
-      function pick(y) {
-        if (busy) return;
-        busy = true;
-        blurActive();
-        save({ birth_year: y }, function (a) { onChange(a); close(); }, function () { busy = false; });
-      }
-      if (acc.birth_year) body.appendChild(clearButton(function () { pick(null); }));
-      var g = S.group();
-      var latest = new Date().getFullYear() - 13;
-      var chosen = null;
-      for (var y = latest; y >= 1930; y--) {
+      var NOW = new Date().getFullYear();
+      var MAX = NOW - 13, MIN = NOW - 86, ITEM = 44;
+      var sel = acc.birth_year && acc.birth_year >= MIN && acc.birth_year <= MAX ? acc.birth_year : NOW - 25;
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      var box = el("div", "e-wheel-box");
+      box.appendChild(el("div", "e-wband"));
+      var wheel = el("div", "e-wheel");
+      wheel.setAttribute("role", "listbox");
+      wheel.setAttribute("dir", "ltr");
+      wheel.tabIndex = 0;
+      var items = [];
+      var frag = document.createDocumentFragment();
+      for (var y = MIN; y <= MAX; y++) {
         (function (yy) {
-          var r = S.row({ label: String(yy), value: acc.birth_year === yy ? "\u2713" : "", noChev: true, onTap: function () { pick(yy); } });
-          if (acc.birth_year === yy) chosen = r;
-          g.appendChild(r);
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "e-wi";
+          b.setAttribute("role", "option");
+          b.appendChild(el("span", "sp"));
+          b.appendChild(el("span", "", String(yy)));
+          var age = el("span", "age", st("by_age").replace("{n}", NOW - yy));
+          age.setAttribute("dir", "auto");
+          b.appendChild(age);
+          b.addEventListener("click", function () { goTo(yy); });
+          frag.appendChild(b);
+          items.push(b);
         })(y);
       }
-      body.appendChild(g);
-      if (chosen) setTimeout(function () { try { chosen.scrollIntoView({ block: "center" }); } catch (e) {} }, 60);
+      wheel.appendChild(frag);
+      box.appendChild(wheel);
+      body.appendChild(box);
+      var hint = S.note(st("by_hint"));
+      hint.style.marginTop = "8px";
+      body.appendChild(hint);
+
+      function goTo(year) {
+        wheel.scrollTo({ top: (year - MIN) * ITEM, behavior: reduce ? "auto" : "smooth" });
+      }
+      // only the 5 rows around the middle are touched while scrolling
+      var centred = -1, ticking = false;
+      function paint() {
+        ticking = false;
+        var idx = Math.round(wheel.scrollTop / ITEM);
+        idx = Math.max(0, Math.min(items.length - 1, idx));
+        if (idx === centred) return;
+        var i, n;
+        if (centred > -1) {
+          for (i = centred - 2; i <= centred + 2; i++) {
+            n = items[i];
+            if (n) { n.classList.remove("sel", "near"); n.setAttribute("aria-selected", "false"); }
+          }
+        }
+        centred = idx;
+        for (i = idx - 2; i <= idx + 2; i++) {
+          n = items[i];
+          if (!n) continue;
+          if (i === idx) { n.classList.add("sel"); n.setAttribute("aria-selected", "true"); }
+          else if (Math.abs(i - idx) === 1) n.classList.add("near");
+        }
+        sel = MIN + idx;
+      }
+      wheel.addEventListener("scroll", function () {
+        if (!ticking) { ticking = true; requestAnimationFrame(paint); }
+      }, { passive: true });
+      function place() { wheel.scrollTop = (sel - MIN) * ITEM; paint(); }
+      requestAnimationFrame(function () { place(); requestAnimationFrame(place); });
+      setTimeout(place, 120);
+
+      var busy = false;
+      function commit(year) {
+        if (busy) return;
+        busy = true;
+        save({ birth_year: year }, function (a) { onChange(a); close(); }, function () { busy = false; });
+      }
+      var ok = FX.button("e-pill", null, function () { commit(sel); });
+      ok.textContent = st("ac_save");
+      centered(ok);
+      body.appendChild(ok);
+      if (acc.birth_year) {
+        var clr = clearButton(function () { commit(null); });
+        clr.style.marginTop = "12px";
+        clr.style.marginBottom = "0";
+        body.appendChild(clr);
+      }
     });
   }
 
@@ -820,6 +930,9 @@
       var g = S.group();
       items.forEach(function (it) {
         it.row = S.row({ label: it.name, value: acc.country === it.code ? "\u2713" : "", noChev: true, onTap: function () { pick(it.code); } });
+        var fl = flagEl(it.code, false);
+        fl.style.marginInlineEnd = "12px";
+        it.row.insertBefore(fl, it.row.firstChild);
         g.appendChild(it.row);
       });
       body.appendChild(g);
@@ -859,7 +972,17 @@
         var info = S.group();
         info.appendChild(S.row({ label: st("ac_email"), value: acc.email || st("ac_unset"), ltr: !!acc.email, icon: I.mail, color: COLORS.mail, onTap: function () { openEmail(acc, onChange); } }));
         info.appendChild(S.row({ label: st("ac_birth"), value: acc.birth_year ? String(acc.birth_year) : st("ac_unset"), icon: I.cake, color: COLORS.cake, onTap: function () { openBirth(acc, onChange); } }));
-        info.appendChild(S.row({ label: st("ac_country"), value: acc.country ? countryName(acc.country) : st("ac_unset"), icon: I.pin, color: COLORS.pin, onTap: function () { openCountry(acc, onChange); } }));
+        var cRow = S.row({ label: st("ac_country"), value: acc.country ? countryName(acc.country) : st("ac_unset"), icon: I.pin, color: COLORS.pin, onTap: function () { openCountry(acc, onChange); } });
+        if (acc.country) {
+          var cVal = cRow.querySelector(".val");
+          if (cVal) {
+            cVal.style.display = "inline-flex";
+            cVal.style.alignItems = "center";
+            cVal.style.gap = "8px";
+            cVal.insertBefore(flagEl(acc.country, true), cVal.firstChild);
+          }
+        }
+        info.appendChild(cRow);
         box.appendChild(info);
 
         box.appendChild(S.label(st("ac_gender")));
@@ -881,6 +1004,7 @@
 
         var del = FX.button("e-danger", null, confirmDelete);
         del.textContent = st("ac_delete");
+        centered(del);
         del.style.marginTop = "18px";
         box.appendChild(del);
         box.appendChild(S.note(st("ac_delnote")));
