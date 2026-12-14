@@ -979,21 +979,34 @@
   }
   FX.cut = { open: openCut };
 
-  // a shared link (startapp=cut-2026) opens the person's own cut once the app is ready
+  // a shared link (startapp=cut-2026) opens the person's own cut once the app is ready.
+  // The Telegram script loads "async", so on a cold start it may not be there yet when this file runs:
+  // the link is read again on every try instead of once up front.
   function startYear() {
+    var p = "";
     try {
-      var w = window.Telegram && Telegram.WebApp, p = (w && w.initDataUnsafe && w.initDataUnsafe.start_param) || "";
-      if (!p && w && w.initData) p = new URLSearchParams(w.initData).get("start_param") || "";
-      var m = /^cut-(\d{4})$/.exec(p);
-      return m ? parseInt(m[1], 10) : null;
-    } catch (e) { return null; }
+      var w = window.Telegram && Telegram.WebApp;
+      if (w) {
+        p = (w.initDataUnsafe && w.initDataUnsafe.start_param) || "";
+        if (!p && w.initData) p = new URLSearchParams(w.initData).get("start_param") || "";
+      }
+    } catch (e) {}
+    if (!p) {
+      try { p = new URLSearchParams(location.hash.replace(/^#/, "")).get("tgWebAppStartParam") || ""; } catch (e) {}
+    }
+    var m = /^cut-(\d{4})$/.exec(p);
+    return m ? parseInt(m[1], 10) : null;
   }
-  var sy = startYear();
-  if (sy) {
-    var tries = 0, wait = setInterval(function () {
-      tries++;
-      if (FX.me && FX.me()) { clearInterval(wait); openCut(sy); }
-      else if (tries > 40) clearInterval(wait);
-    }, 300);
-  }
+  var tries = 0, opened = false;
+  var wait = setInterval(function () {
+    tries++;
+    var y = startYear();
+    if (y && !opened && FX.me && FX.me()) {
+      opened = true;
+      clearInterval(wait);
+      openCut(y);
+    } else if (tries > 50) {
+      clearInterval(wait);
+    }
+  }, 300);
 })();
