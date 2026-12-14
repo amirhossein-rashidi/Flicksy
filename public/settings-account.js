@@ -530,6 +530,47 @@
     });
   }
 
+  // Telegram on Android sometimes keeps the window short after the keyboard closes (the empty strip at the bottom).
+  // So: let go of the focused field before a page is removed, and ask Telegram to re-expand once the keyboard is gone.
+  function blurActive() {
+    try { var a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); } catch (e) {}
+  }
+  function refit() {
+    setTimeout(function () {
+      try { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.expand) Telegram.WebApp.expand(); } catch (e) {}
+    }, 250);
+  }
+  function isField(n) { return !!n && (n.tagName === "INPUT" || n.tagName === "TEXTAREA"); }
+  document.addEventListener("focusout", function (e) {
+    if (!isField(e.target)) return;
+    setTimeout(function () { if (!isField(document.activeElement)) refit(); }, 350);
+  }, true);
+  document.addEventListener("pointerdown", function (e) {
+    var b = e.target && e.target.closest && e.target.closest(".fxset .round-btn");
+    if (b) blurActive();
+  }, true);
+
+  // The "Clear" button of the pickers: its own red pill, so it never looks like one of the years or countries.
+  function clearButton(onTap) {
+    var b = FX.button("e-box e-addlink", null, onTap);
+    var icn = el("span", "e-brand");
+    icn.innerHTML = I.x;
+    var lb = el("span", "e-val", st("ac_clear"));
+    icn.style.color = "#f87171";
+    lb.style.color = "#f87171";
+    lb.style.flex = "0 0 auto";
+    b.appendChild(icn);
+    b.appendChild(lb);
+    b.style.width = "100%";
+    b.style.border = "0";
+    b.style.font = "inherit";
+    b.style.justifyContent = "center";
+    b.style.gap = "8px";
+    b.style.background = "rgba(239, 68, 68, .12)";
+    b.style.marginBottom = "18px";
+    return b;
+  }
+
   function centered(b) { b.style.justifyContent = "center"; b.style.textAlign = "center"; return b; }
 
   function textInputBox(iconSvg, type, placeholder, label) {
@@ -599,6 +640,7 @@
 
       function stepEmail(prefill) {
         stop();
+        blurActive();
         FX.clear(box);
         box.appendChild(S.note(acc.email ? st("em_current").replace("{e}", "\u2066" + acc.email + "\u2069") : st("em_intro")));
         var f = textInputBox(I.mail, "email", st("em_ph"), st("em_title"));
@@ -628,6 +670,7 @@
 
       function stepCode(email, wait) {
         stop();
+        blurActive();
         FX.clear(box);
         box.appendChild(S.note(st("em_sent").replace("{e}", "\u2066" + email + "\u2069")));
         var f = textInputBox(I.lock, "text", "000000", st("em_verify"));
@@ -642,37 +685,34 @@
         box.appendChild(f.box);
 
         var busy = false;
-        var verify = FX.button("e-pill", null, function () {
+        function doVerify() {
           var code = f.input.value.replace(/\D/g, "");
           if (code.length !== 6 || busy) return;
           busy = true;
-          verify.disabled = true;
+          f.box.style.opacity = ".6";
           FX.api("/api/account/email-verify", { method: "POST", body: { code: code } }).then(function (res) {
             busy = false;
+            f.box.style.opacity = "";
             if (res.status === 200 && res.data && res.data.ok) {
               acc.email = res.data.email;
               acc.email_verified = true;
               onChange(acc);
               FX.toast(st("em_done"));
               stop();
+              blurActive();
+              refit();
               close();
               return;
             }
-            verify.disabled = true;
             f.input.value = "";
             FX.toast(errText(res), true);
             var e = res.data && res.data.error;
             if (e === "expired" || e === "too_many_attempts" || e === "no_code") stepEmail(email);
-          }).catch(function () { busy = false; verify.disabled = false; FX.toast(I18N.t("err_generic"), true); });
-        });
-        verify.textContent = st("em_verify");
-        centered(verify);
-        verify.disabled = true;
-        box.appendChild(verify);
+          }).catch(function () { busy = false; f.box.style.opacity = ""; f.input.value = ""; FX.toast(I18N.t("err_generic"), true); });
+        }
         f.input.addEventListener("input", function () {
           f.input.value = f.input.value.replace(/\D/g, "").slice(0, 6);
-          verify.disabled = f.input.value.length !== 6;
-          if (f.input.value.length === 6) verify.click();
+          if (f.input.value.length === 6) doVerify();
         });
 
         var again = FX.button("e-box e-addlink", null, function () {
@@ -739,13 +779,10 @@
       function pick(y) {
         if (busy) return;
         busy = true;
+        blurActive();
         save({ birth_year: y }, function (a) { onChange(a); close(); }, function () { busy = false; });
       }
-      if (acc.birth_year) {
-        var cg = S.group();
-        cg.appendChild(S.row({ label: st("ac_clear"), noChev: true, onTap: function () { pick(null); } }));
-        body.appendChild(cg);
-      }
+      if (acc.birth_year) body.appendChild(clearButton(function () { pick(null); }));
       var g = S.group();
       var latest = new Date().getFullYear() - 13;
       var chosen = null;
@@ -772,13 +809,10 @@
       function pick(code) {
         if (busy) return;
         busy = true;
+        blurActive();
         save({ country: code }, function (a) { onChange(a); close(); }, function () { busy = false; });
       }
-      if (acc.country) {
-        var cg = S.group();
-        cg.appendChild(S.row({ label: st("ac_clear"), noChev: true, onTap: function () { pick(null); } }));
-        body.appendChild(cg);
-      }
+      if (acc.country) body.appendChild(clearButton(function () { pick(null); }));
       var items = COUNTRY_CODES.map(function (c) {
         var name = countryName(c);
         return { code: c, name: name, key: (name + " " + countryName(c, "en") + " " + c).toLowerCase() };
