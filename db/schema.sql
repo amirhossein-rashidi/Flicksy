@@ -452,3 +452,16 @@ CREATE TABLE IF NOT EXISTS email_quota (
 );
 
 INSERT INTO schema_version (version) SELECT 23 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 23);
+
+-- ===== Migration 24: user_cache (saved results of heavy per-person calculations, such as the badge counts) =====
+-- One row per person and kind. A row is deleted when the person changes something that affects it, and is
+-- also recomputed when it is older than its time limit (6 hours for the badges).
+CREATE TABLE IF NOT EXISTS user_cache (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  json TEXT NOT NULL,
+  computed_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, kind)
+);
+
+INSERT INTO schema_version (version) SELECT 24 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 24);
