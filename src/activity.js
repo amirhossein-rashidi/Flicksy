@@ -7,9 +7,11 @@
 import { json } from "./util.js";
 import { TMDB_IMG, posterSql } from "./tmdb.js";
 import { primaryBadgesFor } from "./badges.js";
+import { appCacheGet, appCachePut } from "./usercache.js";
 
 const FEED_PAGE = 30;
 const BOARD_SIZE = 50;
+const BOARD_CACHE_SECONDS = 60 * 60; // the board is worked out at most once an hour for everybody
 
 function person(r) {
   return {
@@ -82,40 +84,66 @@ export async function handleFeed(url, env, user) {
 
 // GET /api/leaderboard?kind=movies|episodes
 // -> { kind, rows: [{ rank, person (with .badge = main badge id or null), value, followers, relation, is_me }] }
+// Counting everybody's titles is the most expensive thing the app does, so the top of the board is worked out
+// once an hour for all people together (table app_cache). Only "relation" (do you follow them) is looked up per viewer.
 export async function handleLeaderboard(url, env, user) {
   const kind = url.searchParams.get("kind") === "episodes" ? "episodes" : "movies";
+  const cacheKey = "board:" + kind;
 
-  const source =
-    kind === "movies"
-      ? "SELECT ut.user_id AS uid, COUNT(*) AS n FROM user_titles ut " +
-        "JOIN titles t ON t.id = ut.title_id " +
-        "WHERE t.media_type = 'movie' AND ut.status = 'watched' GROUP BY ut.user_id"
-      : "SELECT ep.user_id AS uid, COUNT(*) AS n FROM episode_progress ep " +
-        "WHERE ep.season_number >= 1 GROUP BY ep.user_id";
+  const saved = await appCacheGet(env, cacheKey, BOARD_CACHE_SECONDS);
+  let board = saved && saved.v === 1 && Array.isArray(saved.rows) ? saved.rows : null;
 
-  const rows = await env.DB.prepare(
-    "SELECT u.id AS uid, u.public_id, u.display_name, CASE WHEN u.username_visible = 1 THEN u.username END AS username, u.photo_url, c.n AS n, " +
-      "f.status AS fstatus, " +
-      "(SELECT COUNT(*) FROM follows x WHERE x.followed_id = u.id AND x.status = 'accepted') AS followers " +
-      "FROM (" + source + ") c " +
-      "JOIN users u ON u.id = c.uid " +
-      "LEFT JOIN follows f ON f.follower_id = ?1 AND f.followed_id = u.id " +
-      "ORDER BY c.n DESC, u.id ASC LIMIT " + BOARD_SIZE
-  )
-    .bind(user.id)
-    .all();
+  if (!board) {
+    const source =
+      kind === "movies"
+        ? "SELECT ut.user_id AS uid, COUNT(*) AS n FROM user_titles ut " +
+          "JOIN titles t ON t.id = ut.title_id " +
+          "WHERE t.media_type = 'movie' AND ut.status = 'watched' GROUP BY ut.user_id"
+        : "SELECT ep.user_id AS uid, COUNT(*) AS n FROM episode_progress ep " +
+          "WHERE ep.season_number >= 1 GROUP BY ep.user_id";
 
-  const found = rows.results || [];
-  const badgeOf = await primaryBadgesFor(env, found.map((r) => r.uid));
+    const rows = await env.DB.prepare(
+      "SELECT u.id AS uid, u.public_id, u.display_name, CASE WHEN u.username_visible = 1 THEN u.username END AS username, u.photo_url, c.n AS n, " +
+        "(SELECT COUNT(*) FROM follows x WHERE x.followed_id = u.id AND x.status = 'accepted') AS followers " +
+        "FROM (" + source + ") c " +
+        "JOIN users u ON u.id = c.uid " +
+        "ORDER BY c.n DESC, u.id ASC LIMIT " + BOARD_SIZE
+    ).all();
 
-  const list = found.map((r, i) => ({
-    rank: i + 1,
-    person: Object.assign(person(r), { badge: badgeOf.get(r.uid) || null }),
-    value: r.n,
-    followers: r.followers || 0,
-    relation: r.uid === user.id ? "self" : r.fstatus === "accepted" ? "following" : r.fstatus ? "requested" : "none",
-    is_me: r.uid === user.id,
-  }));
+    const found = rows.results || [];
+    const badgeOf = await primaryBadgesFor(env, found.map((r) => r.uid));
+    board = found.map((r) => ({
+      uid: r.uid,
+      person: Object.assign(person(r), { badge: badgeOf.get(r.uid) || null }),
+      value: r.n,
+      followers: r.followers || 0,
+    }));
+    await appCachePut(env, cacheKey, { v: 1, rows: board });
+  }
+
+  // what this viewer follows among the people on the board (one small query)
+  const status = new Map();
+  if (board.length) {
+    const ids = board.map((r) => r.uid);
+    const rel = await env.DB.prepare(
+      "SELECT followed_id, status FROM follows WHERE follower_id = ?1 AND followed_id IN (" + ids.map((_, i) => "?" + (i + 2)).join(",") + ")"
+    )
+      .bind(user.id, ...ids)
+      .all();
+    (rel.results || []).forEach((r) => status.set(r.followed_id, r.status));
+  }
+
+  const list = board.map((r, i) => {
+    const st = status.get(r.uid);
+    return {
+      rank: i + 1,
+      person: r.person,
+      value: r.value,
+      followers: r.followers,
+      relation: r.uid === user.id ? "self" : st === "accepted" ? "following" : st ? "requested" : "none",
+      is_me: r.uid === user.id,
+    };
+  });
 
   return json({ kind: kind, rows: list });
 }
