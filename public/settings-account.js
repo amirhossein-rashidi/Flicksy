@@ -447,6 +447,37 @@
   "de": { "by_age": "{n} Jahre", "ac_save": "Speichern" }
   });
 
+  S.addStrings({
+  "en": {
+    "dl_next": "Delete",
+    "dl2_title": "Really, really sure?",
+    "dl2_body": "This is the point of no return. Your watch history, lists and profile go with it.",
+    "dl2_no": "Never mind",
+    "dl2_yes": "Yes, I'm sure",
+    "dl3_title": "Okay\u2026 but take a backup first",
+    "dl3_body": "Once it's gone, it's gone. We can send your data to your Telegram chat as a file, so at least that part of you doesn't disappear.",
+    "dl3_backup": "Send backup",
+    "dl3_del": "Delete anyway",
+    "dl_busy": "Deleting\u2026",
+    "dl_done_title": "Account deleted",
+    "dl_done_body": "Everything is gone. You can start fresh any time by opening Flicksy again."
+  },
+  "fa": {
+    "dl_next": "حذف",
+    "dl2_title": "واقعاً مطمئنی؟",
+    "dl2_body": "از این‌جا به بعد راه برگشتی نیست. تاریخچه‌ی تماشا، لیست‌ها و پروفایلت باهاش می‌رن.",
+    "dl2_no": "بی‌خیال",
+    "dl2_yes": "آره، مطمئنم",
+    "dl3_title": "باشه... ولی اول یه بکاپ بگیر",
+    "dl3_body": "بعد از حذف دیگه چیزی برنمی‌گرده. می‌تونیم دیتات رو به‌صورت یه فایل تو چت تلگرامت بفرستیم تا حداقل اون بخش از تو نپره.",
+    "dl3_backup": "بکاپ بفرست",
+    "dl3_del": "با این حال حذف کن",
+    "dl_busy": "در حال حذف...",
+    "dl_done_title": "اکانت حذف شد",
+    "dl_done_body": "همه‌چیز پاک شد. هر وقت خواستی با باز کردن دوباره‌ی Flicksy از نو شروع کن."
+  }
+  });
+
   function ic(inner) { return '<svg viewBox="0 0 24 24">' + inner + "</svg>"; }
   var I = {
     mail: ic('<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/>'),
@@ -654,23 +685,82 @@
     return box;
   }
 
-  // Delete account: only the confirm sheet for now, the button on it does nothing yet.
+  // Delete account: three taps. First a normal confirm, then "really sure?", then "at least take a backup".
   function confirmDelete() {
+    var step = 1;
+    var busy = false;
     var ov = el("div", "fxset e-modal");
     var card = el("div", "e-modal-card");
-    card.appendChild(el("h3", "", st("ac_deltitle")));
-    card.appendChild(el("p", "", st("ac_delbody")));
+    var h = el("h3", "");
+    var p = el("p", "");
     var btns = el("div", "e-modal-btns");
-    function close() { ov.remove(); FX.popBack(close); }
-    var cancel = FX.button("e-cancel", null, close);
-    cancel.textContent = st("ac_cancel");
-    var del = FX.button("e-del", null, function () { close(); S.soonToast(); });
-    del.textContent = st("ac_delbtn");
-    btns.appendChild(cancel);
-    btns.appendChild(del);
+    card.appendChild(h);
+    card.appendChild(p);
     card.appendChild(btns);
     ov.appendChild(card);
+    function close() { if (busy) return; ov.remove(); FX.popBack(close); }
+
+    function btn(cls, label, fn) {
+      var b = FX.button(cls, null, fn);
+      b.textContent = label;
+      centered(b);
+      btns.appendChild(b);
+      return b;
+    }
+
+    function doDelete() {
+      if (busy) return;
+      busy = true;
+      Array.prototype.forEach.call(btns.children, function (b) { b.disabled = true; b.style.opacity = ".6"; });
+      FX.api("/api/account", { method: "DELETE", body: { confirm: "DELETE" } }).then(function (res) {
+        if (res.status === 200 && res.data && res.data.ok) {
+          h.textContent = st("dl_done_title");
+          p.textContent = st("dl_done_body");
+          p.style.marginBottom = "0";
+          while (btns.firstChild) btns.removeChild(btns.firstChild);
+          setTimeout(function () {
+            try { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.close) { Telegram.WebApp.close(); return; } } catch (e) {}
+            location.reload();
+          }, 1800);
+          return;
+        }
+        busy = false;
+        Array.prototype.forEach.call(btns.children, function (b) { b.disabled = false; b.style.opacity = ""; });
+        FX.toast(FX.problem(res, "err_generic"), true);
+      }).catch(function () {
+        busy = false;
+        Array.prototype.forEach.call(btns.children, function (b) { b.disabled = false; b.style.opacity = ""; });
+        FX.toast(I18N.t("err_generic"), true);
+      });
+    }
+
+    function show() {
+      while (btns.firstChild) btns.removeChild(btns.firstChild);
+      if (step === 1) {
+        h.textContent = st("ac_deltitle");
+        p.textContent = st("ac_delbody");
+        btn("e-cancel", st("ac_cancel"), close);
+        btn("e-del", st("ac_delbtn"), function () { step = 2; show(); });
+      } else if (step === 2) {
+        h.textContent = st("dl2_title");
+        p.textContent = st("dl2_body");
+        btn("e-cancel", st("dl2_no"), close);
+        btn("e-del", st("dl2_yes"), function () { step = 3; show(); });
+      } else {
+        h.textContent = st("dl3_title");
+        p.textContent = st("dl3_body");
+        var bk = btn("e-cancel", st("dl3_backup"), function () {
+          close();
+          if (FX.openBackup) FX.openBackup();
+        });
+        bk.style.background = "var(--accent)";
+        bk.style.color = "#fff";
+        btn("e-del", st("dl3_del"), doDelete);
+      }
+    }
+
     ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    show();
     document.body.appendChild(ov);
     FX.pushBack(close);
   }
