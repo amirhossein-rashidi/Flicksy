@@ -16,6 +16,11 @@
 // Not yet: leaderboard rank, night owl (needs the viewer's time zone), Oscar night (moving date).
 
 import { json } from "./util.js";
+import { cacheGet, cachePut } from "./usercache.js";
+
+// How long the worked-out counts are reused. Anything the person does themselves clears them at once (see dropAfter in
+// index.js); this limit only covers what other people change (new followers, list follows) and anything missed.
+const BADGE_CACHE_SECONDS = 6 * 60 * 60;
 
 export const LADDERS = {
   m: [10, 50, 100, 250, 500, 1000, 2500, 5000],
@@ -213,7 +218,22 @@ async function addExtraCounts(env, userId, counts) {
   }
 }
 
+// the badge the person pinned next to their name (read fresh every time, it is not part of the saved counts)
+async function pinnedBadge(env, userId) {
+  try {
+    const r = await env.DB.prepare("SELECT primary_badge FROM users WHERE id = ?1").bind(userId).first();
+    if (r && r.primary_badge) return r.primary_badge;
+  } catch (e) {
+    // users.primary_badge is added by migration 14
+  }
+  return null;
+}
+
 export async function computeBadges(env, userId) {
+  const saved = await cacheGet(env, userId, "badges", BADGE_CACHE_SECONDS);
+  if (saved && saved.v === 1 && saved.counts && Array.isArray(saved.earned)) {
+    return finish(saved.counts, saved.earned, await pinnedBadge(env, userId));
+  }
   const counts = { movies: 0, episodes: 0, lists: 0, followers: 0, comments: 0, list_followers: 0 };
   const earned = [];
   try {
@@ -265,16 +285,9 @@ export async function computeBadges(env, userId) {
   }
 
   await addExtraCounts(env, userId, counts);
+  await cachePut(env, userId, "badges", { v: 1, counts: counts, earned: earned });
 
-  // the badge the person pinned next to their name
-  let pinnedRaw = null;
-  try {
-    const r = await env.DB.prepare("SELECT primary_badge FROM users WHERE id = ?1").bind(userId).first();
-    if (r && r.primary_badge) pinnedRaw = r.primary_badge;
-  } catch (e) {
-    // users.primary_badge is added by migration 14
-  }
-  return finish(counts, earned, pinnedRaw);
+  return finish(counts, earned, await pinnedBadge(env, userId));
 }
 
 function toMap(result, field) {
