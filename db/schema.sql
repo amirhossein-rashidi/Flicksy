@@ -465,3 +465,12 @@ CREATE TABLE IF NOT EXISTS user_cache (
 );
 
 INSERT INTO schema_version (version) SELECT 24 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 24);
+
+-- ===== Migration 25: app_cache (saved results that are the same for everybody, such as the leaderboard) =====
+CREATE TABLE IF NOT EXISTS app_cache (
+  key TEXT PRIMARY KEY,
+  json TEXT NOT NULL,
+  computed_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+INSERT INTO schema_version (version) SELECT 25 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 25);
