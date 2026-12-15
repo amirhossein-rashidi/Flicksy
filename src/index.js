@@ -65,6 +65,7 @@ import {
   handleHeaderSet,
   handleHeaderOptions,
 } from "./social.js";
+import { dropAfter } from "./usercache.js";
 
 function tooMany() {
   return json({ error: "rate_limited" }, 429, { "retry-after": "30" });
@@ -140,8 +141,8 @@ export default {
         }
         if (path === "/api/library") {
           if (method === "GET") return await handleLibraryList(url, env, user);
-          if (method === "PUT") return await handleLibrarySet(request, env, user);
-          if (method === "DELETE") return await handleLibraryDelete(url, env, user);
+          if (method === "PUT") return await dropAfter(env, user, handleLibrarySet(request, env, user));
+          if (method === "DELETE") return await dropAfter(env, user, handleLibraryDelete(url, env, user));
           return json({ error: "method_not_allowed" }, 405);
         }
         if (path === "/api/discover" && method === "GET") {
@@ -161,7 +162,7 @@ export default {
         }
         if (path === "/api/episodes") {
           if (method === "GET") return await handleSeasonEpisodes(url, env, user);
-          if (method === "PUT") return await handleEpisodesSet(request, env, user);
+          if (method === "PUT") return await dropAfter(env, user, handleEpisodesSet(request, env, user));
           return json({ error: "method_not_allowed" }, 405);
         }
         if (path === "/api/episode-note") {
@@ -170,9 +171,9 @@ export default {
         }
         if (path === "/api/comments") {
           if (method === "GET") return await handleCommentsGet(url, env, user);
-          if (method === "POST") return await handleCommentCreate(request, env, user);
-          if (method === "PUT") return await handleCommentEdit(request, env, user);
-          if (method === "DELETE") return await handleCommentDelete(url, env, user);
+          if (method === "POST") return await dropAfter(env, user, handleCommentCreate(request, env, user));
+          if (method === "PUT") return await dropAfter(env, user, handleCommentEdit(request, env, user));
+          if (method === "DELETE") return await dropAfter(env, user, handleCommentDelete(url, env, user));
           return json({ error: "method_not_allowed" }, 405);
         }
         if (path === "/api/comment-like" && method === "PUT") return await handleCommentLike(request, env, user);
@@ -185,9 +186,9 @@ export default {
         if (path === "/api/comment-share" && method === "POST") return await handleCommentShare(request, env, user);
         if (path === "/api/lists") {
           if (method === "GET") return await handleListsGet(url, env, user);
-          if (method === "POST") return await handleListCreate(request, env, user);
-          if (method === "PUT") return await handleListUpdate(request, env, user);
-          if (method === "DELETE") return await handleListDelete(url, env, user);
+          if (method === "POST") return await dropAfter(env, user, handleListCreate(request, env, user));
+          if (method === "PUT") return await dropAfter(env, user, handleListUpdate(request, env, user));
+          if (method === "DELETE") return await dropAfter(env, user, handleListDelete(url, env, user));
           return json({ error: "method_not_allowed" }, 405);
         }
         if (path === "/api/list" && method === "GET") {
@@ -298,7 +299,7 @@ export default {
           return await handleImportSync(request, env, user);
         }
         if (path === "/api/import-list-items" && method === "POST") {
-          return await handleImportListItems(request, env, user);
+          return await dropAfter(env, user, handleImportListItems(request, env, user));
         }
         if (path === "/api/backup-export" && method === "GET") {
           return await handleBackupExport(url, env, user);
