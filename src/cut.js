@@ -9,6 +9,7 @@
 
 import { json } from "./util.js";
 import * as C from "./cutconfig.js";
+import { cacheGet, cachePut } from "./usercache.js";
 
 const IMG = "https://image.tmdb.org/t/p/w500";
 const IMG_BIG = "https://image.tmdb.org/t/p/w780";
@@ -148,7 +149,17 @@ export async function handleCut(url, env, user) {
   if (!(year >= C.FIRST_YEAR && year <= thisYear)) return json({ error: "bad_year" }, 400);
   let tz = parseInt(url.searchParams.get("tz") || "0", 10);
   if (!isFinite(tz)) tz = 0;
-  return json(await buildCut(env, user, year, tz));
+  tz = Math.max(-840, Math.min(840, tz));
+
+  // The answer is saved per person, year and clock shift. A finished year is kept for a week, the running year for 6 hours.
+  // Anything the person does (marking, rating, importing...) clears it at once, see dropAfter in index.js.
+  const key = "cut:" + year + ":" + tz;
+  const keepSeconds = year < thisYear ? 7 * 24 * 3600 : 6 * 3600;
+  const saved = await cacheGet(env, user.id, key, keepSeconds);
+  if (saved && saved.v === 1 && saved.cut) return json(saved.cut);
+  const out = await buildCut(env, user, year, tz);
+  await cachePut(env, user.id, key, { v: 1, cut: out });
+  return json(out);
 }
 
 // The whole answer as a plain object (the bot message in src/cutdm.js uses it too).
