@@ -398,6 +398,7 @@ export async function handleAccountDelete(request, env, user) {
       ).bind(id)
     );
   }
+  batch.push(env.DB.prepare("DELETE FROM app_cache WHERE key LIKE 'board:%'"));
   await env.DB.batch(batch);
   return json({ ok: true });
 }
