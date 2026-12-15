@@ -5,6 +5,8 @@
 //   cachePut(env, userId, kind, value)          -> saves it (replacing the old one)
 //   cacheDrop(env, userId)                      -> forgets everything saved for that person
 //   dropAfter(env, user, pending)               -> waits for a handler's response and, if it worked, forgets the person's saved results
+//   appCacheGet(env, key, maxAgeSeconds)        -> like cacheGet, for results that are the same for everybody (table app_cache, migration 25)
+//   appCachePut(env, key, value)                -> like cachePut, for the same kind of results
 
 export async function cacheGet(env, userId, kind, maxAgeSeconds) {
   try {
@@ -43,4 +45,25 @@ export async function dropAfter(env, user, pending) {
   const res = await pending;
   if (res && res.status < 400) await cacheDrop(env, user.id);
   return res;
+}
+
+export async function appCacheGet(env, key, maxAgeSeconds) {
+  try {
+    const row = await env.DB.prepare("SELECT json FROM app_cache WHERE key = ?1 AND computed_at > datetime('now', ?2)")
+      .bind(key, "-" + Math.max(1, Math.floor(maxAgeSeconds)) + " seconds")
+      .first();
+    return row ? JSON.parse(row.json) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+export async function appCachePut(env, key, value) {
+  try {
+    await env.DB.prepare("INSERT OR REPLACE INTO app_cache (key, json, computed_at) VALUES (?1, ?2, datetime('now'))")
+      .bind(key, JSON.stringify(value))
+      .run();
+  } catch (e) {
+    // not saved: it will be worked out again next time
+  }
 }
