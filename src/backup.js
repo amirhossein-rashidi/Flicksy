@@ -6,6 +6,7 @@
 
 import { json } from "./util.js";
 import { tmdbGet } from "./tmdb.js";
+import { cacheDrop } from "./usercache.js";
 
 export const MAX_ENTRIES = 10; // titles per import request (keeps every request small and fast)
 const MAX_EPISODES = 4000; // episodes per import request
@@ -484,6 +485,7 @@ export async function importEntries(env, user, entries) {
 
   const counts = { added: 0, updated: 0, same: 0, notfound: 0, error: 0 };
   for (const r of results) counts[r.outcome] = (counts[r.outcome] || 0) + 1;
+  await cacheDrop(env, user.id);
   return { ok: true, results: results, counts: counts, episodes_added: episodesAdded };
 }
 
