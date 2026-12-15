@@ -3,7 +3,7 @@
 
 import { handleFixPosters } from "./fixposters.js";
 import { handleProfileTitles } from "./profiletitles.js";
-import { handleAccountGet, handleAccountSet, handleEmailCode, handleEmailVerify } from "./account.js";
+import { handleAccountGet, handleAccountSet, handleAccountDelete, handleEmailCode, handleEmailVerify } from "./account.js";
 import { json } from "./util.js";
 import { allow } from "./ratelimit.js";
 import { authenticate, getOrCreateUser } from "./auth.js";
@@ -217,6 +217,7 @@ export default {
         if (path === "/api/account") {
           if (method === "GET") return await handleAccountGet(env, user);
           if (method === "PUT") return await handleAccountSet(request, env, user);
+          if (method === "DELETE") return await handleAccountDelete(request, env, user);
           return json({ error: "method_not_allowed" }, 405);
         }
         if (path === "/api/account/email-code" && method === "POST") {
