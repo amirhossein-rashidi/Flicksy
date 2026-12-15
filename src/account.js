@@ -4,6 +4,7 @@
 //   PUT  /api/account               save any of: birth_year, country, gender, bio, socials, socials_visible, sections
 //   POST /api/account/email-code    { email }  sends a 6-digit code through Resend
 //   POST /api/account/email-verify  { code }   checks the code and saves the email on the account
+//   DELETE /api/account             { confirm: "DELETE" }  removes the person and everything of theirs
 //
 // Private (never shown to anyone else): email, birth_year, country, gender.
 // Public (shown on the profile): bio, socials (only if socials_visible), sections order.
@@ -331,4 +332,71 @@ export async function handleEmailVerify(request, env, user) {
   }
   await env.DB.prepare("DELETE FROM email_codes WHERE user_id = ?1").bind(user.id).run();
   return json({ ok: true, email: row.email });
+}
+
+// ---------- delete the account ----------
+// Everything of the person is removed. One thing is kept on purpose: a comment of theirs that other people replied
+// to (anywhere below it) stays as an empty "deleted" comment, the same tombstone the app already uses when someone
+// deletes a comment that has replies, so those threads stay readable. Comments nobody replied to are removed.
+//
+// A comment must belong to a user row, so when tombstones are kept the user row stays too, emptied: no name,
+// no username, no photo, no public id, no Telegram id (it is replaced by a negative number so the same person can
+// open the app again as a brand-new account). When nothing has to be kept the user row is deleted completely.
+//
+// Most tables point at users with ON DELETE CASCADE. The "emptied user row" path has to clear them by hand, so
+// when a table with a user column is added to the app, add it to USER_ROWS below (the delete test fails if it is missing).
+const USER_ROWS = [
+  "DELETE FROM user_titles WHERE user_id = ?1",
+  "DELETE FROM lists WHERE owner_id = ?1",
+  "DELETE FROM follows WHERE follower_id = ?1 OR followed_id = ?1",
+  "DELETE FROM activities WHERE actor_id = ?1",
+  "DELETE FROM episode_progress WHERE user_id = ?1",
+  "DELETE FROM notifications WHERE user_id = ?1 OR actor_id = ?1",
+  "DELETE FROM watch_log WHERE user_id = ?1",
+  "DELETE FROM episode_notes WHERE user_id = ?1",
+  "DELETE FROM comment_likes WHERE user_id = ?1",
+  "DELETE FROM comment_reports WHERE user_id = ?1",
+  "DELETE FROM comment_notifs WHERE user_id = ?1 OR actor_id = ?1",
+  "DELETE FROM notif_prefs WHERE user_id = ?1",
+  "DELETE FROM list_follows WHERE user_id = ?1",
+  "DELETE FROM list_follow_notifs WHERE user_id = ?1 OR actor_id = ?1",
+  "DELETE FROM user_badges WHERE user_id = ?1",
+  "DELETE FROM card_images WHERE user_id = ?1",
+  "DELETE FROM email_codes WHERE user_id = ?1",
+  "DELETE FROM cut_dm WHERE user_id = ?1",
+];
+
+// the person's comments that have somebody else's comment somewhere underneath
+const WITH_SUBTREES =
+  "WITH RECURSIVE sub(root, id, uid) AS (SELECT id, id, user_id FROM comments WHERE user_id = ?1 " +
+  "UNION ALL SELECT s.root, c.id, c.user_id FROM comments c JOIN sub s ON c.parent_id = s.id) ";
+const KEPT = "SELECT root FROM sub WHERE uid != ?1";
+
+export async function handleAccountDelete(request, env, user) {
+  const b = await readBody(request);
+  if (b.confirm !== "DELETE") return json({ error: "confirm_required" }, 400);
+  const id = user.id;
+
+  const hasKept = await env.DB.prepare(WITH_SUBTREES + "SELECT 1 AS x FROM sub WHERE uid != ?1 LIMIT 1").bind(id).first();
+
+  const batch = [];
+  if (!hasKept) {
+    batch.push(env.DB.prepare("DELETE FROM comments WHERE user_id = ?1").bind(id));
+    batch.push(env.DB.prepare("DELETE FROM cut_dm WHERE user_id = ?1").bind(id));
+    batch.push(env.DB.prepare("DELETE FROM users WHERE id = ?1").bind(id));
+  } else {
+    batch.push(env.DB.prepare(WITH_SUBTREES + "DELETE FROM comments WHERE user_id = ?1 AND id NOT IN (" + KEPT + ")").bind(id));
+    batch.push(env.DB.prepare(WITH_SUBTREES + "UPDATE comments SET deleted = 1, body = '', spoiler = 0 WHERE id IN (" + KEPT + ")").bind(id));
+    USER_ROWS.forEach((sql) => batch.push(env.DB.prepare(sql).bind(id)));
+    batch.push(
+      env.DB.prepare(
+        "UPDATE users SET telegram_id = -id, username = NULL, display_name = '', photo_url = NULL, language_code = NULL, " +
+          "app_lang = NULL, public_id = NULL, is_private = 1, inline_hidden = 1, primary_badge = NULL, header = NULL, " +
+          "email = NULL, email_verified_at = NULL, birth_year = NULL, country = NULL, gender = NULL, bio = NULL, " +
+          "socials_json = NULL, characters_json = NULL, sections_json = NULL WHERE id = ?1"
+      ).bind(id)
+    );
+  }
+  await env.DB.batch(batch);
+  return json({ ok: true });
 }
