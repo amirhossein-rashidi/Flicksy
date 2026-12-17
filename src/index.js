@@ -147,7 +147,7 @@ export default {
           return json({ error: "method_not_allowed" }, 405);
         }
         if (path === "/api/library-reset" && method === "POST") {
-          return await dropAfter(env, user, handleLibraryReset(request, env, user));
+          return await dropAfter(env, user, handleLibraryReset(request, env, user), true);
         }
         if (path === "/api/discover" && method === "GET") {
           return await handleDiscover(url, env, user);
