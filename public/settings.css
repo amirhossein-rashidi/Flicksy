@@ -310,6 +310,21 @@
 .fxset .big-pill:active:not(:disabled) { background: color-mix(in srgb, var(--accent) 82%, #000); transform: scale(.985); }
 .fxset .big-pill:disabled { background: var(--btn-off); color: var(--s-faint); cursor: default; }
 
+/* import and export pages: flat items, a note, the big pill (above) and a quiet link */
+.fxset .flat-item { padding: 15px 2px; border-bottom: 1px solid var(--divider); }
+.fxset .flat-item.last { border-bottom: 0; }
+.fxset .flat-item .fname { margin: 0 0 5px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 15px; font-weight: 500; letter-spacing: .2px; }
+.fxset .flat-item .ftitle { margin: 0 0 3px; font-size: 15.5px; font-weight: 700; letter-spacing: -.1px; }
+.fxset .flat-item .fmeta { margin: 0 0 6px; font-size: 12.5px; color: var(--s-faint); line-height: 1.5; }
+.fxset .flat-item .fdesc { margin: 0; font-size: 13.5px; color: var(--s-muted); line-height: 1.6; }
+.fxset .flat-note { margin: 16px 2px 0; font-size: 13px; color: var(--s-faint); line-height: 1.6; }
+.fxset .pill-note { margin: 10px 8px 0; text-align: center; font-size: 12.5px; color: var(--s-faint); line-height: 1.55; }
+.fxset .flat-link {
+  display: block; margin: 18px auto 0; padding: 10px 14px; background: transparent; border: 0; cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 600; text-align: center; color: var(--accent-label);
+}
+.fxset .flat-link:active { opacity: .7; }
+
 .rs-sheet .rs-sel { list-style: none; margin: 6px 0 8px; padding: 0; }
 .rs-sheet .rs-sel li { font-size: 15px; line-height: 1.5; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .rs-sheet .rs-sel li:last-child { border-bottom: 0; }
