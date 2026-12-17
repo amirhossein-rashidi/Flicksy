@@ -3,8 +3,10 @@
 //
 //   cacheGet(env, userId, kind, maxAgeSeconds)  -> the saved value, or null when there is none or it is too old
 //   cachePut(env, userId, kind, value)          -> saves it (replacing the old one)
-//   cacheDrop(env, userId)                      -> forgets everything saved for that person
-//   dropAfter(env, user, pending)               -> waits for a handler's response and, if it worked, forgets the person's saved results
+//   cacheDrop(env, userId, keepBadges)          -> forgets everything saved for that person; with keepBadges the badge counts stay
+//                                                  (they are the heaviest to work out and simply expire after 10 minutes, see badges.js)
+//   dropAfter(env, user, pending, everything)   -> waits for a handler's response and, if it worked, forgets the person's saved results,
+//                                                  except the badge counts unless everything is true (use that for reset and import)
 //   appCacheGet(env, key, maxAgeSeconds)        -> like cacheGet, for results that are the same for everybody (table app_cache, migration 25)
 //   appCachePut(env, key, value)                -> like cachePut, for the same kind of results
 
@@ -33,17 +35,20 @@ export async function cachePut(env, userId, kind, value) {
   }
 }
 
-export async function cacheDrop(env, userId) {
+export async function cacheDrop(env, userId, keepBadges) {
   try {
-    await env.DB.prepare("DELETE FROM user_cache WHERE user_id = ?1").bind(userId).run();
+    const sql = keepBadges
+      ? "DELETE FROM user_cache WHERE user_id = ?1 AND kind <> 'badges'"
+      : "DELETE FROM user_cache WHERE user_id = ?1";
+    await env.DB.prepare(sql).bind(userId).run();
   } catch (e) {
     // nothing saved, or the table is missing
   }
 }
 
-export async function dropAfter(env, user, pending) {
+export async function dropAfter(env, user, pending, everything) {
   const res = await pending;
-  if (res && res.status < 400) await cacheDrop(env, user.id);
+  if (res && res.status < 400) await cacheDrop(env, user.id, !everything);
   return res;
 }
 
