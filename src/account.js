@@ -23,7 +23,7 @@ const MAX_SENDS_PER_USER_PER_DAY = 5;
 const DEFAULT_DAILY_LIMIT = 90;
 
 const GENDERS = ["woman", "man", "other"];
-const NET_KEYS = ["instagram", "x", "tiktok", "youtube", "website"];
+const NET_KEYS = ["instagram", "x", "tiktok", "youtube", "letterboxd", "website"];
 
 async function readBody(request) {
   try {
@@ -62,6 +62,7 @@ function cleanHandle(key, raw) {
   if (key === "x") return /^[A-Za-z0-9_]{1,15}$/.test(v) ? v : null;
   if (key === "tiktok") return /^[A-Za-z0-9._]{1,24}$/.test(v) ? v : null;
   if (key === "youtube") return /^[A-Za-z0-9._-]{1,60}$/.test(v) ? v : null;
+  if (key === "letterboxd") return /^[A-Za-z0-9_]{2,15}$/.test(v) ? v : null;
   return null;
 }
 
