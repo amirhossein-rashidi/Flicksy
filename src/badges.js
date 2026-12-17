@@ -18,9 +18,9 @@
 import { json } from "./util.js";
 import { cacheGet, cachePut } from "./usercache.js";
 
-// How long the worked-out counts are reused. Anything the person does themselves clears them at once (see dropAfter in
-// index.js); this limit only covers what other people change (new followers, list follows) and anything missed.
-const BADGE_CACHE_SECONDS = 6 * 60 * 60;
+// How long the worked-out counts are reused: 10 minutes. The person's own changes no longer clear them at once
+// (see dropAfter in usercache.js), so a new badge can show up a few minutes late. Importing and resetting still clear them.
+const BADGE_CACHE_SECONDS = 10 * 60;
 
 export const LADDERS = {
   m: [10, 50, 100, 250, 500, 1000, 2500, 5000],
@@ -144,8 +144,10 @@ function bestStreak(days) {
   return best;
 }
 
-// hours watched, best streak, rewatches, spoiler comments, finished series, titles per genre
-async function addExtraCounts(env, userId, counts) {
+// hours watched, best streak, rewatches, spoiler comments, finished series, titles per genre.
+// The watched titles and the episode totals were already read by computeBadges (one pass over each table),
+// so they come in as "seen" and are not read again.
+async function addExtraCounts(env, userId, counts, seen) {
   counts.hours = 0;
   counts.streak = 0;
   counts.rewatches = 0;
@@ -156,39 +158,30 @@ async function addExtraCounts(env, userId, counts) {
   counts.seasons = [];
   try {
     const rs = await env.DB.batch([
-      env.DB.prepare(
-        "SELECT COALESCE(SUM(COALESCE(t.runtime, 100)), 0) AS n FROM user_titles ut JOIN titles t ON t.id = ut.title_id " +
-          "WHERE ut.user_id = ?1 AND t.media_type = 'movie' AND ut.status = 'watched'"
-      ).bind(userId),
-      env.DB.prepare(
-        "SELECT COALESCE(SUM(COALESCE(t.runtime, 40)), 0) AS n FROM episode_progress ep JOIN titles t ON t.id = ep.title_id " +
-          "WHERE ep.user_id = ?1 AND ep.season_number >= 1"
-      ).bind(userId),
       env.DB.prepare("SELECT COUNT(*) AS n FROM watch_log WHERE user_id = ?1 AND is_rewatch = 1").bind(userId),
       env.DB.prepare("SELECT COUNT(*) AS n FROM comments WHERE user_id = ?1 AND deleted = 0 AND spoiler = 1").bind(userId),
+      // one row per day: the day, and how many different watch times that day had (a whole season marked at once shares one time)
       env.DB.prepare(
-        "SELECT COUNT(*) AS n FROM user_titles ut JOIN titles t ON t.id = ut.title_id " +
-          "WHERE ut.user_id = ?1 AND t.media_type = 'tv' AND ut.status = 'watched'"
+        "SELECT substr(watched_at, 1, 10) AS d, COUNT(DISTINCT CASE WHEN season_number >= 1 THEN watched_at END) AS c " +
+          "FROM episode_progress WHERE user_id = ?1 GROUP BY d"
       ).bind(userId),
-      env.DB.prepare(
-        "SELECT t.genres AS g FROM user_titles ut JOIN titles t ON t.id = ut.title_id " +
-          "WHERE ut.user_id = ?1 AND ut.status = 'watched' AND t.genres IS NOT NULL"
-      ).bind(userId),
-      env.DB.prepare(
-        "SELECT substr(watched_at, 1, 10) AS d FROM episode_progress WHERE user_id = ?1 " +
-          "UNION SELECT watched_on AS d FROM watch_log WHERE user_id = ?1"
-      ).bind(userId),
-      // most episodes on one day, counted by different watch times (a whole season marked at once shares one time)
-      env.DB.prepare(
-        "SELECT COALESCE(MAX(c), 0) AS n FROM (SELECT COUNT(DISTINCT watched_at) AS c FROM episode_progress " +
-          "WHERE user_id = ?1 AND season_number >= 1 GROUP BY substr(watched_at, 1, 10))"
-      ).bind(userId),
+      env.DB.prepare("SELECT watched_on AS d FROM watch_log WHERE user_id = ?1").bind(userId),
     ]);
-    counts.hours = Math.floor((((one(rs[0]).n || 0) + (one(rs[1]).n || 0)) / 60));
-    counts.rewatches = one(rs[2]).n || 0;
-    counts.spoilers = one(rs[3]).n || 0;
-    counts.finished = one(rs[4]).n || 0;
-    ((rs[5] && rs[5].results) || []).forEach((r) => {
+
+    // hours: movies count 100 minutes and episodes 40 when the title has no runtime
+    let minutes = 0;
+    seen.titles.forEach((r) => {
+      if (r.mt === "movie") minutes += r.rt == null ? 100 : r.rt;
+      if (r.mt === "tv") counts.finished += 1;
+    });
+    seen.groups.forEach((r) => {
+      if (r.tid != null) minutes += (r.c || 0) * (r.rt == null ? 40 : r.rt);
+    });
+    counts.hours = Math.floor(minutes / 60);
+    counts.rewatches = one(rs[0]).n || 0;
+    counts.spoilers = one(rs[1]).n || 0;
+    seen.titles.forEach((r) => {
+      if (r.g == null) return;
       let list = [];
       try {
         list = JSON.parse(r.g || "[]");
@@ -200,9 +193,15 @@ async function addExtraCounts(env, userId, counts) {
         if (GENRES[id].some((name) => list.indexOf(name) !== -1)) counts.genres[id] = (counts.genres[id] || 0) + 1;
       });
     });
-    const days = ((rs[6] && rs[6].results) || []).map((r) => r.d);
+    const dayRows = (rs[2] && rs[2].results) || [];
+    const daySet = new Set();
+    dayRows.forEach((r) => {
+      daySet.add(r.d);
+      if ((r.c || 0) > counts.marathon) counts.marathon = r.c;
+    });
+    ((rs[3] && rs[3].results) || []).forEach((r) => daySet.add(r.d));
+    const days = Array.from(daySet);
     counts.streak = bestStreak(days);
-    counts.marathon = one(rs[7]).n || 0;
     Object.keys(SEASONS).forEach((id) => {
       const s = SEASONS[id];
       const hit = days.some((d) => {
@@ -236,20 +235,29 @@ export async function computeBadges(env, userId) {
   }
   const counts = { movies: 0, episodes: 0, lists: 0, followers: 0, comments: 0, list_followers: 0 };
   const earned = [];
+  const seen = { titles: [], groups: [] };
   try {
     const rs = await env.DB.batch([
+      // every watched title once: movies are counted from it, and it also gives hours, finished series and genres
       env.DB.prepare(
-        "SELECT COUNT(*) AS n FROM user_titles ut JOIN titles t ON t.id = ut.title_id " +
-          "WHERE ut.user_id = ?1 AND t.media_type = 'movie' AND ut.status = 'watched'"
+        "SELECT t.media_type AS mt, t.runtime AS rt, t.genres AS g FROM user_titles ut JOIN titles t ON t.id = ut.title_id " +
+          "WHERE ut.user_id = ?1 AND ut.status = 'watched'"
       ).bind(userId),
-      env.DB.prepare("SELECT COUNT(*) AS n FROM episode_progress WHERE user_id = ?1 AND season_number >= 1").bind(userId),
+      // episodes watched, one row per series (count and runtime): the episodes themselves are read once
+      env.DB.prepare(
+        "SELECT g.c AS c, t.id AS tid, t.runtime AS rt FROM (SELECT title_id, COUNT(*) AS c FROM episode_progress " +
+          "WHERE user_id = ?1 AND season_number >= 1 GROUP BY title_id) g LEFT JOIN titles t ON t.id = g.title_id"
+      ).bind(userId),
       env.DB.prepare("SELECT COUNT(*) AS n FROM lists WHERE owner_id = ?1").bind(userId),
       env.DB.prepare("SELECT COUNT(*) AS n FROM follows WHERE followed_id = ?1 AND status = 'accepted'").bind(userId),
       env.DB.prepare("SELECT COUNT(*) AS n FROM comments WHERE user_id = ?1 AND deleted = 0").bind(userId),
-      env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE id <= ?1").bind(userId),
+      // only the first 1000 places matter, so counting stops at 1001 instead of reading every earlier account
+      env.DB.prepare("SELECT COUNT(*) AS n FROM (SELECT id FROM users WHERE id <= ?1 LIMIT 1001)").bind(userId),
     ]);
-    counts.movies = one(rs[0]).n || 0;
-    counts.episodes = one(rs[1]).n || 0;
+    seen.titles = (rs[0] && rs[0].results) || [];
+    seen.groups = (rs[1] && rs[1].results) || [];
+    counts.movies = seen.titles.filter((r) => r.mt === "movie").length;
+    counts.episodes = seen.groups.reduce((a, r) => a + (r.c || 0), 0);
     counts.lists = one(rs[2]).n || 0;
     counts.followers = one(rs[3]).n || 0;
     counts.comments = one(rs[4]).n || 0;
@@ -284,7 +292,7 @@ export async function computeBadges(env, userId) {
     // user_badges is added by migration 13
   }
 
-  await addExtraCounts(env, userId, counts);
+  await addExtraCounts(env, userId, counts, seen);
   await cachePut(env, userId, "badges", { v: 1, counts: counts, earned: earned });
 
   return finish(counts, earned, await pinnedBadge(env, userId));
