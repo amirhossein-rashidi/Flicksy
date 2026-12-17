@@ -775,7 +775,8 @@
     FX.rerender();
   }
 
-  function openPage() {
+  // opts.pick: opened from Settings > Import, so the file chooser opens straight away
+  function openPage(opts) {
     ensureStyle();
     if (page) closePage();
     var p = { root: el("div", "page bkpage"), back: closePage, view: "home", data: null, job: null, linkStatus: "want", linkBusy: false, linkText: "", message: "" };
@@ -783,6 +784,10 @@
     document.body.appendChild(p.root);
     FX.pushBack(p.back);
     draw(p);
+    if (opts && opts.pick === true) {
+      var fi = p.root.querySelector("input[type=file]");
+      if (fi) fi.click();
+    }
   }
 
   function pill(value, label) {
@@ -1009,7 +1014,7 @@
   };
 
   // opened by the bot: https://t.me/flicksyrobot?startapp=backup
-  FX.openBackup = function () { openPage(); };
+  FX.openBackup = function (opts) { openPage(opts); };
 
   // for tests
   FX.backup = { parseCSV: parseCSV, analyze: analyze, readZip: readZip, buildBatches: buildBatches, extractRefs: extractRefs };
