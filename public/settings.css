@@ -279,7 +279,7 @@
 .fxset .e-prev b { color: color-mix(in srgb, var(--accent) 30%, #fff); font-weight: 600; }
 .fxset .e-acts { display: flex; gap: 8px; margin-top: 8px; }
 .fxset .e-sm {
-  min-height: 44px; border-radius: 999px; border: 0; cursor: pointer; font: inherit; font-size: 14.5px; font-weight: 600;
+  min-height: 44px; border-radius: 999px; border: 0; cursor: pointer; font: inherit; font-size: 14.5px; font-weight: 600; text-align: center;
   padding: 0 18px; background: var(--btn-off); color: var(--s-text); transition: background .15s, transform .1s;
 }
 .fxset .e-sm:active:not(:disabled) { transform: scale(.985); }
@@ -304,7 +304,7 @@
 .fxset .reset-row.checked .cbox { background: var(--accent); border-color: var(--accent); }
 .fxset .reset-row.checked .cbox svg { opacity: 1; }
 .fxset .big-pill {
-  width: 100%; border: 0; cursor: pointer; font: inherit; font-size: 14.5px; font-weight: 600; margin-top: 22px;
+  width: 100%; border: 0; cursor: pointer; font: inherit; font-size: 14.5px; font-weight: 600; text-align: center; margin-top: 22px;
   background: var(--accent); color: #fff; border-radius: 999px; padding: 0 20px; min-height: 44px; transition: background .15s, transform .1s;
 }
 .fxset .big-pill:active:not(:disabled) { background: color-mix(in srgb, var(--accent) 82%, #000); transform: scale(.985); }
@@ -316,13 +316,13 @@
 .rs-sheet .rs-warn { color: var(--muted); font-size: 13.5px; line-height: 1.5; margin: 6px 0 16px; }
 .rs-sheet .rs-btns { display: flex; gap: 10px; }
 .rs-sheet .rs-btn {
-  flex: 1; min-height: 44px; border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-size: 14.5px; font-weight: 600;
+  flex: 1; min-height: 44px; border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-size: 14.5px; font-weight: 600; text-align: center;
   background: var(--surface-2); color: var(--text); transition: transform .1s, opacity .15s;
 }
 .rs-sheet .rs-btn:active:not(:disabled) { transform: scale(.985); }
 .rs-sheet .rs-btn.danger { background: rgba(239, 68, 68, .16); color: #f87171; }
 .rs-sheet .rs-btn:disabled { opacity: .5; cursor: default; }
-.rs-sheet .rs-link { display: block; margin: 14px auto 0; padding: 8px 12px; background: transparent; border: 0; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; color: var(--accent); }
+.rs-sheet .rs-link { display: block; margin: 14px auto 0; padding: 8px 12px; background: transparent; border: 0; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; text-align: center; color: var(--accent); }
 
 /* my characters: up to 3, dashed Add circle */
 .fxset .e-chars { display: flex; gap: 18px; padding: 4px 2px 0; }
