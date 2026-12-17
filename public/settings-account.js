@@ -1,6 +1,6 @@
 // Settings: Account and Edit profile pages. Email (with a code sent by email), birth year, country, gender,
-// bio and social links are real and saved through /api/account. Characters, reorder sections, the delete
-// button and the profile photo are still previews (they show the "soon" toast).
+// bio and social links are real and saved through /api/account. Edit profile shows the real profile header
+// (tap it to change it). Characters and the profile photo are still previews (they show the "soon" toast).
 // Needs settings.js (FX.set).
 (function () {
   "use strict";
@@ -40,19 +40,20 @@
     "ep_fromtg": "From Telegram",
     "ep_name": "Display name",
     "ep_handle": "Handle",
-    "ep_lock": "Your name, handle and photo come from Telegram. You can change them on flicksy.cv, and they'll sync here.",
+    "ep_lock": "Your name, handle and photo come from Telegram. Editing them here is coming soon.",
     "ep_bio": "Bio",
     "ep_bioph": "Tell people what you love watching…",
     "ep_social": "Social links",
     "ep_addlink": "Add link",
     "ep_alllinks": "All links added",
+    "ep_chghead": "Change header",
+    "ep_linksto": "Links to",
+    "ep_example": "Example",
     "ep_socialnote": "Add the places people can find you. Only the links you fill in are shown.",
     "ep_showsoc": "Show social links on profile",
     "ep_chars": "My characters",
     "ep_charsnote": "Choose up to 3 characters that feel like you.",
     "ep_add": "Add",
-    "ep_sections": "Profile sections",
-    "ep_reorder": "Reorder sections",
     "ep_save": "Save changes",
     "ep_savenote": "Your bio and links appear on your public profile."
   },
@@ -84,19 +85,20 @@
     "ep_fromtg": "از تلگرام",
     "ep_name": "نام نمایشی",
     "ep_handle": "هندل",
-    "ep_lock": "اسم، هندل و عکست از تلگرام میاد. می‌تونی توی flicksy.cv عوضشون کنی و اینجا سینک می‌شن.",
+    "ep_lock": "اسم، هندل و عکست از تلگرام میاد. به‌زودی می‌تونی از همین‌جا عوضشون کنی.",
     "ep_bio": "بیو",
     "ep_bioph": "به بقیه بگو دوست داری چی ببینی…",
     "ep_social": "لینک‌های اجتماعی",
     "ep_addlink": "افزودن لینک",
     "ep_alllinks": "همه‌ی لینک‌ها اضافه شد",
+    "ep_chghead": "تغییر هدر",
+    "ep_linksto": "لینک می‌شه به",
+    "ep_example": "مثلاً",
     "ep_socialnote": "جاهایی که آدم‌ها می‌تونن پیدات کنن رو اضافه کن. فقط لینک‌هایی که پر کنی نشون داده می‌شه.",
     "ep_showsoc": "نمایش لینک‌های اجتماعی توی پروفایل",
     "ep_chars": "شخصیت‌های من",
     "ep_charsnote": "تا ۳ شخصیت که حس می‌کنی شبیه خودتن رو انتخاب کن.",
     "ep_add": "افزودن",
-    "ep_sections": "بخش‌های پروفایل",
-    "ep_reorder": "مرتب‌کردن بخش‌ها",
     "ep_save": "ذخیره‌ی تغییرات",
     "ep_savenote": "بیو و لینک‌هات توی پروفایل عمومیت نشون داده می‌شن."
   },
@@ -128,7 +130,7 @@
     "ep_fromtg": "من تيليجرام",
     "ep_name": "الاسم المعروض",
     "ep_handle": "المعرّف",
-    "ep_lock": "اسمك ومعرّفك وصورتك تأتي من تيليجرام. يمكنك تغييرها في flicksy.cv وستتزامن هنا.",
+    "ep_lock": "اسمك ومعرّفك وصورتك تأتي من تيليجرام. سيكون بإمكانك تغييرها من هنا قريبًا.",
     "ep_bio": "نبذة",
     "ep_bioph": "أخبر الناس بما تحب مشاهدته…",
     "ep_social": "الروابط الاجتماعية",
@@ -139,8 +141,6 @@
     "ep_chars": "شخصياتي",
     "ep_charsnote": "اختر حتى 3 شخصيات تشبهك.",
     "ep_add": "إضافة",
-    "ep_sections": "أقسام الملف الشخصي",
-    "ep_reorder": "إعادة ترتيب الأقسام",
     "ep_save": "حفظ التغييرات",
     "ep_savenote": "تظهر نبذتك وروابطك في ملفك العام."
   },
@@ -172,7 +172,7 @@
     "ep_fromtg": "Telegram'dan",
     "ep_name": "Görünen ad",
     "ep_handle": "Kullanıcı adı",
-    "ep_lock": "Adın, kullanıcı adın ve fotoğrafın Telegram'dan gelir. flicksy.cv'de değiştirebilirsin, burada eşitlenir.",
+    "ep_lock": "Adın, kullanıcı adın ve fotoğrafın Telegram'dan gelir. Yakında buradan değiştirebileceksin.",
     "ep_bio": "Biyografi",
     "ep_bioph": "İnsanlara izlemeyi sevdiklerini anlat…",
     "ep_social": "Sosyal bağlantılar",
@@ -183,8 +183,6 @@
     "ep_chars": "Karakterlerim",
     "ep_charsnote": "Sana benzeyen en fazla 3 karakter seç.",
     "ep_add": "Ekle",
-    "ep_sections": "Profil bölümleri",
-    "ep_reorder": "Bölümleri yeniden sırala",
     "ep_save": "Değişiklikleri kaydet",
     "ep_savenote": "Biyografin ve bağlantıların herkese açık profilinde görünür."
   },
@@ -216,7 +214,7 @@
     "ep_fromtg": "Из Telegram",
     "ep_name": "Отображаемое имя",
     "ep_handle": "Имя пользователя",
-    "ep_lock": "Имя, username и фото берутся из Telegram. Их можно изменить на flicksy.cv, и они синхронизируются здесь.",
+    "ep_lock": "Имя, username и фото берутся из Telegram. Скоро их можно будет менять прямо здесь.",
     "ep_bio": "О себе",
     "ep_bioph": "Расскажи, что любишь смотреть…",
     "ep_social": "Соцсети",
@@ -227,8 +225,6 @@
     "ep_chars": "Мои персонажи",
     "ep_charsnote": "Выбери до 3 персонажей, похожих на тебя.",
     "ep_add": "Добавить",
-    "ep_sections": "Разделы профиля",
-    "ep_reorder": "Изменить порядок разделов",
     "ep_save": "Сохранить изменения",
     "ep_savenote": "Раздел «О себе» и ссылки видны в твоём публичном профиле."
   },
@@ -260,7 +256,7 @@
     "ep_fromtg": "De Telegram",
     "ep_name": "Nombre visible",
     "ep_handle": "Usuario",
-    "ep_lock": "Tu nombre, usuario y foto vienen de Telegram. Puedes cambiarlos en flicksy.cv y se sincronizarán aquí.",
+    "ep_lock": "Tu nombre, usuario y foto vienen de Telegram. Pronto podrás cambiarlos desde aquí.",
     "ep_bio": "Bio",
     "ep_bioph": "Cuenta qué te encanta ver…",
     "ep_social": "Enlaces sociales",
@@ -271,8 +267,6 @@
     "ep_chars": "Mis personajes",
     "ep_charsnote": "Elige hasta 3 personajes que se parezcan a ti.",
     "ep_add": "Añadir",
-    "ep_sections": "Secciones del perfil",
-    "ep_reorder": "Reordenar secciones",
     "ep_save": "Guardar cambios",
     "ep_savenote": "Tu bio y tus enlaces aparecen en tu perfil público."
   },
@@ -304,7 +298,7 @@
     "ep_fromtg": "Depuis Telegram",
     "ep_name": "Nom affiché",
     "ep_handle": "Identifiant",
-    "ep_lock": "Ton nom, ton identifiant et ta photo viennent de Telegram. Tu peux les changer sur flicksy.cv, ils se synchroniseront ici.",
+    "ep_lock": "Ton nom, ton identifiant et ta photo viennent de Telegram. Bientôt, tu pourras les modifier ici.",
     "ep_bio": "Bio",
     "ep_bioph": "Dis ce que tu aimes regarder…",
     "ep_social": "Liens sociaux",
@@ -315,8 +309,6 @@
     "ep_chars": "Mes personnages",
     "ep_charsnote": "Choisis jusqu'à 3 personnages qui te ressemblent.",
     "ep_add": "Ajouter",
-    "ep_sections": "Sections du profil",
-    "ep_reorder": "Réorganiser les sections",
     "ep_save": "Enregistrer les modifications",
     "ep_savenote": "Ta bio et tes liens apparaissent sur ton profil public."
   },
@@ -348,7 +340,7 @@
     "ep_fromtg": "Von Telegram",
     "ep_name": "Anzeigename",
     "ep_handle": "Handle",
-    "ep_lock": "Name, Handle und Foto kommen von Telegram. Du kannst sie auf flicksy.cv ändern, sie werden hier synchronisiert.",
+    "ep_lock": "Dein Name, Benutzername und Foto kommen von Telegram. Bald kannst du sie direkt hier ändern.",
     "ep_bio": "Bio",
     "ep_bioph": "Erzähl, was du gern schaust…",
     "ep_social": "Social Links",
@@ -359,8 +351,6 @@
     "ep_chars": "Meine Charaktere",
     "ep_charsnote": "Wähle bis zu 3 Charaktere, die zu dir passen.",
     "ep_add": "Hinzufügen",
-    "ep_sections": "Profilbereiche",
-    "ep_reorder": "Bereiche neu anordnen",
     "ep_save": "Änderungen speichern",
     "ep_savenote": "Deine Bio und Links erscheinen in deinem öffentlichen Profil."
   }
@@ -489,21 +479,32 @@
     cam: ic('<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.2-1.8h6.2L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.2"/>'),
     x: ic('<path d="M6 6l12 12M18 6L6 18"/>'),
     plus: ic('<path d="M12 5v14M5 12h14"/>'),
-    link: ic('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
-    order: ic('<path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>')
+    pen: ic('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
+    link: ic('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>')
   };
 
   var COLORS = { mail: "#5b9dff", cake: "#ffb84d", pin: "#3ecf8e", hash: "#8b7cff", tg: "#4cc3ff" };
 
   // Social networks the user can add, in the order they drop in.
   var NETS = {
-    instagram: { name: "Instagram", ph: "@username", icon: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor" stroke="none"/>' },
-    x: { name: "X", ph: "@username", icon: '<path d="M4 4l16 16"/><path d="M20 4L4 20"/>' },
-    tiktok: { name: "TikTok", ph: "@username", icon: '<path d="M10 18V5l9-2v11"/><circle cx="6.8" cy="18" r="3.2"/><circle cx="15.8" cy="14" r="3.2"/>' },
-    youtube: { name: "YouTube", ph: "@username", icon: '<rect x="2.8" y="6" width="18.4" height="12" rx="3.5"/><path d="M10.2 9.4l5 2.6-5 2.6z" fill="currentColor" stroke="none"/>' },
-    website: { name: "Website", ph: "yourwebsite.com", icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.4 2.5 3.6 5.6 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.6-3.6-9S9.6 5.5 12 3z"/>' }
+    instagram: { name: "Instagram", ph: "username", at: true, sample: "yourname", url: function (h) { return "instagram.com/" + h; }, icon: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor" stroke="none"/>' },
+    x: { name: "X", ph: "username", at: true, sample: "yourname", url: function (h) { return "x.com/" + h; }, icon: '<path d="M4 4l16 16"/><path d="M20 4L4 20"/>' },
+    tiktok: { name: "TikTok", ph: "username", at: true, sample: "yourname", url: function (h) { return "tiktok.com/@" + h; }, icon: '<path d="M10 18V5l9-2v11"/><circle cx="6.8" cy="18" r="3.2"/><circle cx="15.8" cy="14" r="3.2"/>' },
+    youtube: { name: "YouTube", ph: "username", at: true, sample: "yourname", url: function (h) { return "youtube.com/@" + h; }, icon: '<rect x="2.8" y="6" width="18.4" height="12" rx="3.5"/><path d="M10.2 9.4l5 2.6-5 2.6z" fill="currentColor" stroke="none"/>' },
+    letterboxd: { name: "Letterboxd", ph: "username", at: false, sample: "yourname", url: function (h) { return "letterboxd.com/" + h; }, icon: '<circle cx="6.5" cy="12" r="3.6"/><circle cx="12" cy="12" r="3.6"/><circle cx="17.5" cy="12" r="3.6"/>' },
+    website: { name: "Website", ph: "yourwebsite.com", at: false, sample: "yourwebsite.com", url: function (h) { return "https://" + h; }, icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.4 2.5 3.6 5.6 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.6-3.6-9S9.6 5.5 12 3z"/>' }
   };
-  var NET_ORDER = ["instagram", "x", "tiktok", "youtube", "website"];
+  var NET_ORDER = ["instagram", "x", "tiktok", "youtube", "letterboxd", "website"];
+
+  // A pasted link or @name becomes the plain username (what we store); a website keeps its host and path.
+  function cleanNet(key, raw) {
+    var v = String(raw || "").trim().replace(/\s+/g, "").replace(/^https?:\/\//i, "");
+    if (key === "website") return v.replace(/\/+$/, "");
+    v = v.replace(/^www\./i, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+    var i = v.lastIndexOf("/");
+    if (i >= 0) v = v.slice(i + 1);
+    return v.replace(/^@+/, "");
+  }
 
   function avatar(me, cls) {
     if (me && me.photo_url) {
@@ -1132,7 +1133,7 @@
         var socials = {};
         NET_ORDER.forEach(function (k) {
           var f = fields[k];
-          if (f && f.box.parentNode) { var v = f.input.value.trim(); if (v) socials[k] = v; }
+          if (f && f.box.parentNode) { var v = cleanNet(k, f.input.value); if (v) socials[k] = v; }
         });
         saving = true;
         save1.disabled = true;
@@ -1149,9 +1150,25 @@
       save1.disabled = true;
       function markDirty() { if (!dirty) dirty = true; save1.disabled = false; }
 
+      // the real profile header; tap it to change it
       var cover = el("div", "e-cover");
-      cover.setAttribute("aria-hidden", "true");
-      cover.appendChild(el("span", "e-beam"));
+      var coverBanner = null;
+      function drawCover(header) {
+        if (coverBanner && coverBanner.parentNode) coverBanner.remove();
+        coverBanner = FX.profileBanner ? FX.profileBanner(header, me && me.public_id) : el("div", "sp-banner sp-g1");
+        cover.insertBefore(coverBanner, cover.firstChild);
+      }
+      drawCover(me && me.header);
+      var chg = FX.button("e-chg", null, null);
+      var chgIc = el("span", "e-chgic");
+      chgIc.innerHTML = I.pen;
+      chg.appendChild(chgIc);
+      chg.appendChild(el("span", "", st("ep_chghead")));
+      cover.appendChild(chg);
+      cover.addEventListener("click", function () {
+        if (!FX.openHeaderPicker) { S.soonToast(); return; }
+        FX.openHeaderPicker(me, drawCover);
+      });
       body.appendChild(cover);
 
       var row = el("div", "e-avrow");
@@ -1194,22 +1211,113 @@
       body.appendChild(list);
       var fields = {};
       var pool = NET_ORDER.slice();
-      var addWrap = el("div", "e-stack");
-      addWrap.style.marginTop = "10px";
-      var addBtn = FX.button("e-box e-addlink", null, null);
-      var addIc = el("span", "e-brand");
-      addIc.innerHTML = I.plus;
-      var addLabel = el("span", "e-val", st("ep_addlink"));
-      addBtn.appendChild(addIc);
-      addBtn.appendChild(addLabel);
-      addWrap.appendChild(addBtn);
-      body.appendChild(addWrap);
+      var selKey = null;
 
+      var addBtn = FX.button("e-dashed", null, null);
+      body.appendChild(addBtn);
+
+      // the panel that opens under the dashed button: pick a place, type the name, see where it goes
+      var panel = el("div", "e-addpanel");
+      panel.style.display = "none";
+      var plats = el("div", "e-plats");
+      panel.appendChild(plats);
+      var fld = el("div", "e-addfield");
+      fld.setAttribute("dir", "ltr");
+      var atMark = el("span", "e-at", "@");
+      var addInput = document.createElement("input");
+      addInput.type = "text";
+      addInput.maxLength = 120;
+      addInput.setAttribute("autocomplete", "off");
+      addInput.setAttribute("autocapitalize", "none");
+      addInput.setAttribute("spellcheck", "false");
+      fld.appendChild(atMark);
+      fld.appendChild(addInput);
+      panel.appendChild(fld);
+      var prev = el("div", "e-prev");
+      panel.appendChild(prev);
+      var acts = el("div", "e-acts");
+      var cancelBtn = FX.button("e-sm", st("ac_cancel"), function () { closePanel(); });
+      var okBtn = FX.button("e-sm main", st("ep_addlink"), function () { confirmAdd(); });
+      okBtn.disabled = true;
+      acts.appendChild(cancelBtn);
+      acts.appendChild(okBtn);
+      panel.appendChild(acts);
+      body.appendChild(panel);
+
+      function panelOpen() { return panel.style.display !== "none"; }
+      function renderPlats() {
+        FX.clear(plats);
+        pool.forEach(function (k) {
+          var net = NETS[k];
+          var b = FX.button("e-pl" + (selKey === k ? " sel" : ""), null, function () { pick(k); });
+          var ib = el("span", "e-brand");
+          ib.innerHTML = ic(net.icon);
+          b.appendChild(ib);
+          b.appendChild(document.createTextNode(net.name));
+          plats.appendChild(b);
+        });
+      }
+      function updPreview() {
+        FX.clear(prev);
+        if (!selKey) { okBtn.disabled = true; return; }
+        var net = NETS[selKey];
+        var h = cleanNet(selKey, addInput.value);
+        okBtn.disabled = !h;
+        prev.appendChild(document.createTextNode(st(h ? "ep_linksto" : "ep_example") + " "));
+        var u = el("b", "", net.url(h || net.sample));
+        u.setAttribute("dir", "ltr");
+        prev.appendChild(u);
+      }
+      // choosing a place never opens the keyboard: the person taps the field when ready
+      function pick(k) {
+        selKey = k;
+        atMark.style.display = NETS[k].at ? "" : "none";
+        addInput.placeholder = NETS[k].ph;
+        renderPlats();
+        updPreview();
+      }
       function refreshAdd() {
         var done = pool.length === 0;
         addBtn.disabled = done;
-        addLabel.textContent = st(done ? "ep_alllinks" : "ep_addlink");
+        FX.clear(addBtn);
+        var pl = el("span", "e-plus");
+        pl.innerHTML = I.plus;
+        addBtn.appendChild(pl);
+        addBtn.appendChild(el("span", "", st(done ? "ep_alllinks" : "ep_addlink")));
+        if (panelOpen()) {
+          if (selKey && pool.indexOf(selKey) === -1) selKey = null;
+          renderPlats();
+          updPreview();
+        }
       }
+      function openPanel() {
+        if (!pool.length) return;
+        addBtn.style.display = "none";
+        panel.style.display = "";
+        addInput.value = "";
+        pick(pool[0]);
+        setTimeout(function () { if (panel.scrollIntoView) panel.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 60);
+      }
+      function closePanel() {
+        panel.style.display = "none";
+        addBtn.style.display = "";
+        addInput.value = "";
+        selKey = null;
+        refreshAdd();
+      }
+      function confirmAdd() {
+        var k = selKey;
+        var h = k ? cleanNet(k, addInput.value) : "";
+        if (!k || !h) return;
+        list.appendChild(netBox(k, h).box);
+        pool.splice(pool.indexOf(k), 1);
+        closePanel();
+        markDirty();
+      }
+      addInput.addEventListener("input", updPreview);
+      addInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); confirmAdd(); } });
+      addBtn.addEventListener("click", openPanel);
+
       function netBox(key, value) {
         var net = NETS[key];
         var box = el("label", "e-box e-social");
@@ -1217,7 +1325,7 @@
         brand.innerHTML = ic(net.icon);
         var input = document.createElement("input");
         input.type = "text";
-        input.placeholder = net.ph;
+        input.placeholder = net.at ? "@" + net.ph : net.ph;
         input.maxLength = 120;
         input.value = value || "";
         input.setAttribute("aria-label", net.name);
@@ -1227,6 +1335,7 @@
         var rm = FX.button("e-rm", null, function (e) {
           if (e && e.preventDefault) e.preventDefault();
           box.remove();
+          delete fields[key];
           if (pool.indexOf(key) === -1) { pool.push(key); pool.sort(function (a, b) { return NET_ORDER.indexOf(a) - NET_ORDER.indexOf(b); }); }
           refreshAdd();
           markDirty();
@@ -1246,14 +1355,6 @@
         }
       });
       refreshAdd();
-      addBtn.addEventListener("click", function () {
-        if (!pool.length) return;
-        var made = netBox(pool.shift(), "");
-        list.appendChild(made.box);
-        refreshAdd();
-        markDirty();
-        setTimeout(function () { made.input.focus(); }, 60);
-      });
       body.appendChild(S.note(st("ep_socialnote")));
 
       var showOn = acc.socials_visible !== 0;
@@ -1277,18 +1378,6 @@
       add.appendChild(el("span", "e-charname", st("ep_add")));
       chars.appendChild(add);
       body.appendChild(chars);
-
-      // sections (reorder comes later)
-      body.appendChild(S.label(st("ep_sections")));
-      var reorder = FX.button("e-box e-reorder", null, S.soonToast);
-      var rIc = el("span", "e-brand");
-      rIc.innerHTML = I.order;
-      reorder.appendChild(rIc);
-      reorder.appendChild(el("span", "e-val", st("ep_reorder")));
-      var rc = el("span", "chev go");
-      rc.innerHTML = S.CHEV;
-      reorder.appendChild(rc);
-      body.appendChild(reorder);
 
       body.appendChild(save1);
       body.appendChild(el("p", "e-pillnote", st("ep_savenote")));
