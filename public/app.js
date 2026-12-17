@@ -389,10 +389,11 @@
     });
   }
 
-  // Home and Discover are kept as they are when you come back from a title page (no reload, no new picks),
-  // unless something changed in between, the language changed, or the page is older than 10 minutes.
+  // Home, Discover and Profile are kept as they are when you come back from a title page, another tab or a settings page
+  // (no reload, no new picks, no new requests), unless something changed in between, the language changed, or the page
+  // is older than 10 minutes. Tapping the tab you are already on still refreshes it.
   function tabIsFresh(name) {
-    if (name !== "home" && name !== "discover") return false;
+    if (name !== "home" && name !== "discover" && name !== "profile") return false;
     var r = renderedAt[name], v = $("view-" + name);
     if (!r || !v || !v.firstChild) return false;
     return r.v === dataVersion && r.lang === I18N.lang && Date.now() - r.time < 600000;
