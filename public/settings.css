@@ -175,25 +175,18 @@
 .fxset .e-modal-btns .e-cancel { background: var(--btn-off); color: var(--s-text); }
 .fxset .e-modal-btns .e-del { background: rgba(239, 68, 68, .16); color: #f87171; }
 
-/* edit profile: cover banner, avatar over it, then labeled separate boxes */
-.fxset .e-cover {
-  height: 148px; margin: 4px -16px 0; position: relative; overflow: hidden;
-  background:
-    radial-gradient(420px 200px at 82% 0%, rgba(167, 139, 250, .55), transparent 62%),
-    radial-gradient(360px 220px at 8% 115%, rgba(76, 195, 255, .28), transparent 60%),
-    linear-gradient(118deg, #241447 0%, #171730 52%, #0d0d24 100%);
+/* edit profile: the real profile header (tap to change), avatar over it, then labeled separate boxes */
+.fxset .e-cover { height: 148px; margin: 4px -16px 0; position: relative; overflow: hidden; cursor: pointer; background: var(--card); }
+.fxset .e-cover .sp-banner { position: absolute; inset: 0; height: 100%; margin: 0; border: 0; border-radius: 0; }
+.fxset .e-cover .sp-banner::after { background: linear-gradient(0deg, var(--set-bg) 2%, rgba(7, 7, 26, .4) 55%, rgba(7, 7, 26, .15)); }
+.fxset .e-chg {
+  position: absolute; z-index: 2; top: 12px; inset-inline-end: 14px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .16); cursor: pointer;
+  background: rgba(7, 7, 26, .55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: #fff; font: inherit; font-size: 12px; font-weight: 700;
 }
-.fxset .e-cover::before, .fxset .e-cover::after {
-  content: ""; position: absolute; inset-inline: 0; height: 14px;
-  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, .20) 0 10px, transparent 10px 26px);
-  background-size: 26px 7px; background-repeat: repeat-x; background-position: center; opacity: .5;
-}
-.fxset .e-cover::before { top: 9px; }
-.fxset .e-cover::after { bottom: 9px; }
-.fxset .e-beam {
-  position: absolute; top: -40%; inset-inline-end: 16%; width: 120px; height: 190%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .14), transparent 70%); transform: rotate(18deg); filter: blur(6px);
-}
+.fxset .e-chgic { display: grid; place-items: center; }
+.fxset .e-chgic svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .fxset .e-avrow { display: flex; align-items: flex-end; gap: 12px; margin-top: -38px; position: relative; z-index: 1; padding-bottom: 2px; }
 .fxset .e-avwrap { position: relative; display: block; flex: 0 0 auto; }
 .fxset .e-cam {
@@ -247,9 +240,48 @@
 .fxset .e-addlink .e-brand, .fxset .e-addlink .e-val { color: var(--accent-label); font-weight: 600; }
 .fxset .e-addlink:disabled { cursor: default; opacity: .55; }
 .fxset .e-addlink:disabled .e-brand, .fxset .e-addlink:disabled .e-val { color: var(--s-faint); }
-.fxset .e-reorder .chev { flex: 0 0 auto; color: var(--s-faint); display: grid; place-items: center; }
-.fxset .e-reorder .chev svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-[dir="rtl"] .fxset .e-reorder .chev svg { transform: scaleX(-1); }
+
+/* add a social link: dashed button, then a small panel (place chips, name field, preview, buttons) */
+.fxset .e-dashed {
+  width: 100%; min-height: 50px; margin-top: 10px; border-radius: 14px; cursor: pointer; font: inherit; font-size: 15px; font-weight: 600;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 7%, transparent);
+  color: var(--accent-label); display: flex; align-items: center; justify-content: center; gap: 8px; transition: background .15s;
+}
+.fxset .e-dashed:active:not(:disabled) { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.fxset .e-dashed:disabled { opacity: .55; cursor: default; border-color: var(--border-soft); color: var(--s-faint); background: transparent; }
+.fxset .e-plus { display: grid; place-items: center; }
+.fxset .e-plus svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+.fxset .e-addpanel { margin-top: 10px; background: var(--card); border-radius: 14px; padding: 12px; }
+.fxset .e-plats { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+.fxset .e-pl {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 38px; border-radius: 999px; cursor: pointer;
+  padding-block: 0; padding-inline: 10px 13px; border: 1px solid var(--border-soft); background: transparent;
+  color: var(--s-muted); font: inherit; font-size: 13px; font-weight: 600; transition: background .15s, border-color .15s, color .15s;
+}
+.fxset .e-pl .e-brand { width: 16px; color: inherit; }
+.fxset .e-pl .e-brand svg { width: 16px; height: 16px; }
+.fxset .e-pl.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--s-text); }
+.fxset .e-addfield {
+  display: flex; align-items: center; gap: 2px; direction: ltr; background: var(--set-bg); border-radius: 12px; padding: 0 12px;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent); transition: box-shadow .15s;
+}
+.fxset .e-addfield:focus-within { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.fxset .e-at { color: var(--accent-label); font-weight: 700; font-size: 15px; }
+.fxset .e-addfield input {
+  flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; color: var(--s-text); font: inherit; font-size: 15px;
+  outline: none; padding: 0; direction: ltr; text-align: left;
+}
+.fxset .e-addfield input::placeholder { color: var(--s-faint); }
+.fxset .e-prev { font-size: 12.5px; color: var(--s-muted); padding: 8px 2px 0; min-height: 26px; line-height: 1.5; word-break: break-all; }
+.fxset .e-prev b { color: color-mix(in srgb, var(--accent) 30%, #fff); font-weight: 600; }
+.fxset .e-acts { display: flex; gap: 8px; margin-top: 8px; }
+.fxset .e-sm {
+  min-height: 44px; border-radius: 999px; border: 0; cursor: pointer; font: inherit; font-size: 14.5px; font-weight: 600;
+  padding: 0 18px; background: var(--btn-off); color: var(--s-text); transition: background .15s, transform .1s;
+}
+.fxset .e-sm:active:not(:disabled) { transform: scale(.985); }
+.fxset .e-sm.main { flex: 1; background: var(--accent); color: #fff; }
+.fxset .e-sm:disabled { background: var(--btn-off); color: var(--s-faint); cursor: default; }
 
 /* my characters: up to 3, dashed Add circle */
 .fxset .e-chars { display: flex; gap: 18px; padding: 4px 2px 0; }
