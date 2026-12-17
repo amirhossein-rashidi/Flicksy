@@ -286,6 +286,44 @@
 .fxset .e-sm.main { flex: 1; background: var(--accent); color: #fff; }
 .fxset .e-sm:disabled { background: var(--btn-off); color: var(--s-faint); cursor: default; }
 
+/* reset library: flat tick rows, the review button, and the confirm sheet (the sheet sits outside .fxset) */
+.fxset .flat-intro { font-size: 14.5px; color: var(--s-muted); line-height: 1.6; margin: 0 2px 8px; }
+.fxset .flat-intro b { color: var(--s-text); font-weight: 600; }
+.fxset .reset-row {
+  width: 100%; display: flex; align-items: flex-start; gap: 14px; text-align: start; background: transparent; border: 0;
+  border-bottom: 1px solid var(--divider); cursor: pointer; color: var(--s-text); font: inherit; padding: 16px 2px;
+}
+.fxset .reset-row.last { border-bottom: 0; }
+.fxset .reset-row .tt { display: block; font-size: 15.5px; font-weight: 600; line-height: 1.35; }
+.fxset .reset-row .rd { display: block; font-size: 13px; color: var(--s-muted); line-height: 1.5; margin-top: 2px; }
+.fxset .cbox {
+  flex: 0 0 auto; width: 24px; height: 24px; margin-top: 1px; border-radius: 7px; border: 2px solid var(--border-soft);
+  display: grid; place-items: center; color: #fff; transition: background .15s, border-color .15s;
+}
+.fxset .cbox svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.fxset .reset-row.checked .cbox { background: var(--accent); border-color: var(--accent); }
+.fxset .reset-row.checked .cbox svg { opacity: 1; }
+.fxset .big-pill {
+  width: 100%; border: 0; cursor: pointer; font: inherit; font-size: 14.5px; font-weight: 600; margin-top: 22px;
+  background: var(--accent); color: #fff; border-radius: 999px; padding: 0 20px; min-height: 44px; transition: background .15s, transform .1s;
+}
+.fxset .big-pill:active:not(:disabled) { background: color-mix(in srgb, var(--accent) 82%, #000); transform: scale(.985); }
+.fxset .big-pill:disabled { background: var(--btn-off); color: var(--s-faint); cursor: default; }
+
+.rs-sheet .rs-sel { list-style: none; margin: 6px 0 8px; padding: 0; }
+.rs-sheet .rs-sel li { font-size: 15px; line-height: 1.5; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.rs-sheet .rs-sel li:last-child { border-bottom: 0; }
+.rs-sheet .rs-warn { color: var(--muted); font-size: 13.5px; line-height: 1.5; margin: 6px 0 16px; }
+.rs-sheet .rs-btns { display: flex; gap: 10px; }
+.rs-sheet .rs-btn {
+  flex: 1; min-height: 44px; border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-size: 14.5px; font-weight: 600;
+  background: var(--surface-2); color: var(--text); transition: transform .1s, opacity .15s;
+}
+.rs-sheet .rs-btn:active:not(:disabled) { transform: scale(.985); }
+.rs-sheet .rs-btn.danger { background: rgba(239, 68, 68, .16); color: #f87171; }
+.rs-sheet .rs-btn:disabled { opacity: .5; cursor: default; }
+.rs-sheet .rs-link { display: block; margin: 14px auto 0; padding: 8px 12px; background: transparent; border: 0; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; color: var(--accent); }
+
 /* my characters: up to 3, dashed Add circle */
 .fxset .e-chars { display: flex; gap: 18px; padding: 4px 2px 0; }
 .fxset .e-char { width: 72px; text-align: center; background: none; border: 0; font: inherit; cursor: pointer; padding: 0; color: inherit; }
