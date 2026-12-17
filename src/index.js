@@ -10,6 +10,7 @@ import { authenticate, getOrCreateUser } from "./auth.js";
 import { handleHealth } from "./health.js";
 import { handleSearch } from "./search.js";
 import { handleLibraryList, handleLibrarySet, handleLibraryDelete } from "./library.js";
+import { handleLibraryReset } from "./libreset.js";
 import { handleDiscover } from "./discover.js";
 import { handleHomeRows } from "./homerows.js";
 import { handleUpcoming } from "./upcoming.js";
@@ -144,6 +145,9 @@ export default {
           if (method === "PUT") return await dropAfter(env, user, handleLibrarySet(request, env, user));
           if (method === "DELETE") return await dropAfter(env, user, handleLibraryDelete(url, env, user));
           return json({ error: "method_not_allowed" }, 405);
+        }
+        if (path === "/api/library-reset" && method === "POST") {
+          return await dropAfter(env, user, handleLibraryReset(request, env, user));
         }
         if (path === "/api/discover" && method === "GET") {
           return await handleDiscover(url, env, user);
