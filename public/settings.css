@@ -175,10 +175,13 @@
 .fxset .e-modal-btns .e-cancel { background: var(--btn-off); color: var(--s-text); }
 .fxset .e-modal-btns .e-del { background: rgba(239, 68, 68, .16); color: #f87171; }
 
-/* edit profile: the real profile header (tap to change), avatar over it, then labeled separate boxes */
-.fxset .e-cover { height: 148px; margin: 4px -16px 0; position: relative; overflow: hidden; cursor: pointer; background: var(--card); }
+/* edit profile: the real profile header at the same size and fade as the profile (tap to change), avatar over it, then labeled separate boxes */
+.fxset .e-cover {
+  height: 250px; margin: 4px -16px 0; position: relative; overflow: hidden; cursor: pointer;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent);
+}
 .fxset .e-cover .sp-banner { position: absolute; inset: 0; height: 100%; margin: 0; border: 0; border-radius: 0; }
-.fxset .e-cover .sp-banner::after { background: linear-gradient(0deg, var(--set-bg) 2%, rgba(7, 7, 26, .4) 55%, rgba(7, 7, 26, .15)); }
+.fxset .e-cover .sp-banner::after { background: linear-gradient(0deg, var(--set-bg) 2%, rgba(7, 7, 26, .55) 55%, rgba(7, 7, 26, .25) 100%); }
 .fxset .e-chg {
   position: absolute; z-index: 2; top: 12px; inset-inline-end: 14px; display: inline-flex; align-items: center; gap: 6px;
   padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .16); cursor: pointer;
@@ -187,7 +190,7 @@
 }
 .fxset .e-chgic { display: grid; place-items: center; }
 .fxset .e-chgic svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.fxset .e-avrow { display: flex; align-items: flex-end; gap: 12px; margin-top: -38px; position: relative; z-index: 1; padding-bottom: 2px; }
+.fxset .e-avrow { display: flex; align-items: flex-end; gap: 12px; margin-top: -70px; position: relative; z-index: 1; padding-bottom: 2px; }
 .fxset .e-avwrap { position: relative; display: block; flex: 0 0 auto; }
 .fxset .e-cam {
   position: absolute; bottom: 2px; inset-inline-end: 2px; width: 26px; height: 26px; border-radius: 50%;
