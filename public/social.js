@@ -1111,7 +1111,7 @@
     }).catch(function () { return []; });
   }
 
-  function saveHeader(me, value) {
+  function saveHeader(me, value, done) {
     return FX.api("/api/profile-header", { method: "PUT", body: { header: value } }).then(function (res) {
       if (res.status !== 200) { FX.toast(netError(res), true); return false; }
       me.header = res.data.header;
@@ -1119,11 +1119,12 @@
       FX.haptic();
       FX.toast(lt("sx_header_saved"));
       FX.rerender();
+      if (typeof done === "function") done(me.header);
       return true;
     }).catch(function () { FX.toast(I18N.t("err_network"), true); return false; });
   }
 
-  function openHeaderPicker(me) {
+  function openHeaderPicker(me, done) {
     FX.openSheet(function (sh) {
       sh.classList.add("tall");
       var box = el("div");
@@ -1136,7 +1137,7 @@
         box.appendChild(el("div", "label", lt("sx_header_colors")));
         var pre = el("div", "sp-presets");
         ["g1", "g2", "g3", "g4", "g5", "g6"].forEach(function (g) {
-          var b = button("sp-preset sp-" + g + (me.header === g ? " sel" : ""), null, function () { saveHeader(me, g); });
+          var b = button("sp-preset sp-" + g + (me.header === g ? " sel" : ""), null, function () { saveHeader(me, g, done); });
           b.setAttribute("aria-label", g);
           pre.appendChild(b);
         });
@@ -1163,7 +1164,7 @@
         });
 
         if (me.header) {
-          box.appendChild(button("btn glass block", lt("sx_header_reset"), function () { saveHeader(me, null); }));
+          box.appendChild(button("btn glass block", lt("sx_header_reset"), function () { saveHeader(me, null, done); }));
         }
       }
 
@@ -1188,7 +1189,7 @@
           if (!files.length) { holder.appendChild(FX.msg(lt("sx_header_noimg"))); return; }
           var grid = el("div", "sp-igrid");
           files.forEach(function (f) {
-            var b = button("sp-img", null, function () { saveHeader(me, "img:" + f); });
+            var b = button("sp-img", null, function () { saveHeader(me, "img:" + f, done); });
             var im = el("img");
             im.src = "/tmdb-img/w342/" + f;
             im.alt = "";
@@ -1207,6 +1208,10 @@
       showTitles();
     });
   }
+
+  // Edit profile (settings-account.js) shows the real header and opens this picker.
+  FX.profileBanner = banner;
+  FX.openHeaderPicker = openHeaderPicker;
 
   // ---------- privacy sheet ----------
   function openPrivacySheet(me) {
