@@ -5,10 +5,13 @@
 //   cachePut(env, userId, kind, value)          -> saves it (replacing the old one)
 //   cacheDrop(env, userId, keepBadges)          -> forgets everything saved for that person; with keepBadges the badge counts stay
 //                                                  (they are the heaviest to work out and simply expire after 10 minutes, see badges.js)
-//   dropAfter(env, user, pending, everything)   -> waits for a handler's response and, if it worked, forgets the person's saved results,
-//                                                  except the badge counts unless everything is true (use that for reset and import)
+//   dropAfter(env, user, pending, everything)   -> waits for a handler's response and, if it worked, forgets the person's saved results.
+//                                                  The badge counts are kept while limits.js says so (badgesKeptOnWrite, on the free plan),
+//                                                  unless everything is true (use that for reset and import)
 //   appCacheGet(env, key, maxAgeSeconds)        -> like cacheGet, for results that are the same for everybody (table app_cache, migration 25)
 //   appCachePut(env, key, value)                -> like cachePut, for the same kind of results
+
+import { limitsOf } from "./limits.js";
 
 export async function cacheGet(env, userId, kind, maxAgeSeconds) {
   try {
@@ -48,7 +51,7 @@ export async function cacheDrop(env, userId, keepBadges) {
 
 export async function dropAfter(env, user, pending, everything) {
   const res = await pending;
-  if (res && res.status < 400) await cacheDrop(env, user.id, !everything);
+  if (res && res.status < 400) await cacheDrop(env, user.id, !everything && limitsOf(env).badgesKeptOnWrite);
   return res;
 }
 
