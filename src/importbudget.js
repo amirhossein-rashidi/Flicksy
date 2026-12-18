@@ -12,28 +12,10 @@
 // (one person). Old days are removed the first time an import runs on a new day. It is a guard, not a bill: if
 // anything goes wrong in here, imports are allowed (it never blocks because of its own failure).
 //
-// Settings (Workers > Settings > Variables). To drop this limit, see LIMITS.md.
-//   IMPORT_DAILY_WRITES   rows all imports may write per UTC day. Not set = 45000. "0" or "off" turns the guard off.
-//   IMPORT_FREE_WRITES    rows one person may import per UTC day without ever being held back. Not set = 3000.
+// The two numbers (importDailyWrites, importFreeWrites) and the way to switch this off come from limits.js
+// (FLICKSY_PLAN=paid turns the guard off). See LIMITS.md.
 
-const DEFAULT_BUDGET = 45000;
-const DEFAULT_FREE = 3000;
-
-function budgetOf(env) {
-  const v = env && env.IMPORT_DAILY_WRITES;
-  if (v === undefined || v === null || String(v).trim() === "") return DEFAULT_BUDGET;
-  const s = String(v).trim().toLowerCase();
-  if (s === "off" || s === "0") return 0;
-  const n = parseInt(s, 10);
-  return n > 0 ? n : DEFAULT_BUDGET;
-}
-
-function freeOf(env) {
-  const v = env && env.IMPORT_FREE_WRITES;
-  if (v === undefined || v === null || String(v).trim() === "") return DEFAULT_FREE;
-  const n = parseInt(String(v).trim(), 10);
-  return n >= 0 ? n : DEFAULT_FREE;
-}
+import { limitsOf } from "./limits.js";
 
 function dayOf(now) {
   return new Date(now).toISOString().slice(0, 10);
@@ -54,7 +36,8 @@ function secondsToMidnight(now) {
 export async function importBusy(env, userId, now) {
   const at = now === undefined ? Date.now() : now;
   try {
-    const limit = budgetOf(env);
+    const lim = limitsOf(env);
+    const limit = lim.importDailyWrites;
     if (!limit) return { busy: false };
     const rs = await env.DB.prepare("SELECT key, json_extract(json, '$.w') AS w FROM app_cache WHERE key IN (?1, ?2)")
       .bind(allKey(at), userKey(at, userId))
@@ -74,7 +57,7 @@ export async function importBusy(env, userId, now) {
       // first import of a new day: forget the counts of the days before
       await env.DB.prepare("DELETE FROM app_cache WHERE key LIKE 'imp:%' AND substr(key, 5, 10) < ?1").bind(dayOf(at)).run();
     }
-    if (usedAll >= limit && usedMine >= freeOf(env)) return { busy: true, retryAfter: secondsToMidnight(at) };
+    if (usedAll >= limit && usedMine >= lim.importFreeWrites) return { busy: true, retryAfter: secondsToMidnight(at) };
   } catch (e) {
     // the guard failed: let the import go on
   }
@@ -84,7 +67,7 @@ export async function importBusy(env, userId, now) {
 export async function importBudgetAdd(env, userId, rows, now) {
   const at = now === undefined ? Date.now() : now;
   try {
-    if (!budgetOf(env)) return;
+    if (!limitsOf(env).importDailyWrites) return;
     const n = Math.floor(Number(rows));
     if (!(n > 0)) return;
     const upsert =
