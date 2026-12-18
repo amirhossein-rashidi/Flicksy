@@ -19,7 +19,9 @@
       running: "Importing… keep this screen open", report: "Import finished", cancelled: "Import stopped", r_added: "Added", r_updated: "Updated", r_same: "Already there", r_missing: "Not found",
       r_eps: "Episodes added", r_lists: "Lists", more: "and {n} more", again: "Done", link_t: "Add by link", link_d: "Paste one or more IMDb or TMDB links (one per line).",
       link_ph: "https://www.imdb.com/title/tt0133093/", link_want: "Watchlist", link_watching: "Watching", link_watched: "Watched", link_b: "Add", link_none: "No IMDb or TMDB link found in the text.",
-      err_net: "Connection problem. Try again.", sources: "From", too_many_lists: "Some lists were skipped (limit reached).", list_cut: "Long lists were cut to 200 titles."
+      err_net: "Connection problem. Try again.", sources: "From", too_many_lists: "Some lists were skipped (limit reached).", list_cut: "Long lists were cut to 200 titles.",
+      busy: "Imports are busy right now. What was added so far is saved. After {t}, choose the same file again and it will continue.",
+      busy_short: "Imports are busy right now. Try again after {t}."
     },
     fa: {
       sync_b: "سریال‌های کامل‌دیده را «دیده‌ام» کن", sync_done: "سریال‌هایی که «دیده‌ام» شد: {n}", r_upgraded: "سریال «دیده‌ام» شد",
@@ -31,7 +33,9 @@
       running: "دارم اطلاعات رو وارد می‌کنم… این صفحه رو باز نگه دار", report: "وارد کردن تموم شد", cancelled: "وارد کردن متوقف شد", r_added: "اضافه شد", r_updated: "به‌روز شد", r_same: "از قبل بود", r_missing: "پیدا نشد",
       r_eps: "قسمت اضافه‌شده", r_lists: "لیست", more: "و {n} مورد دیگر", again: "تمام", link_t: "افزودن با لینک", link_d: "یه یا چندتا لینک IMDb یا TMDB رو بچسبون (هر کدوم توی یه خط).",
       link_ph: "https://www.imdb.com/title/tt0133093/", link_want: "می‌خوام ببینم", link_watching: "دارم می‌بینم", link_watched: "دیده‌ام", link_b: "افزودن", link_none: "توی متن لینک IMDb یا TMDB پیدا نشد.",
-      err_net: "مشکل اتصال. دوباره امتحان کن.", sources: "از", too_many_lists: "بعضی لیست‌ها رد شدند (به سقف رسید).", list_cut: "لیست‌های طولانی تا ۲۰۰ عنوان کوتاه شدند."
+      err_net: "مشکل اتصال. دوباره امتحان کن.", sources: "از", too_many_lists: "بعضی لیست‌ها رد شدند (به سقف رسید).", list_cut: "لیست‌های طولانی تا ۲۰۰ عنوان کوتاه شدند.",
+      busy: "الان درخواست Import زیاده. هرچی تا اینجا اضافه شده ذخیره شده. بعد از {t} همون فایل رو دوباره انتخاب کن تا ادامه بده.",
+      busy_short: "الان درخواست Import زیاده. بعد از {t} دوباره امتحان کن."
     },
     ar: {
       sync_b: "اجعل المسلسلات المكتملة «شاهدته»", sync_done: "مسلسلات تم تعليمها كمشاهدة: {n}", r_upgraded: "مسلسلات شاهدتها",
@@ -581,13 +585,21 @@
 
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
+  // The server says "import_busy" when imports have used up their share of the day's database writes.
+  // That is not the normal rate limit: waiting a few seconds will not help, so nothing retries it.
+  function isBusy(res) { return !!(res && res.status === 429 && res.data && res.data.error === "import_busy"); }
+  function retryTime(secs) {
+    var d = new Date(Date.now() + Math.max(60, Number(secs) || 0) * 1000);
+    try { return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); } catch (e) { return d.toISOString().slice(11, 16) + " UTC"; }
+  }
+
   // POST with a few retries (rate limit, bad network). Resolves { status, data } or rejects after giving up.
   function post(path, body, job) {
     var tries = 0;
     function go() {
       if (job.cancelled) return Promise.resolve({ status: 0, data: null });
       return FX.api(path, { method: "POST", body: body }).then(function (res) {
-        if (res.status === 429 && tries < 8) { tries++; return wait(6000).then(go); }
+        if (res.status === 429 && !isBusy(res) && tries < 8) { tries++; return wait(6000).then(go); }
         if (res.status >= 500 && tries < 3) { tries++; return wait(2000).then(go); }
         return res;
       }, function () {
@@ -633,6 +645,7 @@
         return post("/api/import-batch", { entries: batch.map(function (b) { return b.entry; }) }, job).then(function (res) {
           if (job.cancelled) return;
           if (res.status !== 200 || !res.data || !res.data.ok) {
+            if (isBusy(res)) { job.error = "busy"; job.retryAfter = res.data.retry_after || 0; return; }
             if (res.status === 401 || res.status === -1) { fatal(res); return; }
             job.errors += batch.length; job.done += batch.length; onProgress();
             return;
@@ -952,7 +965,7 @@
       body.appendChild(c);
       return;
     }
-    if (job.error) c.appendChild(el("p", "", job.error === "login" ? I18N.t("err_expired") : lt("err_net")));
+    if (job.error) c.appendChild(el("p", "", job.error === "login" ? I18N.t("err_expired") : (job.error === "busy" ? lt("busy", { t: retryTime(job.retryAfter) }) : lt("err_net"))));
     var stats = el("div", "bk-stats");
     stats.appendChild(pill(job.added, lt("r_added")));
     stats.appendChild(pill(job.updated, lt("r_updated")));
@@ -984,11 +997,14 @@
     var entries = refs.map(function (r) { return { type: r.type, tmdb: r.tmdb, imdb: r.imdb, status: p.linkStatus }; });
     var job = { cancelled: false };
     var totals = { added: 0, updated: 0, same: 0, missing: 0 };
+    var busyAt = null;
     var chain = Promise.resolve();
     for (var i = 0; i < entries.length; i += MAX_BATCH) {
       (function (chunk) {
         chain = chain.then(function () {
+          if (busyAt !== null) return;
           return post("/api/import-batch", { entries: chunk }, job).then(function (res) {
+            if (isBusy(res)) { busyAt = res.data.retry_after || 0; return; }
             if (res.status === 200 && res.data && res.data.results) res.data.results.forEach(function (r) {
               if (r.outcome === "added") totals.added++; else if (r.outcome === "updated") totals.updated++;
               else if (r.outcome === "same") totals.same++; else totals.missing++;
@@ -999,6 +1015,7 @@
       })(entries.slice(i, i + MAX_BATCH));
     }
     chain.then(function () {
+      if (busyAt !== null) FX.toast(lt("busy_short", { t: retryTime(busyAt) }), true);
       p.linkBusy = false;
       btn.disabled = false;
       result.textContent = lt("r_added") + ": " + totals.added + " · " + lt("r_updated") + ": " + totals.updated + " · " + lt("r_same") + ": " + totals.same + " · " + lt("r_missing") + ": " + totals.missing;
