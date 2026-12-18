@@ -17,10 +17,11 @@
 
 import { json } from "./util.js";
 import { cacheGet, cachePut } from "./usercache.js";
+import { limitsOf } from "./limits.js";
 
-// How long the worked-out counts are reused: 10 minutes. The person's own changes no longer clear them at once
-// (see dropAfter in usercache.js), so a new badge can show up a few minutes late. Importing and resetting still clear them.
-const BADGE_CACHE_SECONDS = 10 * 60;
+// How long the worked-out counts are reused comes from limits.js (badgeCacheSeconds: 10 minutes on the free plan).
+// While it is short, the person's own changes do not clear them at once (see dropAfter in usercache.js), so a new
+// badge can show up a few minutes late. Importing and resetting still clear them.
 
 export const LADDERS = {
   m: [10, 50, 100, 250, 500, 1000, 2500, 5000],
@@ -229,7 +230,7 @@ async function pinnedBadge(env, userId) {
 }
 
 export async function computeBadges(env, userId) {
-  const saved = await cacheGet(env, userId, "badges", BADGE_CACHE_SECONDS);
+  const saved = await cacheGet(env, userId, "badges", limitsOf(env).badgeCacheSeconds);
   if (saved && saved.v === 1 && saved.counts && Array.isArray(saved.earned)) {
     return finish(saved.counts, saved.earned, await pinnedBadge(env, userId));
   }
