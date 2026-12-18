@@ -1,11 +1,11 @@
 // ONE place for every limit that exists only to protect the free plan of the database.
 //
-// Moving to a paid plan: set the variable FLICKSY_PLAN to "paid" (Workers > Settings > Variables). That relaxes all of
-// the limits below at once. To change a single number, set the variable written next to it; a variable always wins over
-// the plan. Nothing else in the code needs to change.
+// Moving to your own server (or any plan without these ceilings): set the variable FLICKSY_PLAN to "unlimited"
+// ("server" and "paid" mean the same). That relaxes all of the limits below at once. To change a single number, set
+// the variable written next to it; a variable always wins over the plan. Nothing else in the code needs to change.
 //
 // Adding a new limit anywhere in the app:
-//   1. add it here, with a free value and a paid value and a one-line meaning (and its variable name),
+//   1. add it here, with a free value and an unlimited value and a one-line meaning (and its variable name),
 //   2. read it in the code with limitsOf(env).name instead of writing the number there,
 //   3. add a row to LIMITS.md (the list of everything we limited, with where it is used).
 
@@ -16,7 +16,7 @@ const PLANS = {
     badgeCacheSeconds: 600,   // BADGE_CACHE_SECONDS: how long a person's badge counts are reused
     badgesKeptOnWrite: true,  // BADGES_KEPT_ON_WRITE: true = a change does not clear the badge counts (they just age out)
   },
-  paid: {
+  unlimited: {
     importDailyWrites: 0,
     importFreeWrites: 3000,
     badgeCacheSeconds: 6 * 60 * 60, // as it was before the limits
@@ -40,8 +40,11 @@ function flag(raw, fallback) {
   return fallback;
 }
 
+const UNLIMITED_NAMES = ["unlimited", "server", "paid"];
+
 export function planOf(env) {
-  return env && String(env.FLICKSY_PLAN || "").trim().toLowerCase() === "paid" ? "paid" : "free";
+  const v = env ? String(env.FLICKSY_PLAN || "").trim().toLowerCase() : "";
+  return UNLIMITED_NAMES.indexOf(v) !== -1 ? "unlimited" : "free";
 }
 
 export function limitsOf(env) {
