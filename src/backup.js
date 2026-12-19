@@ -7,6 +7,7 @@
 import { json } from "./util.js";
 import { tmdbGet } from "./tmdb.js";
 import { cacheDrop } from "./usercache.js";
+import { importBusy, importBudgetAdd } from "./importbudget.js";
 
 export const MAX_ENTRIES = 10; // titles per import request (keeps every request small and fast)
 const MAX_EPISODES = 4000; // episodes per import request
@@ -471,12 +472,21 @@ export async function importEntries(env, user, entries) {
   }
 
   let episodesAdded = 0;
+  let rowsWritten = 0; // what this request wrote (rows and their index rows), counted for the daily import budget
+  let sawMeta = false;
   if (statements.length) {
     try {
       const out = await env.DB.batch(statements);
       if (episodeRows.length) {
         const meta = out[epIndex] && out[epIndex].meta;
         episodesAdded = meta && Number.isInteger(meta.changes) ? meta.changes : 0;
+      }
+      for (const r of out) {
+        const m = r && r.meta;
+        if (m && Number.isFinite(Number(m.rows_written))) {
+          sawMeta = true;
+          rowsWritten += Number(m.rows_written);
+        }
       }
     } catch (e) {
       return { error: "server_error" };
@@ -485,6 +495,10 @@ export async function importEntries(env, user, entries) {
 
   const counts = { added: 0, updated: 0, same: 0, notfound: 0, error: 0 };
   for (const r of results) counts[r.outcome] = (counts[r.outcome] || 0) + 1;
+  // Counted for the daily import budget (importbudget.js, limits.js). If the database does not say how much it wrote,
+  // a close estimate is used: a title is about 6 rows (the row and its 5 index rows), an episode about 3.
+  if (!sawMeta) rowsWritten = (counts.added + counts.updated) * 6 + episodesAdded * 3;
+  await importBudgetAdd(env, user.id, rowsWritten);
   await cacheDrop(env, user.id);
   return { ok: true, results: results, counts: counts, episodes_added: episodesAdded };
 }
@@ -495,6 +509,10 @@ export async function handleImportBatch(request, env, user) {
   const entries = body ? cleanEntries(body.entries) : null;
   if (!entries) return json({ error: "bad_request" }, 400);
   if (!env.TMDB_TOKEN) return json({ error: "server_misconfigured" }, 500);
+  // On a day when imports have used up their share of the database writes (limits.js), big imports wait for tomorrow.
+  // The app shows a message and the person can choose the same file again later: nothing is lost or doubled.
+  const busy = await importBusy(env, user.id);
+  if (busy.busy) return json({ error: "import_busy", retry_after: busy.retryAfter }, 429, { "retry-after": String(busy.retryAfter) });
   const out = await importEntries(env, user, entries);
   return out.error ? json({ error: out.error }, 500) : json(out);
 }
