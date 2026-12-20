@@ -1,6 +1,8 @@
-// Settings > Import watchlist. A flat page that says what we can import, then opens the file chooser of the
-// existing importer (backup.js), which finds out by itself what kind of file it is. Needs settings.js (FX.set).
-// The Export page will be added to this file later.
+// Settings > Import watchlist and Settings > Export my data. Needs settings.js (FX.set).
+// Import: a flat page that says what we can import, then opens the file chooser of the existing importer (backup.js),
+// which finds out by itself what kind of file it is.
+// Export: a flat page with the two files you get (flicksy.csv for other apps, flicksy-backup.json to restore here) and
+// one button. It calls POST /api/backup-send (src/backup.js), which sends both files to your chat with the bot.
 (function () {
   "use strict";
 
@@ -32,7 +34,15 @@
       "im_unsure": "Not sure? Choose it anyway, we'll check it for you.",
       "im_choose": "Choose export file",
       "im_choose_n": "ZIP, CSV or JSON — nothing you already have is deleted.",
-      "im_link": "Add titles by link"
+      "im_link": "Add titles by link",
+      "ex_intro": "Take your shows, movies, history, ratings and lists to other apps. You get two files in your chat with the bot.",
+      "ex_csv_d": "Your movies, shows and every episode you've watched, with TMDB and IMDb IDs, dates, ratings and lists. Movie columns use Letterboxd's own names, so it uploads there directly (it imports movies only).",
+      "ex_json_d": "Everything in one file, to restore into Flicksy later.",
+      "ex_note": "The files are sent to your chat with the bot.",
+      "ex_busy": "Sending…",
+      "ex_done": "Sent! Check your chat with the bot.",
+      "ex_wait": "You just exported. The files are in your chat with the bot. You can export again in about {n} min.",
+      "ex_fail": "Couldn't send the files. Open the chat with the bot, press Start, and try again."
     },
     "fa": {
       "im_intro": "از این‌ها می‌تونیم وارد کنیم:",
@@ -54,7 +64,15 @@
       "im_unsure": "مطمئن نیستی؟ همین رو انتخاب کن، خودمون بررسیش می‌کنیم.",
       "im_choose": "انتخاب فایل",
       "im_choose_n": "ZIP، CSV یا JSON — چیزی از اطلاعات فعلیت پاک نمی‌شه.",
-      "im_link": "افزودن عنوان با لینک"
+      "im_link": "افزودن عنوان با لینک",
+      "ex_intro": "سریال‌ها، فیلم‌ها، سابقه‌ی تماشا، امتیازها و لیست‌هات رو برای بردن به اپ‌های دیگه آماده می‌کنیم. دو تا فایل توی چتت با ربات میاد.",
+      "ex_csv_d": "فیلم‌ها، سریال‌ها و هر قسمتی که دیدی، با شناسه‌ی TMDB و IMDb، تاریخ، امتیاز و لیست‌ها. ستون‌های فیلم‌ها همون اسم‌های Letterboxd رو دارن، پس مستقیم اونجا آپلود می‌شه (اونجا فقط فیلم‌ها وارد می‌شن).",
+      "ex_json_d": "همه‌چیز توی یه فایل، برای برگردوندن به فلیکسی.",
+      "ex_note": "فایل‌ها توی چتت با ربات فرستاده می‌شن.",
+      "ex_busy": "دارم می‌فرستم…",
+      "ex_done": "فرستاده شد! چتت با ربات رو ببین.",
+      "ex_wait": "همین الان اکسپورت گرفتی. فایل‌ها توی چتت با رباته. حدود {n} دقیقه‌ی دیگه می‌تونی دوباره بگیری.",
+      "ex_fail": "فایل‌ها فرستاده نشد. چت ربات رو باز کن، Start رو بزن و دوباره امتحان کن."
     }
   });
 
@@ -91,6 +109,48 @@
     });
   }
 
+  // ---------- Export ----------
+
+  function exportFile(name, desc, last) {
+    var item = el("div", "flat-item" + (last ? " last" : ""));
+    var n = el("p", "fname", name);
+    n.setAttribute("dir", "ltr");
+    item.appendChild(n);
+    item.appendChild(el("p", "fdesc", desc));
+    return item;
+  }
+
+  function openExport() {
+    S.page(st("m_export"), function (body) {
+      body.appendChild(el("p", "flat-intro", st("ex_intro")));
+      body.appendChild(exportFile("flicksy.csv", st("ex_csv_d"), false));
+      body.appendChild(exportFile("flicksy-backup.json", st("ex_json_d"), true));
+
+      var label = st("m_export");
+      var btn = FX.button("big-pill", label, function () {
+        if (btn.disabled) return;
+        FX.haptic();
+        btn.disabled = true;
+        btn.textContent = st("ex_busy");
+        var done = function () { btn.disabled = false; btn.textContent = label; };
+        FX.api("/api/backup-send", { method: "POST", body: {} }).then(function (res) {
+          done();
+          if (res.status === 200 && res.data && res.data.ok) { FX.toast(st("ex_done")); return; }
+          if (res.status === 429 && res.data && res.data.error === "export_wait") {
+            var minutes = Math.max(1, Math.ceil((res.data.retry_after || 60) / 60));
+            FX.toast(st("ex_wait").replace("{n}", minutes));
+            return;
+          }
+          FX.toast(st("ex_fail"), true);
+        }).catch(function () { done(); FX.toast(st("ex_fail"), true); });
+      });
+      body.appendChild(btn);
+      body.appendChild(el("p", "pill-note", st("ex_note")));
+    });
+  }
+
   // The menu keeps its own translated name for this row ("m_import"), so no label here.
   FX.settingsItems["import"] = { open: openImport };
+  // same for "m_export"
+  FX.settingsItems["export"] = { open: openExport };
 })();
