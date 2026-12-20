@@ -15,12 +15,14 @@ const PLANS = {
     importFreeWrites: 3000,   // IMPORT_FREE_WRITES: rows one person may import per UTC day without ever being held back
     badgeCacheSeconds: 600,   // BADGE_CACHE_SECONDS: how long a person's badge counts are reused
     badgesKeptOnWrite: true,  // BADGES_KEPT_ON_WRITE: true = a change does not clear the badge counts (they just age out)
+    exportsPerHour: 5,        // EXPORTS_PER_HOUR: how many times one person may press "Export my data" per hour. 0 = no limit
   },
   unlimited: {
     importDailyWrites: 0,
     importFreeWrites: 3000,
     badgeCacheSeconds: 6 * 60 * 60, // as it was before the limits
     badgesKeptOnWrite: false,       // a new badge shows at once, as it did before the limits
+    exportsPerHour: 0,
   },
 };
 
@@ -56,5 +58,6 @@ export function limitsOf(env) {
     importFreeWrites: num(e.IMPORT_FREE_WRITES, base.importFreeWrites, false),
     badgeCacheSeconds: Math.max(1, num(e.BADGE_CACHE_SECONDS, base.badgeCacheSeconds, false)),
     badgesKeptOnWrite: flag(e.BADGES_KEPT_ON_WRITE, base.badgesKeptOnWrite),
+    exportsPerHour: num(e.EXPORTS_PER_HOUR, base.exportsPerHour, true),
   };
 }
