@@ -1,4 +1,4 @@
-// Backup: export everything (JSON, sent to the user's Telegram chat) and import
+// Backup: export everything (a JSON backup and a CSV for other apps, sent to the user's Telegram chat) and import
 // from other services in small batches (the app reads the file and sends the entries here).
 //
 // Import never makes things worse: "watched" always wins, existing ratings are kept,
@@ -8,6 +8,8 @@ import { json } from "./util.js";
 import { tmdbGet } from "./tmdb.js";
 import { cacheDrop } from "./usercache.js";
 import { importBusy, importBudgetAdd } from "./importbudget.js";
+import { buildExportCsv } from "./exportcsv.js";
+import { exportCheck, exportRefund } from "./exportguard.js";
 
 export const MAX_ENTRIES = 10; // titles per import request (keeps every request small and fast)
 const MAX_EPISODES = 4000; // episodes per import request
@@ -595,15 +597,17 @@ function day(text) {
   return text ? String(text).slice(0, 10) : null;
 }
 
-async function buildBackup(env, user) {
-  const [lib, eps, lists, items] = await env.DB.batch([
+// Reads everything the export needs in ONE batch. The CSV also needs the dates of every movie watch (watch_log);
+// the plain JSON backup does not, so it skips that query.
+async function loadExportRows(env, user, withCsv) {
+  const statements = [
     env.DB.prepare(
       "SELECT t.tmdb_id, t.media_type, t.imdb_id, t.title, t.year, ut.status, ut.rating, ut.mood, " +
         "ut.fav_actor_id, ut.fav_actor_name, ut.fav_actor_photo, ut.started_at, ut.finished_at " +
         "FROM user_titles ut JOIN titles t ON t.id = ut.title_id WHERE ut.user_id = ?1 ORDER BY ut.id"
     ).bind(user.id),
     env.DB.prepare(
-      "SELECT t.tmdb_id, e.season_number AS s, e.episode_number AS n, e.watched_at AS at " +
+      "SELECT t.tmdb_id, t.title AS name, t.year, t.imdb_id AS imdb, e.season_number AS s, e.episode_number AS n, e.watched_at AS at " +
         "FROM episode_progress e JOIN titles t ON t.id = e.title_id WHERE e.user_id = ?1 " +
         "ORDER BY t.tmdb_id, e.season_number, e.episode_number"
     ).bind(user.id),
@@ -615,9 +619,28 @@ async function buildBackup(env, user) {
         "FROM list_items li JOIN titles t ON t.id = li.title_id " +
         "WHERE li.list_id IN (SELECT id FROM lists WHERE owner_id = ?1) ORDER BY li.list_id, li.position, li.id"
     ).bind(user.id),
-  ]);
+  ];
+  if (withCsv) {
+    statements.push(
+      env.DB.prepare(
+        "SELECT t.tmdb_id, w.watched_on AS d, w.is_rewatch AS rw " +
+          "FROM watch_log w JOIN titles t ON t.id = w.title_id " +
+          "WHERE w.user_id = ?1 AND t.media_type = 'movie' ORDER BY t.tmdb_id, w.watched_on, w.id"
+      ).bind(user.id)
+    );
+  }
+  const res = await env.DB.batch(statements);
+  return {
+    lib: res[0].results || [],
+    eps: res[1].results || [],
+    lists: res[2].results || [],
+    items: res[3].results || [],
+    watches: withCsv ? res[4].results || [] : [],
+  };
+}
 
-  const library = (lib.results || []).map((r) => {
+function backupFromRows(user, rows) {
+  const library = rows.lib.map((r) => {
     const o = { tmdb_id: r.tmdb_id, type: r.media_type, imdb: r.imdb_id || undefined, title: r.title, year: r.year || undefined, status: r.status };
     if (r.rating) o.rating = r.rating;
     if (r.mood) o.mood = r.mood.split(",");
@@ -629,7 +652,7 @@ async function buildBackup(env, user) {
 
   const episodes = [];
   let cur = null;
-  for (const r of eps.results || []) {
+  for (const r of rows.eps) {
     if (!cur || cur.tmdb_id !== r.tmdb_id) {
       cur = { tmdb_id: r.tmdb_id, items: [] };
       episodes.push(cur);
@@ -638,13 +661,13 @@ async function buildBackup(env, user) {
   }
 
   const byList = new Map();
-  for (const r of items.results || []) {
+  for (const r of rows.items) {
     if (!byList.has(r.list_id)) byList.set(r.list_id, []);
     const it = { tmdb_id: r.tmdb_id, type: r.media_type, imdb: r.imdb_id || undefined, title: r.title, year: r.year || undefined };
     if (r.note) it.note = r.note;
     byList.get(r.list_id).push(it);
   }
-  const outLists = (lists.results || []).map((l) => ({
+  const outLists = rows.lists.map((l) => ({
     title: l.title,
     description: l.description || "",
     visibility: l.visibility,
@@ -663,6 +686,10 @@ async function buildBackup(env, user) {
   };
 }
 
+async function buildBackup(env, user) {
+  return backupFromRows(user, await loadExportRows(env, user, false));
+}
+
 // GET /api/backup-export  -> the backup as JSON
 export async function handleBackupExport(url, env, user) {
   try {
@@ -673,38 +700,76 @@ export async function handleBackupExport(url, env, user) {
   }
 }
 
-// POST /api/backup-send  -> builds the backup and sends it to your chat with the bot as a file
+// Sends the files to the chat as ONE album (a message with several files). If Telegram refuses the album, the files
+// go as separate messages instead. Returns true when everything arrived.
+async function sendFilesToChat(env, chatId, caption, files) {
+  const api = "https://api.telegram.org/bot" + env.BOT_TOKEN;
+  try {
+    const form = new FormData();
+    form.append("chat_id", String(chatId));
+    form.append(
+      "media",
+      JSON.stringify(files.map((f, i) => (i === 0 ? { type: "document", media: "attach://f" + i, caption: caption } : { type: "document", media: "attach://f" + i })))
+    );
+    files.forEach((f, i) => form.append("f" + i, new Blob([f.text], { type: f.type }), f.name));
+    const res = await fetch(api + "/sendMediaGroup", { method: "POST", body: form });
+    const out = await res.json().catch(() => null);
+    if (res.ok && out && out.ok) return true;
+  } catch (e) {
+    // fall through to one message per file
+  }
+
+  let all = true;
+  for (let i = 0; i < files.length; i++) {
+    try {
+      const form = new FormData();
+      form.append("chat_id", String(chatId));
+      if (i === 0) form.append("caption", caption);
+      form.append("document", new Blob([files[i].text], { type: files[i].type }), files[i].name);
+      const res = await fetch(api + "/sendDocument", { method: "POST", body: form });
+      const out = await res.json().catch(() => null);
+      if (!res.ok || !out || !out.ok) all = false;
+    } catch (e) {
+      all = false;
+    }
+  }
+  return all;
+}
+
+// POST /api/backup-send  -> builds the backup (JSON) and the CSV for other apps and sends both to your chat with the bot.
+// Also used by the bot's "Export backup" button (request is null there).
 export async function handleBackupSend(request, env, user) {
   if (!env.BOT_TOKEN || !user.telegram_id) return json({ error: "send_failed" }, 502);
 
-  let data;
+  // a few exports per hour (EXPORTS_PER_HOUR in src/limits.js); nothing is read from the database before this check
+  const gate = exportCheck(env, user.id);
+  if (!gate.ok) {
+    return json({ error: "export_wait", retry_after: gate.retryAfter }, 429, { "retry-after": String(gate.retryAfter) });
+  }
+
+  let rows, data, csv;
   try {
-    data = await buildBackup(env, user);
+    rows = await loadExportRows(env, user, true);
+    data = backupFromRows(user, rows);
+    csv = buildExportCsv(rows);
   } catch (e) {
+    exportRefund(user.id);
     return json({ error: "server_error" }, 500);
   }
 
-  const text = JSON.stringify(data);
-  const name = "flicksy-backup-" + new Date().toISOString().slice(0, 10) + ".json";
-  const form = new FormData();
-  form.append("chat_id", String(user.telegram_id));
-  form.append(
-    "caption",
-    "Flicksy backup · " + data.library.length + " titles · " + data.lists.length + " lists"
-  );
-  form.append("document", new Blob([text], { type: "application/json" }), name);
+  const stamp = new Date().toISOString().slice(0, 10);
+  const files = [
+    { name: "flicksy-" + stamp + ".csv", text: csv, type: "text/csv; charset=utf-8" },
+    { name: "flicksy-backup-" + stamp + ".json", text: JSON.stringify(data), type: "application/json" },
+  ];
+  const caption = "Flicksy export · " + data.library.length + " titles · " + rows.eps.length + " episodes · " + data.lists.length + " lists";
 
-  try {
-    const res = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/sendDocument", {
-      method: "POST",
-      body: form,
-    });
-    const out = await res.json().catch(() => null);
-    if (!res.ok || !out || !out.ok) return json({ error: "send_failed" }, 502);
-  } catch (e) {
+  const sent = await sendFilesToChat(env, user.telegram_id, caption, files);
+  if (!sent) {
+    exportRefund(user.id);
     return json({ error: "send_failed" }, 502);
   }
-  return json({ ok: true, titles: data.library.length, lists: data.lists.length, file: name });
+  return json({ ok: true, titles: data.library.length, episodes: rows.eps.length, lists: data.lists.length, files: files.map((f) => f.name), file: files[1].name });
 }
 
 // POST /api/import-sync { after: <title id> }
