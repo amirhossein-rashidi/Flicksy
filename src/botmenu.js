@@ -243,7 +243,12 @@ export async function handleMenuCallback(env, cq, user, lang, ctx) {
     } else if (data === "bk:e") {
       await answer(s(lang, "bkSending"));
       const res = await handleBackupSend(null, env, user);
-      if (!res.ok) await tg(env, "sendMessage", { chat_id: chatId, text: s(lang, "bkFail") });
+      if (res.status === 429) {
+        // too many exports this hour (EXPORTS_PER_HOUR): a friendly note with the minutes to wait
+        const wait = await res.json().catch(() => ({}));
+        const minutes = Math.max(1, Math.ceil((wait.retry_after || 60) / 60));
+        await tg(env, "sendMessage", { chat_id: chatId, text: s(lang, "bkWait", { n: minutes }) });
+      } else if (!res.ok) await tg(env, "sendMessage", { chat_id: chatId, text: s(lang, "bkFail") });
     } else if (data === "bk:i") {
       await answer();
       await show(env, target, chatId, {
