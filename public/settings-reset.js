@@ -10,7 +10,8 @@
   var el = FX.el;
   var st = S.st;
 
-  // Only English and Persian for now; the other languages show English until they are translated.
+  // All 8 languages (en, fa, ar, tr, ru, es, fr, de). The Arabic, Turkish, Russian, Spanish, French and German texts were
+  // written without a native check: have a native speaker look at them when possible.
   S.addStrings({
     "en": {
       "rs_i1": "Your profile, followers, comments and settings stay.",
@@ -59,6 +60,150 @@
       "rs_backup": "اول بکاپ بگیر",
       "rs_done": "انجام شد. موارد انتخابی پاک شد.",
       "rs_fail": "ریست نشد. دوباره امتحان کن."
+    },
+    "ar": {
+      "rs_i1": "ملفك الشخصي ومتابعوك وتعليقاتك وإعداداتك تبقى كما هي.",
+      "rs_i2": "اختر ما تريد مسحه.",
+      "rs_tracked": "الأفلام والمسلسلات المتابَعة",
+      "rs_tracked_s": "يمسح مكتبتك وحالة كل عنوان. وتُمسح معها تقييماتها ومزاجاتها.",
+      "rs_history": "سجلّ المشاهدة",
+      "rs_history_s": "يمسح الحلقات المشاهدة وتواريخ المشاهدة. وتعود العناوين المعلَّمة كمشاهَدة إلى قائمة المشاهدة.",
+      "rs_ratings": "التقييمات",
+      "rs_ratings_s": "يمسح تقييماتك للأفلام والمسلسلات والحلقات.",
+      "rs_moods": "المزاجات والممثلون المفضلون",
+      "rs_moods_s": "يمسح شعورك تجاه العناوين والممثلين المفضلين الذين اخترتهم.",
+      "rs_lists": "القوائم التي أنشأتها",
+      "rs_lists_s": "يحذف قوائمك وكل ما فيها.",
+      "rs_saved": "القوائم المحفوظة",
+      "rs_saved_s": "تتوقف عن متابعة قوائم الآخرين.",
+      "rs_review": "مراجعة إعادة الضبط",
+      "rs_confirm_t": "مسح العناصر المحددة؟",
+      "rs_confirm_b": "لا يمكن التراجع عن هذا.",
+      "rs_confirm_ok": "مسح",
+      "rs_cancel": "إلغاء",
+      "rs_backup": "انسخ احتياطيًا أولًا",
+      "rs_done": "تم. مُسح ما حددته.",
+      "rs_fail": "تعذّرت إعادة الضبط. حاول مرة أخرى."
+    },
+    "tr": {
+      "rs_i1": "Profilin, takipçilerin, yorumların ve ayarların kalır.",
+      "rs_i2": "Neyin temizleneceğini seç.",
+      "rs_tracked": "Takip edilen diziler ve filmler",
+      "rs_tracked_s": "Kitaplığını ve her yapımın durumunu temizler. Puanları ve ruh halleri de onlarla gider.",
+      "rs_history": "İzleme geçmişi",
+      "rs_history_s": "İzlenen bölümleri ve izleme tarihlerini temizler. İzlendi işaretli yapımlar izleme listene döner.",
+      "rs_ratings": "Puanlar",
+      "rs_ratings_s": "Film, dizi ve bölüm puanlarını temizler.",
+      "rs_moods": "Ruh halleri ve favori oyuncular",
+      "rs_moods_s": "Nasıl hissettiğini ve seçtiğin favori oyuncuları temizler.",
+      "rs_lists": "Oluşturduğun listeler",
+      "rs_lists_s": "Listelerini ve içindekilerin hepsini siler.",
+      "rs_saved": "Kaydedilen listeler",
+      "rs_saved_s": "Başkalarının listelerini takip etmeyi bırakırsın.",
+      "rs_review": "Sıfırlamayı gözden geçir",
+      "rs_confirm_t": "Seçilenler temizlensin mi?",
+      "rs_confirm_b": "Bu geri alınamaz.",
+      "rs_confirm_ok": "Temizle",
+      "rs_cancel": "Vazgeç",
+      "rs_backup": "Önce yedekle",
+      "rs_done": "Tamam. Seçtiklerin temizlendi.",
+      "rs_fail": "Sıfırlanamadı. Tekrar dene."
+    },
+    "ru": {
+      "rs_i1": "Профиль, подписчики, комментарии и настройки останутся.",
+      "rs_i2": "Выбери, что очистить.",
+      "rs_tracked": "Отслеживаемые сериалы и фильмы",
+      "rs_tracked_s": "Очистит твою библиотеку и статус каждого тайтла. Их оценки и настроения тоже исчезнут.",
+      "rs_history": "История просмотров",
+      "rs_history_s": "Очистит просмотренные серии и даты просмотра. Тайтлы с отметкой «просмотрено» вернутся в список «Хочу посмотреть».",
+      "rs_ratings": "Оценки",
+      "rs_ratings_s": "Очистит оценки фильмов, сериалов и серий.",
+      "rs_moods": "Настроения и любимые актёры",
+      "rs_moods_s": "Очистит твои настроения и выбранных любимых актёров.",
+      "rs_lists": "Созданные тобой списки",
+      "rs_lists_s": "Удалит твои списки и всё, что в них.",
+      "rs_saved": "Сохранённые списки",
+      "rs_saved_s": "Ты перестанешь следить за чужими списками.",
+      "rs_review": "Проверить сброс",
+      "rs_confirm_t": "Очистить выбранное?",
+      "rs_confirm_b": "Это нельзя отменить.",
+      "rs_confirm_ok": "Очистить",
+      "rs_cancel": "Отмена",
+      "rs_backup": "Сначала сделать копию",
+      "rs_done": "Готово. Выбранное очищено.",
+      "rs_fail": "Не удалось сбросить. Попробуй ещё раз."
+    },
+    "es": {
+      "rs_i1": "Tu perfil, seguidores, comentarios y ajustes se quedan.",
+      "rs_i2": "Elige qué borrar.",
+      "rs_tracked": "Series y películas en seguimiento",
+      "rs_tracked_s": "Borra tu biblioteca y el estado de cada título. Sus valoraciones y estados de ánimo se van con ellos.",
+      "rs_history": "Historial de visionado",
+      "rs_history_s": "Borra los episodios vistos y las fechas. Los títulos marcados como vistos vuelven a tu lista pendiente.",
+      "rs_ratings": "Valoraciones",
+      "rs_ratings_s": "Borra tus valoraciones de películas, series y episodios.",
+      "rs_moods": "Estados de ánimo y actores favoritos",
+      "rs_moods_s": "Borra cómo te sentiste y los actores favoritos que elegiste.",
+      "rs_lists": "Listas que creaste",
+      "rs_lists_s": "Elimina tus listas y todo lo que contienen.",
+      "rs_saved": "Listas guardadas",
+      "rs_saved_s": "Dejas de seguir las listas de otras personas.",
+      "rs_review": "Revisar el restablecimiento",
+      "rs_confirm_t": "¿Borrar lo seleccionado?",
+      "rs_confirm_b": "No se puede deshacer.",
+      "rs_confirm_ok": "Borrar",
+      "rs_cancel": "Cancelar",
+      "rs_backup": "Haz una copia antes",
+      "rs_done": "Listo. Se borró tu selección.",
+      "rs_fail": "No se pudo restablecer. Inténtalo de nuevo."
+    },
+    "fr": {
+      "rs_i1": "Ton profil, tes abonnés, tes commentaires et tes réglages restent.",
+      "rs_i2": "Choisis ce qu’il faut effacer.",
+      "rs_tracked": "Séries et films suivis",
+      "rs_tracked_s": "Efface ta bibliothèque et le statut de chaque titre. Leurs notes et humeurs partent avec.",
+      "rs_history": "Historique de visionnage",
+      "rs_history_s": "Efface les épisodes vus et les dates. Les titres marqués comme vus retournent dans ta liste à voir.",
+      "rs_ratings": "Notes",
+      "rs_ratings_s": "Efface tes notes de films, de séries et d’épisodes.",
+      "rs_moods": "Humeurs et acteurs préférés",
+      "rs_moods_s": "Efface ce que tu as ressenti et les acteurs préférés que tu as choisis.",
+      "rs_lists": "Listes que tu as créées",
+      "rs_lists_s": "Supprime tes listes et tout leur contenu.",
+      "rs_saved": "Listes enregistrées",
+      "rs_saved_s": "Tu arrêtes de suivre les listes des autres.",
+      "rs_review": "Vérifier la réinitialisation",
+      "rs_confirm_t": "Effacer la sélection ?",
+      "rs_confirm_b": "Cette action est irréversible.",
+      "rs_confirm_ok": "Effacer",
+      "rs_cancel": "Annuler",
+      "rs_backup": "Sauvegarder d’abord",
+      "rs_done": "C’est fait. Ta sélection a été effacée.",
+      "rs_fail": "Réinitialisation impossible. Réessaie."
+    },
+    "de": {
+      "rs_i1": "Dein Profil, deine Follower, Kommentare und Einstellungen bleiben.",
+      "rs_i2": "Wähle, was gelöscht werden soll.",
+      "rs_tracked": "Verfolgte Serien und Filme",
+      "rs_tracked_s": "Löscht deine Bibliothek und den Status jedes Titels. Ihre Bewertungen und Stimmungen gehen mit.",
+      "rs_history": "Seh-Verlauf",
+      "rs_history_s": "Löscht gesehene Episoden und Sehdaten. Als gesehen markierte Titel kommen zurück auf deine Merkliste.",
+      "rs_ratings": "Bewertungen",
+      "rs_ratings_s": "Löscht deine Bewertungen für Filme, Serien und Episoden.",
+      "rs_moods": "Stimmungen und Lieblingsschauspieler",
+      "rs_moods_s": "Löscht, wie du dich gefühlt hast, und die Lieblingsschauspieler, die du gewählt hast.",
+      "rs_lists": "Von dir erstellte Listen",
+      "rs_lists_s": "Löscht deine Listen und alles darin.",
+      "rs_saved": "Gespeicherte Listen",
+      "rs_saved_s": "Du folgst den Listen anderer nicht mehr.",
+      "rs_review": "Zurücksetzen prüfen",
+      "rs_confirm_t": "Ausgewähltes löschen?",
+      "rs_confirm_b": "Das lässt sich nicht rückgängig machen.",
+      "rs_confirm_ok": "Löschen",
+      "rs_cancel": "Abbrechen",
+      "rs_backup": "Erst sichern",
+      "rs_done": "Fertig. Deine Auswahl wurde gelöscht.",
+      "rs_fail": "Zurücksetzen fehlgeschlagen. Versuch es nochmal."
     }
   });
 
@@ -95,8 +240,9 @@
       btns.appendChild(ok);
       sh.appendChild(btns);
 
-      if (FX.openBackup) {
-        sh.appendChild(FX.button("rs-link", st("rs_backup"), function () { FX.closeSheet(); FX.openBackup(); }));
+      // "Back up first" opens the Export page (settings-data.js)
+      if (FX.settingsItems && FX.settingsItems["export"]) {
+        sh.appendChild(FX.button("rs-link", st("rs_backup"), function () { FX.closeSheet(); FX.settingsItems["export"].open(FX.me ? FX.me() : null); }));
       }
     });
   }
