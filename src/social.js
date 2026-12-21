@@ -7,6 +7,7 @@ import { json, parseTitleRef } from "./util.js";
 import { getPrefs, commentBellItems, markCommentNotifsRead, notifyFollowBot } from "./notify.js";
 import { TMDB_IMG, tmdbGet, posterSql } from "./tmdb.js";
 import { computeBadges, primaryBadgesFor } from "./badges.js";
+import { cacheGet, cachePut } from "./usercache.js";
 
 const MAX_FOLLOWING = 1000;
 const MAX_PENDING_ACCEPT = 200;
@@ -111,16 +112,31 @@ export async function handleProfile(url, env, user) {
     relation = relationOf(f);
   }
 
-  const [counts, eps, followers, following] = await env.DB.batch([
-    env.DB.prepare(
-      "SELECT " +
-        "COALESCE(SUM(CASE WHEN t.media_type = 'movie' AND ut.status = 'watched' THEN 1 ELSE 0 END), 0) AS movies, " +
-        "COALESCE(SUM(CASE WHEN t.media_type = 'tv' AND ut.status IN ('watched', 'watching') THEN 1 ELSE 0 END), 0) AS series " +
-        "FROM user_titles ut JOIN titles t ON t.id = ut.title_id WHERE ut.user_id = ?1"
-    ).bind(target.id),
-    env.DB.prepare(
-      "SELECT COUNT(*) AS n FROM episode_progress WHERE user_id = ?1 AND season_number >= 1"
-    ).bind(target.id),
+  // Movie, series and episode counts read every row of the person's library, so they are saved
+  // (user_cache) and reused. Any change the person makes forgets them (see dropAfter in usercache.js).
+  let watched = await cacheGet(env, target.id, "profilecounts", 3600);
+  if (!watched) {
+    const [counts, eps] = await env.DB.batch([
+      env.DB.prepare(
+        "SELECT " +
+          "COALESCE(SUM(CASE WHEN t.media_type = 'movie' AND ut.status = 'watched' THEN 1 ELSE 0 END), 0) AS movies, " +
+          "COALESCE(SUM(CASE WHEN t.media_type = 'tv' AND ut.status IN ('watched', 'watching') THEN 1 ELSE 0 END), 0) AS series " +
+          "FROM user_titles ut JOIN titles t ON t.id = ut.title_id WHERE ut.user_id = ?1"
+      ).bind(target.id),
+      env.DB.prepare(
+        "SELECT COUNT(*) AS n FROM episode_progress WHERE user_id = ?1 AND season_number >= 1"
+      ).bind(target.id),
+    ]);
+    const c = (counts.results && counts.results[0]) || { movies: 0, series: 0 };
+    watched = {
+      movies: c.movies || 0,
+      series: c.series || 0,
+      episodes: (eps.results && eps.results[0] && eps.results[0].n) || 0,
+    };
+    await cachePut(env, target.id, "profilecounts", watched);
+  }
+
+  const [followers, following] = await env.DB.batch([
     env.DB.prepare(
       "SELECT COUNT(*) AS n FROM follows WHERE followed_id = ?1 AND status = 'accepted'"
     ).bind(target.id),
@@ -129,11 +145,10 @@ export async function handleProfile(url, env, user) {
     ).bind(target.id),
   ]);
 
-  const c = (counts.results && counts.results[0]) || { movies: 0, series: 0 };
   const stats = {
-    movies: c.movies || 0,
-    series: c.series || 0,
-    episodes: (eps.results && eps.results[0] && eps.results[0].n) || 0,
+    movies: watched.movies,
+    series: watched.series,
+    episodes: watched.episodes,
     followers: (followers.results && followers.results[0] && followers.results[0].n) || 0,
     following: (following.results && following.results[0] && following.results[0].n) || 0,
   };
