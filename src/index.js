@@ -39,6 +39,7 @@ import { handleBadgePin } from "./badges.js";
 import { handleRecap } from "./recap.js";
 import { handleCut } from "./cut.js";
 import { runCutDm } from "./cutdm.js";
+import { handleTicketStatus, handleTicketSave, handleTicketGet } from "./cutticket.js";
 import {
   handleListFollow,
   handleListFollowers,
@@ -106,6 +107,10 @@ export default {
 
       if (path.startsWith("/share/") && method === "GET") {
         return await handleShareImageGet(url, env);
+      }
+
+      if (path.startsWith("/ticket/") && method === "GET") {
+        return await handleTicketGet(url, env);
       }
 
       if (path.startsWith("/card/") && method === "GET") {
@@ -261,6 +266,11 @@ export default {
         }
         if (path === "/api/recap" && method === "GET") {
           return await handleRecap(url, env, user);
+        }
+        if (path === "/api/card-ticket") {
+          if (method === "GET") return await handleTicketStatus(env, user);
+          if (method === "POST") return await handleTicketSave(request, env, user);
+          return json({ error: "method_not_allowed" }, 405);
         }
         if (path === "/api/cut" && method === "GET") {
           return await handleCut(url, env, user);
