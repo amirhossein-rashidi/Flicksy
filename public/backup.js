@@ -11,8 +11,7 @@
   var STR = {
     en: {
       sync_b: "Mark finished series as watched", sync_done: "Series marked as watched: {n}", r_upgraded: "Series marked as watched",
-      title: "Backup", export_t: "Export", export_d: "Sends a backup file with your whole library and all your lists (private ones too) to your chat with the bot.",
-      export_b: "Send backup to my chat", export_ok: "Backup sent to your chat with the bot.", export_fail: "Couldn’t send it. Open the bot chat, press Start, and try again.",
+      title: "Backup",
       import_t: "Import", import_d: "Bring your data from IMDb, TV Time, Letterboxd, Bingers or a Flicksy backup. Choose the exported file (ZIP, CSV or JSON). Nothing you already have is changed or deleted: “watched” always wins and your ratings stay.",
       pick: "Choose files", reading: "Reading files…", nodata: "No supported data was found in these files.", zip_fail: "Couldn’t open this ZIP file. Unzip it and choose the CSV files inside instead.",
       k_titles: "titles", k_eps: "episodes", k_lists: "lists", found: "Found", start: "Start import", cancel: "Cancel", other: "Choose other files",
@@ -25,8 +24,7 @@
     },
     fa: {
       sync_b: "سریال‌های کامل‌دیده را «دیده‌ام» کن", sync_done: "سریال‌هایی که «دیده‌ام» شد: {n}", r_upgraded: "سریال «دیده‌ام» شد",
-      title: "بکاپ", export_t: "گرفتن بکاپ", export_d: "یه فایل بکاپ از کل کتابخونه و همه‌ی لیست‌هات (حتی خصوصی‌ها) به چتت با ربات می‌فرسته.",
-      export_b: "ارسال بکاپ به چت من", export_ok: "بکاپ به چتت با ربات فرستاده شد.", export_fail: "فرستاده نشد. چت ربات رو باز کن، Start رو بزن و دوباره امتحان کن.",
+      title: "بکاپ",
       import_t: "وارد کردن بکاپ", import_d: "اطلاعاتت رو از IMDb، TV Time، Letterboxd، Bingers یا بکاپ Flicksy بیار. فایل خروجی (ZIP، CSV یا JSON) رو انتخاب کن. چیزی از اطلاعات فعلیت عوض یا پاک نمی‌شه: «دیده‌ام» همیشه می‌مونه و امتیازهات حفظ می‌شن.",
       pick: "انتخاب فایل‌ها", reading: "دارم فایل‌ها رو می‌خونم…", nodata: "توی این فایل‌ها چیزی که پشتیبانی کنیم پیدا نشد.", zip_fail: "این ZIP باز نشد. از حالت فشرده درش بیار و فایل‌های CSV داخلش رو انتخاب کن.",
       k_titles: "عنوان", k_eps: "قسمت", k_lists: "لیست", found: "پیدا شد", start: "شروع", cancel: "لغو", other: "انتخاب فایل‌های دیگر",
@@ -39,75 +37,81 @@
     },
     ar: {
       sync_b: "اجعل المسلسلات المكتملة «شاهدته»", sync_done: "مسلسلات تم تعليمها كمشاهدة: {n}", r_upgraded: "مسلسلات شاهدتها",
-      title: "نسخة احتياطية", export_t: "تصدير", export_d: "يرسل ملف نسخة احتياطية بمكتبتك كاملة وكل قوائمك (حتى الخاصة) إلى محادثتك مع البوت.",
-      export_b: "أرسل النسخة إلى محادثتي", export_ok: "تم إرسال النسخة إلى محادثتك مع البوت.", export_fail: "تعذّر الإرسال. افتح محادثة البوت واضغط Start ثم حاول مجددًا.",
+      title: "نسخة احتياطية",
       import_t: "استيراد", import_d: "استورد بياناتك من IMDb أو TV Time أو Letterboxd أو Bingers أو نسخة Flicksy. اختر الملف المُصدَّر (ZIP أو CSV أو JSON). لن يتغير أو يُحذف شيء لديك: «شاهدته» يبقى دائمًا وتقييماتك محفوظة.",
       pick: "اختيار الملفات", reading: "جارٍ قراءة الملفات…", nodata: "لم يتم العثور على بيانات مدعومة في هذه الملفات.", zip_fail: "تعذّر فتح ملف ZIP. فكّ الضغط واختر ملفات CSV بداخله.",
       k_titles: "عمل", k_eps: "حلقة", k_lists: "قائمة", found: "تم العثور على", start: "ابدأ الاستيراد", cancel: "إلغاء", other: "اختيار ملفات أخرى",
       running: "جارٍ الاستيراد… أبقِ هذه الشاشة مفتوحة", report: "اكتمل الاستيراد", cancelled: "توقف الاستيراد", r_added: "أُضيف", r_updated: "حُدّث", r_same: "موجود مسبقًا", r_missing: "غير موجود",
       r_eps: "حلقات مضافة", r_lists: "قوائم", more: "و{n} أخرى", again: "تم", link_t: "الإضافة برابط", link_d: "الصق رابط IMDb أو TMDB واحدًا أو أكثر (رابط في كل سطر).",
       link_ph: "https://www.imdb.com/title/tt0133093/", link_want: "قائمة المشاهدة", link_watching: "أشاهده", link_watched: "شاهدته", link_b: "إضافة", link_none: "لم يتم العثور على رابط IMDb أو TMDB في النص.",
-      err_net: "مشكلة في الاتصال. حاول مجددًا.", sources: "من", too_many_lists: "تم تخطي بعض القوائم (بلغت الحد).", list_cut: "تم اقتطاع القوائم الطويلة إلى 200 عمل."
+      err_net: "مشكلة في الاتصال. حاول مجددًا.", sources: "من", too_many_lists: "تم تخطي بعض القوائم (بلغت الحد).", list_cut: "تم اقتطاع القوائم الطويلة إلى 200 عمل.",
+      busy: "عمليات الاستيراد مزدحمة الآن. ما أُضيف حتى الآن محفوظ. بعد الساعة {t}، اختر الملف نفسه مرة أخرى وسيتابع.",
+      busy_short: "عمليات الاستيراد مزدحمة الآن. حاول مرة أخرى بعد الساعة {t}."
     },
     tr: {
       sync_b: "Bitmiş dizileri “izledim” yap", sync_done: "“İzledim” yapılan dizi: {n}", r_upgraded: "İzledim yapılan dizi",
-      title: "Yedek", export_t: "Dışa aktar", export_d: "Tüm kitaplığını ve bütün listelerini (özel olanlar dahil) içeren bir yedek dosyasını bot sohbetine gönderir.",
-      export_b: "Yedeği sohbetime gönder", export_ok: "Yedek bot sohbetine gönderildi.", export_fail: "Gönderilemedi. Bot sohbetini aç, Start’a bas ve tekrar dene.",
+      title: "Yedek",
       import_t: "İçe aktar", import_d: "Verilerini IMDb, TV Time, Letterboxd, Bingers veya bir Flicksy yedeğinden getir. Dışa aktarılan dosyayı (ZIP, CSV veya JSON) seç. Mevcut hiçbir şey değişmez veya silinmez: “izledim” her zaman kalır, puanların korunur.",
       pick: "Dosya seç", reading: "Dosyalar okunuyor…", nodata: "Bu dosyalarda desteklenen veri bulunamadı.", zip_fail: "Bu ZIP açılamadı. Arşivden çıkarıp içindeki CSV dosyalarını seç.",
       k_titles: "yapım", k_eps: "bölüm", k_lists: "liste", found: "Bulundu", start: "İçe aktarmayı başlat", cancel: "İptal", other: "Başka dosya seç",
       running: "İçe aktarılıyor… bu ekranı açık tut", report: "İçe aktarma bitti", cancelled: "İçe aktarma durdu", r_added: "Eklendi", r_updated: "Güncellendi", r_same: "Zaten vardı", r_missing: "Bulunamadı",
       r_eps: "Eklenen bölüm", r_lists: "Listeler", more: "ve {n} tane daha", again: "Tamam", link_t: "Bağlantıyla ekle", link_d: "Bir veya birkaç IMDb ya da TMDB bağlantısı yapıştır (her satıra bir tane).",
       link_ph: "https://www.imdb.com/title/tt0133093/", link_want: "İzleme listesi", link_watching: "İzliyorum", link_watched: "İzledim", link_b: "Ekle", link_none: "Metinde IMDb veya TMDB bağlantısı bulunamadı.",
-      err_net: "Bağlantı sorunu. Tekrar dene.", sources: "Kaynak", too_many_lists: "Bazı listeler atlandı (sınıra ulaşıldı).", list_cut: "Uzun listeler 200 yapıma kısaltıldı."
+      err_net: "Bağlantı sorunu. Tekrar dene.", sources: "Kaynak", too_many_lists: "Bazı listeler atlandı (sınıra ulaşıldı).", list_cut: "Uzun listeler 200 yapıma kısaltıldı.",
+      busy: "İçe aktarma şu an yoğun. Şimdiye kadar eklenenler kaydedildi. Saat {t} sonrasında aynı dosyayı yeniden seç, kaldığı yerden devam eder.",
+      busy_short: "İçe aktarma şu an yoğun. Saat {t} sonrasında tekrar dene."
     },
     ru: {
       sync_b: "Отметить досмотренные сериалы", sync_done: "Сериалов отмечено как просмотренные: {n}", r_upgraded: "Сериалов просмотрено",
-      title: "Резервная копия", export_t: "Экспорт", export_d: "Отправляет в твой чат с ботом файл резервной копии: вся библиотека и все списки (включая приватные).",
-      export_b: "Отправить копию в мой чат", export_ok: "Копия отправлена в твой чат с ботом.", export_fail: "Не удалось отправить. Открой чат с ботом, нажми Start и попробуй снова.",
+      title: "Резервная копия",
       import_t: "Импорт", import_d: "Перенеси данные из IMDb, TV Time, Letterboxd, Bingers или копии Flicksy. Выбери экспортированный файл (ZIP, CSV или JSON). Ничего из того, что у тебя уже есть, не меняется и не удаляется: «просмотрено» всегда остаётся, оценки сохраняются.",
       pick: "Выбрать файлы", reading: "Читаю файлы…", nodata: "В этих файлах нет поддерживаемых данных.", zip_fail: "Не удалось открыть ZIP. Распакуй его и выбери CSV-файлы внутри.",
       k_titles: "тайтлов", k_eps: "серий", k_lists: "списков", found: "Найдено", start: "Начать импорт", cancel: "Отмена", other: "Выбрать другие файлы",
       running: "Идёт импорт… не закрывай экран", report: "Импорт завершён", cancelled: "Импорт остановлен", r_added: "Добавлено", r_updated: "Обновлено", r_same: "Уже было", r_missing: "Не найдено",
       r_eps: "Добавлено серий", r_lists: "Списки", more: "и ещё {n}", again: "Готово", link_t: "Добавить по ссылке", link_d: "Вставь одну или несколько ссылок IMDb или TMDB (по одной в строке).",
       link_ph: "https://www.imdb.com/title/tt0133093/", link_want: "В планах", link_watching: "Смотрю", link_watched: "Просмотрено", link_b: "Добавить", link_none: "В тексте нет ссылок IMDb или TMDB.",
-      err_net: "Проблема с соединением. Попробуй снова.", sources: "Из", too_many_lists: "Часть списков пропущена (достигнут лимит).", list_cut: "Длинные списки обрезаны до 200 тайтлов."
+      err_net: "Проблема с соединением. Попробуй снова.", sources: "Из", too_many_lists: "Часть списков пропущена (достигнут лимит).", list_cut: "Длинные списки обрезаны до 200 тайтлов.",
+      busy: "Импорт сейчас перегружен. Всё, что уже добавлено, сохранено. После {t} выбери тот же файл снова — импорт продолжится.",
+      busy_short: "Импорт сейчас перегружен. Попробуй ещё раз после {t}."
     },
     es: {
       sync_b: "Marcar series terminadas como vistas", sync_done: "Series marcadas como vistas: {n}", r_upgraded: "Series vistas",
-      title: "Copia de seguridad", export_t: "Exportar", export_d: "Envía a tu chat con el bot un archivo con toda tu biblioteca y todas tus listas (también las privadas).",
-      export_b: "Enviar copia a mi chat", export_ok: "Copia enviada a tu chat con el bot.", export_fail: "No se pudo enviar. Abre el chat del bot, pulsa Start e inténtalo de nuevo.",
+      title: "Copia de seguridad",
       import_t: "Importar", import_d: "Trae tus datos de IMDb, TV Time, Letterboxd, Bingers o una copia de Flicksy. Elige el archivo exportado (ZIP, CSV o JSON). Nada de lo que ya tienes se cambia ni se borra: “visto” siempre gana y tus valoraciones se mantienen.",
       pick: "Elegir archivos", reading: "Leyendo archivos…", nodata: "No se encontraron datos compatibles en estos archivos.", zip_fail: "No se pudo abrir el ZIP. Descomprímelo y elige los CSV de dentro.",
       k_titles: "títulos", k_eps: "episodios", k_lists: "listas", found: "Encontrado", start: "Empezar importación", cancel: "Cancelar", other: "Elegir otros archivos",
       running: "Importando… mantén esta pantalla abierta", report: "Importación terminada", cancelled: "Importación detenida", r_added: "Añadidos", r_updated: "Actualizados", r_same: "Ya estaban", r_missing: "No encontrados",
       r_eps: "Episodios añadidos", r_lists: "Listas", more: "y {n} más", again: "Listo", link_t: "Añadir por enlace", link_d: "Pega uno o varios enlaces de IMDb o TMDB (uno por línea).",
       link_ph: "https://www.imdb.com/title/tt0133093/", link_want: "Quiero ver", link_watching: "Viendo", link_watched: "Visto", link_b: "Añadir", link_none: "No hay enlaces de IMDb o TMDB en el texto.",
-      err_net: "Problema de conexión. Inténtalo de nuevo.", sources: "Desde", too_many_lists: "Se omitieron algunas listas (límite alcanzado).", list_cut: "Las listas largas se cortaron a 200 títulos."
+      err_net: "Problema de conexión. Inténtalo de nuevo.", sources: "Desde", too_many_lists: "Se omitieron algunas listas (límite alcanzado).", list_cut: "Las listas largas se cortaron a 200 títulos.",
+      busy: "Las importaciones están saturadas ahora mismo. Lo añadido hasta ahora está guardado. Después de las {t}, elige el mismo archivo otra vez y continuará.",
+      busy_short: "Las importaciones están saturadas ahora mismo. Inténtalo de nuevo después de las {t}."
     },
     fr: {
       sync_b: "Marquer les séries terminées comme vues", sync_done: "Séries marquées comme vues : {n}", r_upgraded: "Séries vues",
-      title: "Sauvegarde", export_t: "Exporter", export_d: "Envoie à ton chat avec le bot un fichier de sauvegarde avec toute ta bibliothèque et toutes tes listes (même privées).",
-      export_b: "Envoyer la sauvegarde à mon chat", export_ok: "Sauvegarde envoyée à ton chat avec le bot.", export_fail: "Envoi impossible. Ouvre le chat du bot, appuie sur Start et réessaie.",
+      title: "Sauvegarde",
       import_t: "Importer", import_d: "Apporte tes données depuis IMDb, TV Time, Letterboxd, Bingers ou une sauvegarde Flicksy. Choisis le fichier exporté (ZIP, CSV ou JSON). Rien de ce que tu as déjà n’est modifié ni supprimé : « vu » gagne toujours et tes notes restent.",
       pick: "Choisir des fichiers", reading: "Lecture des fichiers…", nodata: "Aucune donnée prise en charge dans ces fichiers.", zip_fail: "Impossible d’ouvrir ce ZIP. Décompresse-le et choisis les fichiers CSV à l’intérieur.",
       k_titles: "titres", k_eps: "épisodes", k_lists: "listes", found: "Trouvé", start: "Lancer l’import", cancel: "Annuler", other: "Choisir d’autres fichiers",
       running: "Import en cours… garde cet écran ouvert", report: "Import terminé", cancelled: "Import arrêté", r_added: "Ajoutés", r_updated: "Mis à jour", r_same: "Déjà présents", r_missing: "Introuvables",
       r_eps: "Épisodes ajoutés", r_lists: "Listes", more: "et {n} de plus", again: "Terminé", link_t: "Ajouter par lien", link_d: "Colle un ou plusieurs liens IMDb ou TMDB (un par ligne).",
       link_ph: "https://www.imdb.com/title/tt0133093/", link_want: "À voir", link_watching: "En cours", link_watched: "Vu", link_b: "Ajouter", link_none: "Aucun lien IMDb ou TMDB dans le texte.",
-      err_net: "Problème de connexion. Réessaie.", sources: "Depuis", too_many_lists: "Certaines listes ont été ignorées (limite atteinte).", list_cut: "Les longues listes ont été coupées à 200 titres."
+      err_net: "Problème de connexion. Réessaie.", sources: "Depuis", too_many_lists: "Certaines listes ont été ignorées (limite atteinte).", list_cut: "Les longues listes ont été coupées à 200 titres.",
+      busy: "Les imports sont saturés en ce moment. Ce qui a déjà été ajouté est enregistré. Après {t}, choisis à nouveau le même fichier et l’import reprendra.",
+      busy_short: "Les imports sont saturés en ce moment. Réessaie après {t}."
     },
     de: {
       sync_b: "Fertige Serien als gesehen markieren", sync_done: "Serien als gesehen markiert: {n}", r_upgraded: "Serien als gesehen",
-      title: "Backup", export_t: "Exportieren", export_d: "Sendet eine Backup-Datei mit deiner ganzen Bibliothek und allen Listen (auch privaten) an deinen Chat mit dem Bot.",
-      export_b: "Backup an meinen Chat senden", export_ok: "Backup an deinen Chat mit dem Bot gesendet.", export_fail: "Senden fehlgeschlagen. Öffne den Bot-Chat, tippe auf Start und versuche es erneut.",
+      title: "Backup",
       import_t: "Importieren", import_d: "Hol deine Daten aus IMDb, TV Time, Letterboxd, Bingers oder einem Flicksy-Backup. Wähle die exportierte Datei (ZIP, CSV oder JSON). Nichts, was du schon hast, wird geändert oder gelöscht: „Gesehen“ gewinnt immer und deine Bewertungen bleiben.",
       pick: "Dateien wählen", reading: "Dateien werden gelesen…", nodata: "In diesen Dateien wurden keine unterstützten Daten gefunden.", zip_fail: "Diese ZIP-Datei lässt sich nicht öffnen. Entpacke sie und wähle die CSV-Dateien darin.",
       k_titles: "Titel", k_eps: "Folgen", k_lists: "Listen", found: "Gefunden", start: "Import starten", cancel: "Abbrechen", other: "Andere Dateien wählen",
       running: "Import läuft… lass diesen Bildschirm offen", report: "Import abgeschlossen", cancelled: "Import gestoppt", r_added: "Hinzugefügt", r_updated: "Aktualisiert", r_same: "Schon vorhanden", r_missing: "Nicht gefunden",
       r_eps: "Folgen hinzugefügt", r_lists: "Listen", more: "und {n} weitere", again: "Fertig", link_t: "Per Link hinzufügen", link_d: "Füge einen oder mehrere IMDb- oder TMDB-Links ein (einen pro Zeile).",
       link_ph: "https://www.imdb.com/title/tt0133093/", link_want: "Merkliste", link_watching: "Schaue ich", link_watched: "Gesehen", link_b: "Hinzufügen", link_none: "Im Text wurde kein IMDb- oder TMDB-Link gefunden.",
-      err_net: "Verbindungsproblem. Versuch es nochmal.", sources: "Aus", too_many_lists: "Einige Listen wurden übersprungen (Limit erreicht).", list_cut: "Lange Listen wurden auf 200 Titel gekürzt."
+      err_net: "Verbindungsproblem. Versuch es nochmal.", sources: "Aus", too_many_lists: "Einige Listen wurden übersprungen (Limit erreicht).", list_cut: "Lange Listen wurden auf 200 Titel gekürzt.",
+      busy: "Imports sind gerade ausgelastet. Was bisher hinzugefügt wurde, ist gespeichert. Wähle nach {t} Uhr dieselbe Datei erneut, dann geht es weiter.",
+      busy_short: "Imports sind gerade ausgelastet. Versuch es nach {t} Uhr nochmal."
     }
   };
 
@@ -828,22 +832,6 @@
   }
 
   function drawHome(p, body) {
-    // export
-    var ex = el("section", "bk-card");
-    ex.appendChild(el("h3", "", lt("export_t")));
-    ex.appendChild(el("p", "", lt("export_d")));
-    var exBtn = button("btn primary block", lt("export_b"), function () {
-      exBtn.disabled = true;
-      FX.api("/api/backup-send", { method: "POST", body: {} }).then(function (res) {
-        exBtn.disabled = false;
-        if (res.status === 200 && res.data && res.data.ok) { FX.haptic(); FX.toast(lt("export_ok")); }
-        else if (res.status === 429) FX.toast(I18N.t("err_rate"), true);
-        else FX.toast(lt("export_fail"), true);
-      }).catch(function () { exBtn.disabled = false; FX.toast(lt("err_net"), true); });
-    });
-    ex.appendChild(exBtn);
-    body.appendChild(ex);
-
     // import
     var im = el("section", "bk-card");
     im.appendChild(el("h3", "", lt("import_t")));
