@@ -68,7 +68,7 @@
     var i;
     g.fillStyle = BG;
     g.fillRect(0, 0, W, H);
-    var light = g.createRadialGradient(W / 2, 300, 40, W / 2, 300, 700);
+    var light = g.createRadialGradient(W / 2, 300, 40, W / 2, 300, 520);
     light.addColorStop(0, "rgba(139,104,255,.45)");
     light.addColorStop(1, "rgba(139,104,255,0)");
     g.fillStyle = light;
@@ -132,7 +132,22 @@
     text(g, "???", 0, top3 ? 5 : 22, 70, STAMP);
     if (top3) text(g, "TOP " + Math.max(1, 100 - cut.percentile) + "% OF FLICKSY", 0, 68, 20, STAMP, 290);
     g.restore();
-    return c;
+    return fit(c);
+  }
+
+  // Telegram crops tall photos in the chat (the top and bottom disappear), so the finished ticket
+  // is placed on a shorter canvas that is shown whole.
+  function fit(c) {
+    var out = document.createElement("canvas");
+    out.width = W;
+    out.height = 1180;
+    var g = out.getContext("2d");
+    g.fillStyle = BG;
+    g.fillRect(0, 0, W, out.height);
+    var top = 35, tall = 1285; // the part of the drawing that has something on it
+    var w = Math.round((W * out.height) / tall);
+    g.drawImage(c, 0, top, W, tall, (W - w) / 2, 0, w, out.height);
+    return out;
   }
 
   FX.drawTicket = draw;
