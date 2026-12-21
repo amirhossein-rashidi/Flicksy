@@ -363,6 +363,7 @@ const USER_ROWS = [
   "DELETE FROM list_follow_notifs WHERE user_id = ?1 OR actor_id = ?1",
   "DELETE FROM user_badges WHERE user_id = ?1",
   "DELETE FROM card_images WHERE user_id = ?1",
+  "DELETE FROM cut_tickets WHERE user_id = ?1",
   "DELETE FROM email_codes WHERE user_id = ?1",
   "DELETE FROM user_cache WHERE user_id = ?1",
   "DELETE FROM cut_dm WHERE user_id = ?1",
