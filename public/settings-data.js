@@ -212,7 +212,11 @@
         if (FX.openBackup) FX.openBackup({ pick: true }); else S.soonToast();
       });
       body.appendChild(choose);
-      body.appendChild(el("p", "pill-note", st("im_choose_n")));
+      var note = el("p", "pill-note", st("im_choose_n"));
+      // two lines of text: line up with the rows above (start = left, or right in right-to-left languages) instead of centering
+      note.style.textAlign = "start";
+      note.style.margin = "10px 2px 0";
+      body.appendChild(note);
 
       // "Add by link" lives on the old backup page, so it stays reachable from here
       body.appendChild(FX.button("flat-link", st("im_link"), function () {
