@@ -111,7 +111,7 @@ CREATE TABLE IF NOT EXISTS episode_progress (
   UNIQUE (user_id, title_id, season_number, episode_number)
 );
 
-CREATE INDEX IF NOT EXISTS idx_episode_progress_user_title ON episode_progress (user_id, title_id);
+-- idx_episode_progress_user_title was replaced in migration 26.
 
 INSERT INTO schema_version (version) SELECT 2 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 2);
 
@@ -474,3 +474,8 @@ CREATE TABLE IF NOT EXISTS app_cache (
 );
 
 INSERT INTO schema_version (version) SELECT 25 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 25);
+
+-- ===== Migration 26: faster "last watched" lookup when episodes are marked =====
+CREATE INDEX IF NOT EXISTS idx_episode_progress_user_title_watched ON episode_progress (user_id, title_id, watched_at);
+DROP INDEX IF EXISTS idx_episode_progress_user_title;
+INSERT INTO schema_version (version) SELECT 26 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 26);
