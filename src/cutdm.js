@@ -4,11 +4,11 @@
 //   sendCutPreview(env, ...)    the /cutdm command: sends the same message to the person who asked (never counted as "sent")
 // Rules: one message per person per year (table cut_dm), only people with enough titles and bot messages switched on,
 // nothing at all unless DM_MODE is "live" and DM_SEND_AFTER has passed.
-// The picture is the person's premiere ticket, drawn by their phone (src/cutticket.js). Without one the message is text only.
+// The picture is the person's premiere ticket, drawn by their phone (src/cutticket.js). Without one it is the general ticket.
 
 import { buildCut } from "./cut.js";
 import { getPrefs } from "./notify.js";
-import { ticketUrl } from "./cutticket.js";
+import { ticketUrl, SOON_URL } from "./cutticket.js";
 import * as C from "./cutconfig.js";
 
 const BOT_LINK = "https://t.me/flicksyrobot";
@@ -103,11 +103,13 @@ export async function sendCutPreview(env, message, user) {
   }
   const cut = await buildCut(env, user, C.DM_YEAR, tzFor(user));
   if (cut.status !== "ok") {
-    await deliver(env, chatId, composeNudge(cut, C.DM_YEAR, user.display_name));
+    const nudge = composeNudge(cut, C.DM_YEAR, user.display_name);
+    nudge.photo = SOON_URL;
+    await deliver(env, chatId, nudge);
     return;
   }
   const msg = composeDm(cut, C.DM_YEAR, user.display_name);
-  msg.photo = await ticketUrl(env, user.id, C.DM_YEAR); // no ticket yet: text only, never a plain poster
+  msg.photo = await ticketUrl(env, user.id, C.DM_YEAR); // their own ticket or the general one, never a plain poster
   await deliver(env, chatId, msg);
 }
 
@@ -143,9 +145,9 @@ export async function runCutDm(env) {
       const cut = await buildCut(env, u, year, tzFor(u));
       const few = cut.status !== "ok";
       const msg = few ? composeNudge(cut, year, u.display_name) : composeDm(cut, year, u.display_name);
-      if (!few) msg.photo = await ticketUrl(env, u.id, year); // no ticket: text only, never a plain poster
+      msg.photo = few ? SOON_URL : await ticketUrl(env, u.id, year); // own ticket, general one, or "scene missing"
       const res = await deliver(env, u.telegram_id, msg);
-      if (res.ok) await mark(env, year, u.id, "sent", few ? "nudge " + cut.dated_titles : !msg.photo ? "no ticket" : res.textOnly ? "text only" : null);
+      if (res.ok) await mark(env, year, u.id, "sent", few ? "nudge " + cut.dated_titles : res.textOnly ? "text only" : null);
       else if (res.retry) { await mark(env, year, u.id, "queued", res.detail); return; } // Telegram asked us to slow down: try again next minute
       else await mark(env, year, u.id, res.blocked ? "blocked" : "failed", res.detail);
     } catch (e) {
