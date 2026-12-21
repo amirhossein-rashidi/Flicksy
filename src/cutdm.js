@@ -4,10 +4,11 @@
 //   sendCutPreview(env, ...)    the /cutdm command: sends the same message to the person who asked (never counted as "sent")
 // Rules: one message per person per year (table cut_dm), only people with enough titles and bot messages switched on,
 // nothing at all unless DM_MODE is "live" and DM_SEND_AFTER has passed.
-// The picture is a poster from TMDB (the Worker cannot draw cards; those are drawn on the phone when the cut is opened).
+// The picture is the person's premiere ticket, drawn by their phone (src/cutticket.js). Without one the message is text only.
 
 import { buildCut } from "./cut.js";
 import { getPrefs } from "./notify.js";
+import { ticketUrl } from "./cutticket.js";
 import * as C from "./cutconfig.js";
 
 const BOT_LINK = "https://t.me/flicksyrobot";
@@ -33,7 +34,7 @@ export function composeDm(cut, year, name) {
   let l2 = n.total_titles + " titles, " + n.watch_hours + " hours" + (genre ? ", " + esc(genre.name) + " on top" : "") + ".";
   if (top) l2 += " Your number one: <b>" + esc(clip(top.title, 60)) + "</b>.";
   lines.push(l2);
-  let l3 = "Your cinema type: <b>" + esc(cut.cinema_type.name) + "</b>.";
+  let l3 = "Your cinema type is waiting inside."; // not named here: it is the surprise of the story
   if (cut.percentile !== null && cut.percentile !== undefined && cut.percentile >= 50) l3 += " Top " + Math.max(1, 100 - cut.percentile) + "% of Flicksy watchers.";
   lines.push(l3);
   lines.push("");
@@ -45,6 +46,17 @@ export function composeDm(cut, year, name) {
     text: lines.join("\n"),
     photo: photo || null,
     button: { text: "Watch my Director\u2019s Cut", url: BOT_LINK + "?startapp=cut-" + year },
+  };
+}
+
+// For people whose year is still too empty for a cut: an invitation to add more, instead of the cut message.
+export function composeNudge(cut, year, name) {
+  return {
+    text: "<b>" + esc(clip(name || "Hey", 30)) + ", your Director\u2019s Cut is still in the editing room.</b>\n\n" +
+      "It needs " + cut.threshold + " titles watched in " + year + " with a date, and you have " + cut.dated_titles + ". " +
+      "Add what you watched this year and your premiere ticket will be waiting.",
+    photo: null,
+    button: { text: "Add what I watched", url: BOT_LINK + "?startapp=cut-" + year },
   };
 }
 
@@ -91,10 +103,12 @@ export async function sendCutPreview(env, message, user) {
   }
   const cut = await buildCut(env, user, C.DM_YEAR, tzFor(user));
   if (cut.status !== "ok") {
-    await tgCall(env, "sendMessage", { chat_id: chatId, text: "Preview: you have " + cut.dated_titles + " dated titles in " + C.DM_YEAR + ". The cut needs at least " + C.MIN_TITLES + ", so you would not get this message." });
+    await deliver(env, chatId, composeNudge(cut, C.DM_YEAR, user.display_name));
     return;
   }
-  await deliver(env, chatId, composeDm(cut, C.DM_YEAR, user.display_name));
+  const msg = composeDm(cut, C.DM_YEAR, user.display_name);
+  msg.photo = await ticketUrl(env, user.id, C.DM_YEAR); // no ticket yet: text only, never a plain poster
+  await deliver(env, chatId, msg);
 }
 
 // ---------- the cron: a small batch every minute ----------
@@ -127,9 +141,11 @@ export async function runCutDm(env) {
       const prefs = await getPrefs(env, u.id);
       if (prefs.bot_all !== 1) { await mark(env, year, u.id, "skipped_off", null); continue; }
       const cut = await buildCut(env, u, year, tzFor(u));
-      if (cut.status !== "ok") { await mark(env, year, u.id, "skipped_few", String(cut.dated_titles)); continue; }
-      const res = await deliver(env, u.telegram_id, composeDm(cut, year, u.display_name));
-      if (res.ok) await mark(env, year, u.id, "sent", res.textOnly ? "text only" : null);
+      const few = cut.status !== "ok";
+      const msg = few ? composeNudge(cut, year, u.display_name) : composeDm(cut, year, u.display_name);
+      if (!few) msg.photo = await ticketUrl(env, u.id, year); // no ticket: text only, never a plain poster
+      const res = await deliver(env, u.telegram_id, msg);
+      if (res.ok) await mark(env, year, u.id, "sent", few ? "nudge " + cut.dated_titles : !msg.photo ? "no ticket" : res.textOnly ? "text only" : null);
       else if (res.retry) { await mark(env, year, u.id, "queued", res.detail); return; } // Telegram asked us to slow down: try again next minute
       else await mark(env, year, u.id, res.blocked ? "blocked" : "failed", res.detail);
     } catch (e) {
