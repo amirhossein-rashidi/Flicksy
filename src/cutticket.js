@@ -7,6 +7,7 @@
 
 import { json } from "./util.js";
 import * as C from "./cutconfig.js";
+import { BLANK_TICKET, SOON_PICTURE } from "./cutticketdefault.js";
 
 const APP_URL = "https://flicksy.rashidi-a96.workers.dev";
 const PREFIX = "data:image/jpeg;base64,";
@@ -39,22 +40,31 @@ export async function handleTicketSave(request, env, user) {
 }
 
 export async function handleTicketGet(url, env) {
+  if (url.pathname === "/ticket/default.jpg") return jpeg(BLANK_TICKET);
+  if (url.pathname === "/ticket/soon.jpg") return jpeg(SOON_PICTURE);
   const m = /^\/ticket\/([a-f0-9]{24})\.jpg$/.exec(url.pathname);
   const row = m && (await env.DB.prepare("SELECT data FROM cut_tickets WHERE id = ?1").bind(m[1]).first());
   if (!row) return json({ error: "not_found" }, 404);
-  const bytes = Uint8Array.from(atob(row.data), (c) => c.charCodeAt(0));
+  return jpeg(row.data);
+}
+
+function jpeg(b64) {
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
   return new Response(bytes, {
     status: 200,
     headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=3600", "x-content-type-options": "nosniff" },
   });
 }
 
-// The address of this person's ticket, or null (then the message uses the poster, as before).
+export const SOON_URL = APP_URL + "/ticket/soon.jpg"; // for years with too few titles
+
+// The address of this person's ticket, or of the general one.
 export async function ticketUrl(env, userId, year) {
   try {
     const row = await env.DB.prepare("SELECT id FROM cut_tickets WHERE user_id = ?1 AND year = ?2").bind(userId, year).first();
-    return row ? APP_URL + "/ticket/" + row.id + ".jpg" : null;
+    if (row) return APP_URL + "/ticket/" + row.id + ".jpg";
   } catch (e) {
-    return null; // the table is not there yet
+    // the table is not there yet
   }
+  return APP_URL + "/ticket/default.jpg";
 }
