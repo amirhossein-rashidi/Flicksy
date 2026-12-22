@@ -5,7 +5,7 @@
   var FX = window.FX;
   if (!FX || !FX.api) return;
 
-  var W = 1080, H = 1350, BG = "#0e0b18", PAPER = "#f5edda", INK = "#221828", RED = "#be373c", GRAY = "#6e6068", STAMP = "#5c3eaa";
+  var W = 1280, H = 960, BG = "#0e0b18", PAPER = "#f5edda", INK = "#221828", RED = "#be373c", GRAY = "#6e6068", STAMP = "#5c3eaa";
   var FONT = "Manrope, Vazirmatn, sans-serif";
 
   function box(g, x, y, w, h, r) {
@@ -60,6 +60,7 @@
     g.restore();
   }
 
+  // Wide on purpose: Telegram cuts the top and bottom off tall pictures in the chat.
   function draw(cut, imgs) {
     var c = document.createElement("canvas");
     c.width = W;
@@ -68,86 +69,69 @@
     var i;
     g.fillStyle = BG;
     g.fillRect(0, 0, W, H);
-    var light = g.createRadialGradient(W / 2, 300, 40, W / 2, 300, 520);
+    var light = g.createRadialGradient(W / 2, 260, 40, W / 2, 260, 620);
     light.addColorStop(0, "rgba(139,104,255,.45)");
     light.addColorStop(1, "rgba(139,104,255,0)");
     g.fillStyle = light;
     g.fillRect(0, 0, W, H);
-    text(g, "F L I C K S Y   P R E S E N T S", W / 2, 75, 26, "#cdc2ff");
+    text(g, "F L I C K S Y   P R E S E N T S", W / 2, 48, 24, "#cdc2ff");
 
     // back posters first, number one on top
-    var spots = [[540, 375, 300, 450, 0], [315, 390, 240, 360, -6], [765, 390, 240, 360, 6], [150, 430, 190, 285, -10], [930, 430, 190, 285, 10]];
+    var spots = [[640, 270, 250, 375, 0], [420, 285, 210, 315, -6], [860, 285, 210, 315, 6], [235, 310, 170, 255, -10], [1045, 310, 170, 255, 10]];
     for (i = Math.min(imgs.length, 5) - 1; i >= 0; i--) {
       var s = spots[i];
       poster(g, imgs[i], s[0], s[1], s[2], s[3], s[4], i + 1);
     }
     var top = cut.top_five && cut.top_five[0];
-    if (top) text(g, "Your number one: " + top.title, W / 2, 645, 30, "#e6e0ff", 960);
+    if (top) text(g, "Your number one: " + top.title, W / 2, 490, 28, "#e6e0ff", 1100);
 
+    // the ticket, with its tear-off stub on the right
     g.fillStyle = PAPER;
-    box(g, 60, 690, 960, 610, 36);
+    box(g, 40, 525, 1200, 400, 34);
     g.fill();
     g.fillStyle = BG;
-    [60, 1020].forEach(function (x) { g.beginPath(); g.arc(x, 1035, 34, 0, Math.PI * 2); g.fill(); });
+    [525, 925].forEach(function (y) { g.beginPath(); g.arc(815, y, 28, 0, Math.PI * 2); g.fill(); });
     g.strokeStyle = "#968778";
     g.lineWidth = 4;
     g.setLineDash([16, 16]);
-    g.beginPath(); g.moveTo(115, 1035); g.lineTo(965, 1035); g.stroke();
+    g.beginPath(); g.moveTo(815, 565); g.lineTo(815, 890); g.stroke();
     g.setLineDash([]);
 
     var n = cut.numbers;
     var genre = cut.genres && cut.genres.top && cut.genres.top[0];
-    text(g, "ADMIT ONE  ·  PREMIERE NIGHT " + cut.year, W / 2, 740, 24, RED);
-    text(g, "THE DIRECTOR’S CUT", W / 2, 810, 66, INK, 880);
-    text(g, "a year directed by", W / 2, 875, 26, GRAY, 0, 500);
-    text(g, (cut.user && cut.user.name) || "You", W / 2, 930, 54, RED, 860);
-    text(g, n.total_titles + " titles  ·  " + n.watch_hours + " hours" + (genre ? "  ·  " + genre.name : ""), W / 2, 985, 30, INK, 880);
+    text(g, "ADMIT ONE  ·  PREMIERE NIGHT " + cut.year, 428, 578, 22, RED, 700);
+    text(g, "THE DIRECTOR’S CUT", 428, 650, 58, INK, 700);
+    text(g, "a year directed by", 428, 718, 26, GRAY, 0, 500);
+    text(g, (cut.user && cut.user.name) || "You", 428, 782, 52, RED, 700);
+    text(g, n.total_titles + " titles  ·  " + n.watch_hours + " hours" + (genre ? "  ·  " + genre.name : ""), 428, 862, 30, INK, 700);
+
+    // the stamp keeps the cinema type secret: it is the surprise inside the cut
+    var top3 = cut.percentile !== null && cut.percentile !== undefined && cut.percentile >= 50;
+    g.save();
+    g.translate(1028, 645);
+    g.rotate((-5 * Math.PI) / 180);
+    g.strokeStyle = STAMP;
+    g.lineWidth = 5;
+    box(g, -150, -82, 300, 164, 22); g.stroke();
+    text(g, "YOUR CINEMA TYPE", 0, -48, 20, STAMP, 260);
+    text(g, "???", 0, top3 ? 6 : 16, 58, STAMP);
+    if (top3) text(g, "TOP " + Math.max(1, 100 - cut.percentile) + "% OF FLICKSY", 0, 55, 18, STAMP, 260);
+    g.restore();
 
     // month by month
     var months = (cut.rhythm && cut.rhythm.months) || [];
     var max = Math.max.apply(null, months.concat([1]));
     var best = months.indexOf(max);
-    text(g, "YOUR RHYTHM", 320, 1070, 20, GRAY);
     for (i = 0; i < 12; i++) {
-      var x = 120 + i * 35;
-      var h = Math.max(8, Math.round(((months[i] || 0) / max) * 120));
+      var x = 867 + i * 28;
+      var h = Math.max(8, Math.round(((months[i] || 0) / max) * 100));
       g.fillStyle = i === best ? RED : INK;
-      box(g, x, 1220 - h, 22, h, Math.min(6, h / 2));
+      box(g, x, 860 - h, 18, h, Math.min(5, h / 2));
       g.fill();
-      text(g, "JFMAMJJASOND".charAt(i), x + 11, 1245, 18, GRAY);
+      text(g, "JFMAMJJASOND".charAt(i), x + 9, 878, 15, GRAY);
     }
-    if (cut.rhythm && cut.rhythm.busiest_month) text(g, "Busiest: " + cut.rhythm.busiest_month, 320, 1278, 20, GRAY, 0, 500);
-
-    // the stamp keeps the cinema type secret: it is the surprise inside the cut
-    g.save();
-    g.translate(785, 1170);
-    g.rotate((-5 * Math.PI) / 180);
-    g.strokeStyle = STAMP;
-    g.lineWidth = 6;
-    box(g, -166, -111, 332, 222, 28); g.stroke();
-    g.lineWidth = 2;
-    box(g, -154, -99, 308, 198, 20); g.stroke();
-    var top3 = cut.percentile !== null && cut.percentile !== undefined && cut.percentile >= 50;
-    text(g, "YOUR CINEMA TYPE", 0, top3 ? -58 : -45, 22, STAMP, 290);
-    text(g, "???", 0, top3 ? 5 : 22, 70, STAMP);
-    if (top3) text(g, "TOP " + Math.max(1, 100 - cut.percentile) + "% OF FLICKSY", 0, 68, 20, STAMP, 290);
-    g.restore();
-    return fit(c);
-  }
-
-  // Telegram crops tall photos in the chat (the top and bottom disappear), so the finished ticket
-  // is placed on a shorter canvas that is shown whole.
-  function fit(c) {
-    var out = document.createElement("canvas");
-    out.width = W;
-    out.height = 1180;
-    var g = out.getContext("2d");
-    g.fillStyle = BG;
-    g.fillRect(0, 0, W, out.height);
-    var top = 35, tall = 1285; // the part of the drawing that has something on it
-    var w = Math.round((W * out.height) / tall);
-    g.drawImage(c, 0, top, W, tall, (W - w) / 2, 0, w, out.height);
-    return out;
+    if (cut.rhythm && cut.rhythm.busiest_month) text(g, "Busiest: " + cut.rhythm.busiest_month, 1028, 902, 18, GRAY, 340, 500);
+    return c;
   }
 
   FX.drawTicket = draw;
