@@ -14,7 +14,7 @@ export const BINGE_TYPE = 10; // episodes of one show in a day that make someone
 
 // ---- the message that goes to people (src/cutdm.js) ----
 export const DM_YEAR = 2026; // which year's cut the message is about
-export const DM_MODE = "live"; // "off" = nobody gets anything (the /cutdm test command still works); "live" = send to everyone who qualifies
+export const DM_MODE = "off"; // "off" = nobody gets anything (the /cutdm test command still works); "live" = send to everyone who qualifies
 export const DM_SEND_AFTER = "2026-12-22T00:00:00Z"; // nothing goes out before this moment (already past: sending starts as soon as this is deployed)
 export const DM_BATCH = 4; // people handled per minute (the free plan allows about 50 requests per run, each person needs about 7)
 export const DM_PREVIEW_IDS = []; // Telegram ids allowed to use /cutdm. Empty list = everyone (they only ever get their own message)
