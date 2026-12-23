@@ -1,6 +1,17 @@
 # Flicksy – HANDOFF (read this first in a new chat)
 
-Last updated: Dec 21, 2026.
+Last updated: Dec 22, 2026.
+
+## 0. Dec 22, 2026 (READ FIRST; it overrides older text below about the Director's Cut message and the D1 TO DO)
+Owner preferences added: he ONLY copy-pastes (no download/upload). New-file links must prefill the name (`.../new/main/<folder>?filename=<name>`). GitHub writes commit messages for him, so do not suggest any.
+
+**Director's Cut message: SENT on Dec 22** (21 users: 2 cut, 12 invite, 5 `chat not found`, 1 blocked, 1 bot messages off). `DM_MODE` is back to "off". No resend. `DM_BATCH` is 4. `cut_dm` has a `detail` column (not `note`).
+Pictures (all WIDE: Telegram crops tall pictures in the chat): the personal "premiere ticket" is drawn on the phone (`public/cutticket.js`, 1280x960), saved by `src/cutticket.js` (`GET/POST /api/card-ticket`, public `/ticket/<id>.jpg`, table `cut_tickets`, migration 27). General ticket and "SCENE MISSING" clapperboard are base64 in `src/cutticketdefault.js` (`/ticket/default.jpg`, `/ticket/soon.jpg`). Under 10 dated titles = invite message. The cinema type is not named in the message or picture. Tickets are only drawn until `DM_SEND_AFTER` + 1 day, so for next year set `DM_YEAR` and `DM_SEND_AFTER` again.
+The cut now opens only in its season (Dec 15 - Jan 5, check in `openCut` in `public/cut.js`).
+
+**D1:** migration 26 replaced `idx_episode_progress_user_title` with `(user_id, title_id, watched_at)` (the insert triggers were re-reading every episode of a show). Profile movie / series / episode counts are cached in `user_cache` (kind `profilecounts`, 1 h, dropped on writes).
+Last Insights (Dec 21, 24 h, BEFORE those two fixes, while a second account added series): 835k rows read, 15k written, 5k queries, 2.95 MB. Top: episode count 358k, episode insert 186k, library list 106k, profile counts 35k, status counts 34k.
+**Next:** new Insights after a normal day of use; then library list reloads and status counts; CPU metrics; import speed; settings step 5.
 
 Flicksy = Telegram Mini App, a cinema community (TV Time-like). Bot: @flicksyrobot.
 Live app: https://flicksy.rashidi-a96.workers.dev/
