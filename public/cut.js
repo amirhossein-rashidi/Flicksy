@@ -767,6 +767,8 @@
 
   function openCut(year) {
     if (open) return;
+    // the cut is a season: after 5 January it stays closed until 15 December
+    if (!bannerYear()) { FX.toast("The Director\u2019s Cut is back in December."); return; }
     year = year || defaultYear();
     var closed = false, ids = [], d = null, cur = -1, cache = {}, paused = false, startedAt = 0, elapsed = 0, raf = 0, holdT = 0, held = false, downX = 0;
 
