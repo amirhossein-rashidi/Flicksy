@@ -479,3 +479,14 @@ INSERT INTO schema_version (version) SELECT 25 WHERE NOT EXISTS (SELECT 1 FROM s
 CREATE INDEX IF NOT EXISTS idx_episode_progress_user_title_watched ON episode_progress (user_id, title_id, watched_at);
 DROP INDEX IF EXISTS idx_episode_progress_user_title;
 INSERT INTO schema_version (version) SELECT 26 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 26);
+
+-- ===== Migration 27: cut_tickets (the picture sent with the Director's Cut message) =====
+CREATE TABLE IF NOT EXISTS cut_tickets (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  year INTEGER NOT NULL,
+  id TEXT NOT NULL UNIQUE,
+  data TEXT NOT NULL,
+  made_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+INSERT INTO schema_version (version) SELECT 27 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 27);
