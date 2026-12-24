@@ -552,6 +552,7 @@
 
   // ---------- sending ----------
   var MAX_BATCH = 10, MAX_EPS_BATCH = 3000;
+  var PARALLEL = 3; // import requests on their way at the same time
 
   function payload(x, episodes, withMeta) {
     var o = { alt: x.alt || undefined, type: x.type || undefined, tmdb: x.tmdb || undefined, imdb: x.imdb || undefined, tvdb: x.tvdb || undefined, title: x.title || undefined, year: x.year || undefined };
@@ -585,6 +586,19 @@
     });
     if (cur.length) batches.push(cur);
     return batches;
+  }
+
+  // The same size limits as buildBatches, for entries that are already built.
+  function buildAgain(list) {
+    var out = [], cur = [], eps = 0;
+    list.forEach(function (x) {
+      var n = (x.entry.episodes || []).length;
+      if (cur.length && (cur.length >= MAX_BATCH || eps + n > MAX_EPS_BATCH)) { out.push(cur); cur = []; eps = 0; }
+      cur.push(x);
+      eps += n;
+    });
+    if (cur.length) out.push(cur);
+    return out;
   }
 
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -642,34 +656,93 @@
       if (res.status === 401) job.error = "login"; else job.error = "net";
     }
 
-    var chain = Promise.resolve();
-    batches.forEach(function (batch) {
-      chain = chain.then(function () {
-        if (job.cancelled || job.error) return;
-        return post("/api/import-batch", { entries: batch.map(function (b) { return b.entry; }) }, job).then(function (res) {
-          if (job.cancelled) return;
-          if (res.status !== 200 || !res.data || !res.data.ok) {
+    function srcId(src) { return (src.type || "") + "|" + (src.tmdb || "") + "|" + (src.imdb || "") + "|" + (src.tvdb || "") + "|" + src.title; }
+
+    // Titles go up to PARALLEL requests at a time. A batch waits while an earlier one with the same title
+    // (a huge series split in parts, or a repeated row) is still on its way.
+    var found = {};    // what the server matched -> the requests that carried it
+    var addedOnce = {};
+    var clock = 0;
+
+    function send(batch) {
+      var from = ++clock;
+      return post("/api/import-batch", { entries: batch.map(function (b) { return b.entry; }) }, job).then(function (res) {
+        var to = ++clock;
+        if (job.cancelled) return;
+        if (res.status !== 200 || !res.data || !res.data.ok) {
+          if (isBusy(res)) { job.error = "busy"; job.retryAfter = res.data.retry_after || 0; return; }
+          if (res.status === 401 || res.status === -1) { fatal(res); return; }
+          job.errors += batch.length; job.done += batch.length; onProgress();
+          return;
+        }
+        job.eps += res.data.episodes_added || 0;
+        res.data.results.forEach(function (r, i) {
+          var src = batch[i].src;
+          var id = srcId(src);
+          var first = !seenTitles[id];
+          seenTitles[id] = true;
+          if (first) job.done++;
+          var key = r.tmdb_id ? r.media_type + ":" + r.tmdb_id : null;
+          if (key) (found[key] = found[key] || []).push({ from: from, to: to, item: batch[i] });
+          var outcome = r.outcome;
+          // two requests on their way together can both see a title as new: count it once
+          if (outcome === "added" && key) { if (addedOnce[key]) outcome = "same"; addedOnce[key] = true; }
+          if (outcome === "added") job.added++;
+          else if (outcome === "updated") job.updated++;
+          else if (outcome === "same") job.same++;
+          else if (first) { job.missing.push(titleName(src)); }
+        });
+        onProgress();
+      });
+    }
+
+    function sendAll() {
+      return new Promise(function (resolve, reject) {
+        var waiting = batches.slice(), busyIds = {}, running = 0, failed = null;
+        function fill() {
+          while (running < PARALLEL && waiting.length && !failed && !job.cancelled && !job.error) {
+            var ids = waiting[0].map(function (b) { return srcId(b.src); });
+            if (ids.some(function (id) { return busyIds[id]; })) break;
+            start(waiting.shift(), ids);
+          }
+          if (!running) { if (failed) reject(failed); else resolve(); }
+        }
+        function start(batch, ids) {
+          running++;
+          ids.forEach(function (id) { busyIds[id] = (busyIds[id] || 0) + 1; });
+          function end() { running--; ids.forEach(function (id) { busyIds[id]--; }); fill(); }
+          send(batch).then(end, function (e) { failed = e || new Error("import"); end(); });
+        }
+        fill();
+      });
+    }
+
+    // Two rows written differently can turn out to be the same title. If they were on their way at the same
+    // time, one may have overwritten the other, so those rows are sent once more, one request at a time.
+    // The server only ever adds to what is there ("watched" wins), so this puts everything back.
+    function repair() {
+      var again = [];
+      Object.keys(found).forEach(function (key) {
+        var l = found[key];
+        var clash = l.some(function (a, i) { return l.some(function (b, k) { return k > i && a.from < b.to && b.from < a.to; }); });
+        if (clash) l.forEach(function (x) { again.push(x.item); });
+      });
+      var c = Promise.resolve();
+      buildAgain(again).forEach(function (batch) {
+        c = c.then(function () {
+          if (job.cancelled || job.error) return;
+          return post("/api/import-batch", { entries: batch.map(function (b) { return b.entry; }) }, job).then(function (res) {
+            if (job.cancelled) return;
             if (isBusy(res)) { job.error = "busy"; job.retryAfter = res.data.retry_after || 0; return; }
             if (res.status === 401 || res.status === -1) { fatal(res); return; }
-            job.errors += batch.length; job.done += batch.length; onProgress();
-            return;
-          }
-          job.eps += res.data.episodes_added || 0;
-          res.data.results.forEach(function (r, i) {
-            var src = batch[i].src;
-            var id = (src.type || "") + "|" + (src.tmdb || "") + "|" + (src.imdb || "") + "|" + (src.tvdb || "") + "|" + src.title;
-            var first = !seenTitles[id];
-            seenTitles[id] = true;
-            if (first) job.done++;
-            if (r.outcome === "added") job.added++;
-            else if (r.outcome === "updated") job.updated++;
-            else if (r.outcome === "same") job.same++;
-            else if (first) { job.missing.push(titleName(src)); }
+            if (res.status !== 200 || !res.data || !res.data.ok) job.errors += batch.length;
           });
-          onProgress();
         });
       });
-    });
+      return c;
+    }
+
+    var chain = sendAll().then(repair);
 
     // lists
     chain = chain.then(function () {
