@@ -3,11 +3,16 @@
 //
 //   cacheGet(env, userId, kind, maxAgeSeconds)  -> the saved value, or null when there is none or it is too old
 //   cachePut(env, userId, kind, value)          -> saves it (replacing the old one)
-//   cacheDrop(env, userId, keepBadges)          -> forgets everything saved for that person; with keepBadges the badge counts stay
-//                                                  (they are the heaviest to work out and simply expire after 10 minutes, see badges.js)
-//   dropAfter(env, user, pending, everything)   -> waits for a handler's response and, if it worked, forgets the person's saved results.
+//   cacheDrop(env, userId, keepBadges, keepProfileCounts)
+//                                               -> forgets everything saved for that person; with keepBadges the badge counts stay
+//                                                  (they are the heaviest to work out and simply expire after 10 minutes, see badges.js),
+//                                                  with keepProfileCounts the movie / series / episode numbers of the profile stay
+//   dropAfter(env, user, pending, everything, keepProfileCounts)
+//                                               -> waits for a handler's response and, if it worked, forgets the person's saved results.
 //                                                  The badge counts are kept while limits.js says so (badgesKeptOnWrite, on the free plan),
-//                                                  unless everything is true (use that for reset and import)
+//                                                  unless everything is true (use that for reset and import).
+//                                                  keepProfileCounts is only for writes that cannot change those numbers (comments,
+//                                                  lists) or that keep them right themselves (episodes.js)
 //   appCacheGet(env, key, maxAgeSeconds)        -> like cacheGet, for results that are the same for everybody (table app_cache, migration 25)
 //   appCachePut(env, key, value)                -> like cachePut, for the same kind of results
 
@@ -38,20 +43,20 @@ export async function cachePut(env, userId, kind, value) {
   }
 }
 
-export async function cacheDrop(env, userId, keepBadges) {
+export async function cacheDrop(env, userId, keepBadges, keepProfileCounts) {
   try {
-    const sql = keepBadges
-      ? "DELETE FROM user_cache WHERE user_id = ?1 AND kind <> 'badges'"
-      : "DELETE FROM user_cache WHERE user_id = ?1";
+    let sql = "DELETE FROM user_cache WHERE user_id = ?1";
+    if (keepBadges) sql += " AND kind <> 'badges'";
+    if (keepProfileCounts) sql += " AND kind <> 'profilecounts'";
     await env.DB.prepare(sql).bind(userId).run();
   } catch (e) {
     // nothing saved, or the table is missing
   }
 }
 
-export async function dropAfter(env, user, pending, everything) {
+export async function dropAfter(env, user, pending, everything, keepProfileCounts) {
   const res = await pending;
-  if (res && res.status < 400) await cacheDrop(env, user.id, !everything && limitsOf(env).badgesKeptOnWrite);
+  if (res && res.status < 400) await cacheDrop(env, user.id, !everything && limitsOf(env).badgesKeptOnWrite, !everything && keepProfileCounts);
   return res;
 }
 
