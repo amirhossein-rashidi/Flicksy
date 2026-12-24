@@ -144,6 +144,15 @@ function range(from, to) {
   return out;
 }
 
+// sign is "-" or "+": takes this title's episodes out of (or puts them into) the saved episode number.
+function shiftSavedEpisodes(env, userId, titleId, sign) {
+  return env.DB.prepare(
+    "UPDATE user_cache SET json = json_set(json, '$.episodes', json_extract(json, '$.episodes') " + sign + " " +
+      "(SELECT COUNT(*) FROM episode_progress WHERE user_id = ?1 AND title_id = ?2 AND season_number >= 1)) " +
+      "WHERE user_id = ?1 AND kind = 'profilecounts'"
+  ).bind(userId, titleId);
+}
+
 // PUT /api/episodes
 // body: { tmdb_id, scope: "episode"|"season"|"all", season?, episode?, watched: true|false }
 export async function handleEpisodesSet(request, env, user) {
@@ -248,7 +257,21 @@ export async function handleEpisodesSet(request, env, user) {
     libraryStatus = "watching";
   }
 
-  if (statements.length) await env.DB.batch(statements);
+  // The saved profile numbers (see social.js). If the series just became "watching", the series count
+  // changes too, so they are forgotten and counted again. Otherwise only the episode number moves: this
+  // title is taken out before the change and put back after it. A batch is one transaction, so the
+  // number stays exact even with double taps, and only this title's episodes are read.
+  if (statements.length) {
+    if (body.watched && (!existing || existing.status === "want")) {
+      statements.push(
+        env.DB.prepare("DELETE FROM user_cache WHERE user_id = ?1 AND kind = 'profilecounts'").bind(user.id)
+      );
+    } else {
+      statements.unshift(shiftSavedEpisodes(env, user.id, titleId, "-"));
+      statements.push(shiftSavedEpisodes(env, user.id, titleId, "+"));
+    }
+    await env.DB.batch(statements);
+  }
 
   // Un-marking episodes also forgets my rating / feelings for them (best effort).
   if (body.watched === false) {
