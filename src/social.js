@@ -7,7 +7,7 @@ import { json, parseTitleRef } from "./util.js";
 import { getPrefs, commentBellItems, markCommentNotifsRead, notifyFollowBot } from "./notify.js";
 import { TMDB_IMG, tmdbGet, posterSql } from "./tmdb.js";
 import { computeBadges, primaryBadgesFor } from "./badges.js";
-import { cacheGet, cachePut } from "./usercache.js";
+import { cacheGet } from "./usercache.js";
 
 const MAX_FOLLOWING = 1000;
 const MAX_PENDING_ACCEPT = 200;
@@ -87,6 +87,31 @@ export async function handlePeopleSearch(url, env, user) {
 }
 
 // GET /api/profile?id=<Flicksy ID>
+const MOVIES_AND_SERIES =
+  "COALESCE(SUM(CASE WHEN t.media_type = 'movie' AND ut.status = 'watched' THEN 1 ELSE 0 END), 0) AS movies, " +
+  "COALESCE(SUM(CASE WHEN t.media_type = 'tv' AND ut.status IN ('watched', 'watching') THEN 1 ELSE 0 END), 0) AS series, " +
+  "(SELECT COUNT(*) FROM episode_progress WHERE user_id = ?1 AND season_number >= 1) AS episodes " +
+  "FROM user_titles ut JOIN titles t ON t.id = ut.title_id WHERE ut.user_id = ?1";
+
+// Counts and saves in ONE statement, so an episode ticked at the same moment cannot fall between
+// the counting and the saving.
+async function countWatched(env, userId) {
+  try {
+    const saved = await env.DB.prepare(
+      "INSERT OR REPLACE INTO user_cache (user_id, kind, json, computed_at) " +
+        "SELECT ?1, 'profilecounts', json_object('movies', movies, 'series', series, 'episodes', episodes), datetime('now') " +
+        "FROM (SELECT " + MOVIES_AND_SERIES + ") WHERE 1 RETURNING json"
+    )
+      .bind(userId)
+      .first();
+    if (saved) return JSON.parse(saved.json);
+  } catch (e) {
+    // could not save: just count
+  }
+  const c = await env.DB.prepare("SELECT " + MOVIES_AND_SERIES).bind(userId).first();
+  return { movies: (c && c.movies) || 0, series: (c && c.series) || 0, episodes: (c && c.episodes) || 0 };
+}
+
 export async function handleProfile(url, env, user) {
   const pid = cleanPublicId(url.searchParams.get("id"));
   if (!pid) return json({ error: "bad_id" }, 400);
@@ -113,28 +138,10 @@ export async function handleProfile(url, env, user) {
   }
 
   // Movie, series and episode counts read every row of the person's library, so they are saved
-  // (user_cache) and reused. Any change the person makes forgets them (see dropAfter in usercache.js).
+  // (user_cache) and reused for up to an hour. Writes that change them forget them (dropAfter in
+  // usercache.js); ticking episodes corrects the saved number in place (episodes.js).
   let watched = await cacheGet(env, target.id, "profilecounts", 3600);
-  if (!watched) {
-    const [counts, eps] = await env.DB.batch([
-      env.DB.prepare(
-        "SELECT " +
-          "COALESCE(SUM(CASE WHEN t.media_type = 'movie' AND ut.status = 'watched' THEN 1 ELSE 0 END), 0) AS movies, " +
-          "COALESCE(SUM(CASE WHEN t.media_type = 'tv' AND ut.status IN ('watched', 'watching') THEN 1 ELSE 0 END), 0) AS series " +
-          "FROM user_titles ut JOIN titles t ON t.id = ut.title_id WHERE ut.user_id = ?1"
-      ).bind(target.id),
-      env.DB.prepare(
-        "SELECT COUNT(*) AS n FROM episode_progress WHERE user_id = ?1 AND season_number >= 1"
-      ).bind(target.id),
-    ]);
-    const c = (counts.results && counts.results[0]) || { movies: 0, series: 0 };
-    watched = {
-      movies: c.movies || 0,
-      series: c.series || 0,
-      episodes: (eps.results && eps.results[0] && eps.results[0].n) || 0,
-    };
-    await cachePut(env, target.id, "profilecounts", watched);
-  }
+  if (!watched) watched = await countWatched(env, target.id);
 
   const [followers, following] = await env.DB.batch([
     env.DB.prepare(
