@@ -953,6 +953,7 @@
     loadProfile(p, false);
   }
   FX.openProfile = openProfile;
+  FX.personRow = personRow; // used by the Flicksy Family page (settings-support.js)
 
   // ---------- notification bell (top of the Profile tab) ----------
   // "2 hours ago" in the app language (the server sends UTC times like 2026-10-30 09:09:36)
