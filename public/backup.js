@@ -466,16 +466,16 @@
   function parseGeneric(acc, t) {
     var h = t.header;
     var cTitle = findCol(h, ["title", "name", "movie", "film", "show"]);
-    var cImdb = findCol(h, ["imdb_id", "imdb", "imdb id", "const"]);
-    var cTmdb = findCol(h, ["tmdb_id", "tmdb", "tmdb id"]);
+    var cImdb = findCol(h, ["imdb_id", "imdb", "imdb id", "imdbid", "const"]);
+    var cTmdb = findCol(h, ["tmdb_id", "tmdb", "tmdb id", "tmdbid"]);
     var cType = findCol(h, ["type", "media_type", "media type", "kind"]);
     var cYear = findCol(h, ["year", "release year", "release_year"]);
     var cStatus = findCol(h, ["status", "list", "list_status"]);
-    var cRating = findCol(h, ["rating", "my rating", "your rating", "score", "my_rating"]);
-    var cDate = findCol(h, ["date", "watched_at", "watched", "date watched", "date rated", "finished", "finished_at"]);
+    var cRating = findCol(h, ["rating", "my rating", "your rating", "score", "my_rating", "rating10"]);
+    var cDate = findCol(h, ["date", "watched_at", "watched", "date watched", "date rated", "finished", "finished_at", "watcheddate"]);
     var maxRating = 0;
     if (cRating) t.rows.forEach(function (r) { var n = parseFloat(r[cRating]); if (n > maxRating) maxRating = n; });
-    var factor = maxRating > 0 && maxRating <= 5 ? 2 : 1;
+    var factor = cRating !== "rating10" && maxRating > 0 && maxRating <= 5 ? 2 : 1; // Rating10 is already out of 10
     t.rows.forEach(function (r) {
       var type = null;
       if (cType) {
@@ -501,10 +501,33 @@
     });
   }
 
+  // Flicksy's own CSV (src/exportcsv.js): one row per movie (one per viewing), per show and per watched episode.
+  function parseFlicksyCsv(acc, t) {
+    t.rows.forEach(function (r) {
+      var kind = lower(r["type"]);
+      var o = {
+        type: kind === "movie" ? "movie" : "tv", tmdb: toInt(r["itemtmdbid"]), imdb: imdbId(r["itemimdbid"]),
+        title: r["itemtitle"] || "", year: toInt(r["itemyear"])
+      };
+      if (kind === "episode") {
+        var s = toInt(r["season"]), e = toInt(r["episode"]);
+        if (s === null || e === null) return;
+        o.episodes = [[s, e, dateOf(r["watcheddate"])]];
+      } else if (kind === "movie" || kind === "show") {
+        var st = lower(r["status"]);
+        o.status = /^(want|watching|watched|paused|dropped)$/.test(st) ? st : null;
+        o.rating = tenScale(parseFloat(r["rating10"]));
+        o.finished = dateOf(r["watcheddate"]);
+      } else return;
+      addItem(acc, "Flicksy", o);
+    });
+  }
+
   // ---------- put it together ----------
   function classify(t) {
     var h = t.header;
     function has(x) { return h.indexOf(x) >= 0; }
+    if (has("itemtitle") && has("itemtmdbid") && has("season")) return "fx_csv";
     if (has("type-uuid-n")) return "tt_movies";
     if (has("bulk_type") && has("series_name")) return "tt_series";
     if (has("vote_key") && has("movie_name") && /rating/.test(t.name)) return "tt_ratings";
@@ -515,7 +538,7 @@
     if (has("list_name") && has("tmdb_id")) return "bg_lists";
     if (has("const") && (has("title type") || has("your rating"))) return "imdb";
     if (has("letterboxd uri")) return "lb";
-    if (findCol(h, ["title", "name", "movie", "film", "show"]) || findCol(h, ["imdb_id", "imdb", "imdb id", "const"])) return "generic";
+    if (findCol(h, ["title", "name", "movie", "film", "show"]) || findCol(h, ["imdb_id", "imdb", "imdb id", "imdbid", "const"])) return "generic";
     return null;
   }
 
@@ -540,7 +563,8 @@
     var known = tables.some(function (t) { return t.kind !== "generic"; });
     parseTvTime(acc, tables);
     tables.forEach(function (t) {
-      if (t.kind.indexOf("bg_") === 0) parseBingers(acc, t);
+      if (t.kind === "fx_csv") parseFlicksyCsv(acc, t);
+      else if (t.kind.indexOf("bg_") === 0) parseBingers(acc, t);
       else if (t.kind === "imdb") parseImdb(acc, t);
       else if (t.kind === "lb") parseLetterboxd(acc, t);
       else if (t.kind === "generic" && !known) parseGeneric(acc, t);
@@ -911,7 +935,8 @@
     im.appendChild(el("p", "", lt("import_d")));
     if (p.message) im.appendChild(el("div", "bk-note", p.message));
     var input = el("input");
-    input.type = "file"; input.multiple = true; input.accept = ".zip,.csv,.json,.txt,application/zip,text/csv,application/json";
+    input.type = "file"; input.multiple = true; // phones name CSV files in several ways; a type missing here shows the file greyed out in the picker
+    input.accept = ".zip,.csv,.json,.txt,application/zip,application/json,text/csv,text/comma-separated-values,text/x-csv,text/x-comma-separated-values,application/csv,application/x-csv,application/vnd.ms-excel,text/plain";
     input.style.display = "none";
     input.addEventListener("change", function () { pickFiles(p, input.files); });
     im.appendChild(input);
