@@ -490,3 +490,15 @@ CREATE TABLE IF NOT EXISTS cut_tickets (
 );
 
 INSERT INTO schema_version (version) SELECT 27 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 27);
+
+-- ===== Migration 28: support_payments (Telegram Stars given to Flicksy) =====
+CREATE TABLE IF NOT EXISTS support_payments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  stars INTEGER NOT NULL,
+  charge_id TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_support_payments_user ON support_payments (user_id);
+
+INSERT INTO schema_version (version) SELECT 28 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 28);
