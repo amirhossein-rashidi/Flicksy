@@ -1,6 +1,14 @@
 # Flicksy – HANDOFF (read this first in a new chat)
 
-Last updated: Dec 22, 2026.
+Last updated: Dec 25, 2026.
+
+## Dec 25, 2026 (READ FIRST; newer than section 0 below, whose D1 "Next" and Dec 23 test plan are done)
+**D1 (Insights Dec 24, 24 h):** 556k rows read, 7k written, 4k queries, 4.59 MB. Top: episode count 467k (82 runs x 5.7k rows), profile movie/series count 41k (28 runs), library list 35k, status counts 25k, episode insert 10k. Why 82 vs 28 runs was never explained (they ran in the same batch).
+**Fixed and live:** comment / list / episode writes keep the `profilecounts` cache; `episodes.js` corrects the saved episode number inside the same batch; `social.js` counts and saves in one statement; `/api/import-sync` drops the cache. He checked tick / untick: correct.
+**Next:** new D1 Insights with the Count and Rows read columns after a normal day.
+**Import:** the phone now sends 3 batches at once (`PARALLEL` in `public/backup.js`), same title never in two requests together, clashing rows are sent again one by one. Speed not yet measured on his phone. The importer now reads Flicksy's own CSV fully (not lists / notes / rewatches). Live versions: `backup.js?v=48`.
+**OPEN (he said: keep, maybe later): a single .csv is greyed out in the Android file picker**, although `input.accept` lists many CSV types. Likely cause (not verified inside Telegram): the WebView applies only the FIRST accept type (`.zip`). Then `.json` backups may be greyed out too: he was asked to try one. Proposed fix, sent but NOT committed: remove `input.accept`, and in `readFile` return `[]` for a file that is not .zip/.csv/.json/.txt and over 60 MB; bump `?v=`. He was unsure because people may pick a wrong file (nothing is imported before the preview is confirmed). Workaround: zip the CSV.
+The bot chat still cannot import files (dropped earlier: free plan limits).
 
 ## 0. Dec 22, 2026 (READ FIRST; it overrides older text below about the Director's Cut message and the D1 TO DO)
 Owner preferences added: he ONLY copy-pastes (no download/upload). New-file links must prefill the name (`.../new/main/<folder>?filename=<name>`). GitHub writes commit messages for him, so do not suggest any.
