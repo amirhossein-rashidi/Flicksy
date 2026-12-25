@@ -4,6 +4,7 @@
 import { json } from "./util.js";
 import { buildCard, pickLang, WORDS } from "./share.js";
 import { setupBotMenu } from "./botmenu.js";
+import { handleSupportUpdate } from "./support.js";
 import { handleLinkMessage, handleLinkCallback, inlineTitleResults, findUser, langFor } from "./botlinks.js";
 
 const MAX_RESULTS = 15;
@@ -39,7 +40,7 @@ export async function handleBotSetup(request, env) {
     set = await tg(env, "setWebhook", {
       url: origin + "/bot/webhook",
       secret_token: await webhookSecret(env),
-      allowed_updates: ["inline_query", "message", "callback_query"],
+      allowed_updates: ["inline_query", "message", "callback_query", "pre_checkout_query", "channel_post"],
     });
     info = await tg(env, "getWebhookInfo", {});
     menu = await setupBotMenu(env);
@@ -164,6 +165,9 @@ export async function handleBotWebhook(request, env) {
   } catch (e) {
     return json({ ok: true });
   }
+
+  // payments and support first. No try/catch: if saving a payment fails, Telegram must send it again.
+  if (update && (await handleSupportUpdate(env, update))) return json({ ok: true });
 
   if (update && update.inline_query) {
     try {
