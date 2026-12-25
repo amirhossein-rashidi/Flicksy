@@ -2,6 +2,7 @@
 // Each feature lives in its own file in this folder.
 
 import { handleFixPosters } from "./fixposters.js";
+import { handleSupportInvoice, handleFamily } from "./support.js";
 import { handleProfileTitles } from "./profiletitles.js";
 import { handleAccountGet, handleAccountSet, handleAccountDelete, handleEmailCode, handleEmailVerify } from "./account.js";
 import { json } from "./util.js";
@@ -277,6 +278,12 @@ export default {
         }
         if (path === "/api/profile" && method === "GET") {
           return await handleProfile(url, env, user);
+        }
+        if (path === "/api/support-invoice" && method === "POST") {
+          return await handleSupportInvoice(request, env, user);
+        }
+        if (path === "/api/family" && method === "GET") {
+          return await handleFamily(env, user);
         }
         if (path === "/api/follow") {
           if (method === "POST") return await handleFollow(request, env, user);
