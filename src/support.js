@@ -95,16 +95,17 @@ export async function handleFamily(env, user) {
   const m = (maker.results || [])[0] || null;
   const rows = (supporters.results || []).filter((r) => !m || r.uid !== m.uid);
   const badges = await primaryBadgesFor(env, (m ? [m.uid] : []).concat(rows.map((r) => r.uid)));
-  const out = (r) => ({
+  const out = (r, supporter) => ({
     public_id: r.public_id,
     display_name: r.display_name,
     username: r.username || null,
     photo_url: r.photo_url || null,
-    badge: badges.get(r.uid) || null,
+    // on this page a supporter always carries the supporter badge, whatever their main badge is
+    badge: supporter ? "supporter" : badges.get(r.uid) || null,
     is_private: !!r.is_private,
     relation: r.uid === user.id ? "self" : !r.fstatus ? "none" : r.fstatus === "accepted" ? "following" : "requested",
   });
-  return json({ maker: m ? out(m) : null, supporters: rows.map(out), max_stars: MAX_STARS });
+  return json({ maker: m ? out(m, false) : null, supporters: rows.map((r) => out(r, true)), max_stars: MAX_STARS });
 }
 
 function readPayload(payload) {
