@@ -66,7 +66,18 @@ const PAL={
 function defs(){
  return '<defs>'+Object.entries(PAL).map(([k,v])=>`<linearGradient id="p-${k}" gradientUnits="userSpaceOnUse" x1="8" y1="4" x2="40" y2="44"><stop offset="0" stop-color="${v[0]}"/><stop offset="1" stop-color="${v[1]}"/></linearGradient>`).join('')+'<linearGradient id="gloss" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="48"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".48" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>';
 }
+// The supporter badge has a drawing of its own: a golden seal with two rings, a heart and a sparkle.
+let supN=0;
+function supporterBadge(size){
+ const id='p-sup'+(++supN); // every copy brings its own gradient, so a hidden copy cannot blank the others
+ let p=[];for(let i=0;i<24;i++){const r=i%2?19:22,a=i*Math.PI/12;p.push((24+r*Math.sin(a)).toFixed(1)+' '+(24-r*Math.cos(a)).toFixed(1));}
+ const d='M'+p.join('L')+'Z',u=`url(#${id})`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="${size}" height="${size}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#ff7ab0"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>`+
+  `<path d="${d}" fill="${u}" stroke="${u}" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="24" r="14.5" fill="#2a0a2e" stroke="#ffe9a8" stroke-width="1.2"/>`+
+  `<path d="M24 33C14 26 14 17 19.5 16c2.3-.3 3.7.9 4.5 2.3C24.8 16.9 26.2 15.7 28.5 16 34 17 34 26 24 33Z" fill="${u}"/><path d="M39 2Q39 8 45 8Q39 8 39 14Q39 8 33 8Q39 8 39 2Z" fill="#fff"/></svg>`;
+}
 function bd(it,size){
+ if(it.pal==='supporter')return supporterBadge(size);
  const f=FR[it.frame],P=PAL[it.pal],fill=`url(#p-${it.pal})`;
  const st=f.s?` stroke="${fill}" stroke-width="4" stroke-linejoin="round"`:'';
  let b='';
