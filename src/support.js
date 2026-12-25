@@ -101,6 +101,7 @@ export async function handleFamily(env, user) {
     username: r.username || null,
     photo_url: r.photo_url || null,
     badge: badges.get(r.uid) || null,
+    is_private: !!r.is_private,
     relation: r.uid === user.id ? "self" : !r.fstatus ? "none" : r.fstatus === "accepted" ? "following" : "requested",
   });
   return json({ maker: m ? out(m) : null, supporters: rows.map(out), max_stars: MAX_STARS });
