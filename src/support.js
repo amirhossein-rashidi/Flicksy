@@ -2,6 +2,9 @@
 //   POST /api/support-invoice { stars }  -> a Telegram invoice link, opened by the app with openInvoice
 //   GET  /api/family                     -> the maker and the supporters, each with your follow state
 //   handleSupportUpdate(env, update)     -> the bot side: checkout question, finished payment, /paysupport
+// SUPPORT_CHAT_ID (a Cloudflare secret): the private channel that receives /paysupport messages. The bot
+// must be an admin there. A reply to such a message in the channel is sent on to the person. "/id" posted
+// in the channel shows its number. Without SUPPORT_CHAT_ID the messages go to the maker's chat.
 // Telegram requires Stars (currency XTR) for digital goods, so there is no other way to pay.
 
 import { json } from "./util.js";
@@ -108,6 +111,21 @@ function readPayload(payload) {
   return m ? { userId: Number(m[1]), stars: Number(m[2]) } : null;
 }
 
+async function handleChannelPost(env, post) {
+  const chatId = post.chat && post.chat.id;
+  if ((post.text || "").trim() === "/id") {
+    await tg(env, "sendMessage", { chat_id: chatId, text: "SUPPORT_CHAT_ID\n" + chatId });
+    return;
+  }
+  if (!env.SUPPORT_CHAT_ID || String(chatId) !== String(env.SUPPORT_CHAT_ID)) return;
+  const asked = post.reply_to_message && post.reply_to_message.text;
+  // the first "Telegram ID" line is the one written by the bot, above anything the person typed
+  const m = /^Payment support\n[\s\S]*?\nTelegram ID: (\d+)/.exec(asked || "");
+  if (!m || !post.text) return;
+  const res = await tg(env, "sendMessage", { chat_id: Number(m[1]), text: "Flicksy support:\n" + post.text });
+  if (!res || !res.ok) await tg(env, "sendMessage", { chat_id: chatId, text: "Not delivered (the person may have blocked the bot)." });
+}
+
 // Returns true when the update was about payments (the caller then does nothing else with it).
 // A failure while saving a finished payment is thrown on purpose: Telegram then sends it again.
 export async function handleSupportUpdate(env, update) {
@@ -118,6 +136,12 @@ export async function handleSupportUpdate(env, update) {
     await tg(env, "answerPreCheckoutQuery", ok
       ? { pre_checkout_query_id: query.id, ok: true }
       : { pre_checkout_query_id: query.id, ok: false, error_message: "This payment link is not valid any more." });
+    return true;
+  }
+
+  const post = update && update.channel_post;
+  if (post) {
+    await handleChannelPost(env, post);
     return true;
   }
 
@@ -154,9 +178,10 @@ export async function handleSupportUpdate(env, update) {
         "SELECT p.charge_id, p.stars, p.created_at FROM support_payments p JOIN users u ON u.id = p.user_id " +
           "WHERE u.telegram_id = ?1 ORDER BY p.id DESC LIMIT 1"
       ).bind(message.from.id).first();
-      const res = maker && await tg(env, "sendMessage", {
-        chat_id: maker.telegram_id,
-        text: "Payment support\nFrom: " + (message.from.first_name || "") + (message.from.username ? " @" + message.from.username : "") +
+      const to = env.SUPPORT_CHAT_ID || (maker && maker.telegram_id);
+      const res = to && await tg(env, "sendMessage", {
+        chat_id: to,
+        text: "Payment support\nFrom: " + (message.from.first_name || "").replace(/\s+/g, " ") + (message.from.username ? " @" + message.from.username : "") +
           "\nTelegram ID: " + message.from.id +
           (last ? "\nLast payment: " + last.stars + " Stars, " + last.created_at + "\nCharge: " + last.charge_id : "\nNo payment saved") +
           "\n\n" + cmd[1].slice(0, 1500),
