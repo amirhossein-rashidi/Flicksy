@@ -14,21 +14,21 @@ import { findUser, langFor } from "./botlinks.js";
 export const MAX_STARS = 10000;
 
 const TEXT = {
-  en: { title: "Support Flicksy", desc: "A one-time gift. Nothing renews.", thanks: "Thank you! You are now part of Flicksy Family. ♥",
+  en: { title: "Support Flicksy", desc: "A one-time gift. Nothing renews.", thanks: "Thank you for your support! Welcome to Flicksy Family. ♥",
     help: "Problem with a payment? Send it in one message, like this:\n/paysupport your message", sent: "Your message was sent. You will get an answer here or from the maker of Flicksy." },
-  fa: { title: "حمایت از Flicksy", desc: "یک هدیه‌ی یک‌باره. تمدید نمی‌شود.", thanks: "ممنون! حالا عضو Flicksy Family هستی. ♥",
+  fa: { title: "حمایت از Flicksy", desc: "یک هدیه‌ی یک‌باره. تمدید نمی‌شود.", thanks: "ممنون از حمایتت! به Flicksy Family خوش آمدی. ♥",
     help: "مشکلی در پرداخت داری؟ در یک پیام این‌طور بنویس:\n/paysupport متن پیام", sent: "پیامت فرستاده شد. جواب را همین‌جا یا از سازنده‌ی Flicksy می‌گیری." },
-  ar: { title: "ادعم Flicksy", desc: "هدية لمرة واحدة. لا تتجدد.", thanks: "شكرًا! أنت الآن ضمن Flicksy Family. ♥",
+  ar: { title: "ادعم Flicksy", desc: "هدية لمرة واحدة. لا تتجدد.", thanks: "شكرًا على دعمك! أهلًا بك في Flicksy Family. ♥",
     help: "مشكلة في الدفع؟ أرسلها في رسالة واحدة هكذا:\n/paysupport رسالتك", sent: "أُرسلت رسالتك. سيصلك الرد هنا أو من صانع Flicksy." },
-  tr: { title: "Flicksy'yi destekle", desc: "Tek seferlik bir hediye. Yenilenmez.", thanks: "Teşekkürler! Artık Flicksy Family'desin. ♥",
+  tr: { title: "Flicksy'yi destekle", desc: "Tek seferlik bir hediye. Yenilenmez.", thanks: "Desteğin için teşekkürler! Flicksy Family'ye hoş geldin. ♥",
     help: "Ödemede sorun mu var? Tek mesajda şöyle gönder:\n/paysupport mesajın", sent: "Mesajın gönderildi. Cevabı buradan ya da Flicksy'nin yapımcısından alacaksın." },
-  ru: { title: "Поддержать Flicksy", desc: "Разовый подарок. Без продления.", thanks: "Спасибо! Теперь вы в Flicksy Family. ♥",
+  ru: { title: "Поддержать Flicksy", desc: "Разовый подарок. Без продления.", thanks: "Спасибо за поддержку! Добро пожаловать в Flicksy Family. ♥",
     help: "Проблема с оплатой? Отправьте одним сообщением так:\n/paysupport ваше сообщение", sent: "Сообщение отправлено. Ответ придёт сюда или от создателя Flicksy." },
-  es: { title: "Apoya a Flicksy", desc: "Un regalo único. No se renueva.", thanks: "¡Gracias! Ya formas parte de Flicksy Family. ♥",
+  es: { title: "Apoya a Flicksy", desc: "Un regalo único. No se renueva.", thanks: "¡Gracias por tu apoyo! Te damos la bienvenida a Flicksy Family. ♥",
     help: "¿Problema con un pago? Envíalo en un solo mensaje, así:\n/paysupport tu mensaje", sent: "Mensaje enviado. Recibirás respuesta aquí o del creador de Flicksy." },
-  fr: { title: "Soutenir Flicksy", desc: "Un cadeau unique. Aucun renouvellement.", thanks: "Merci ! Vous faites partie de Flicksy Family. ♥",
+  fr: { title: "Soutenir Flicksy", desc: "Un cadeau unique. Aucun renouvellement.", thanks: "Merci pour votre soutien ! Bienvenue dans la Flicksy Family. ♥",
     help: "Un problème de paiement ? Envoyez-le en un seul message, ainsi :\n/paysupport votre message", sent: "Message envoyé. La réponse arrivera ici ou du créateur de Flicksy." },
-  de: { title: "Flicksy unterstützen", desc: "Ein einmaliges Geschenk. Keine Verlängerung.", thanks: "Danke! Du gehörst jetzt zur Flicksy Family. ♥",
+  de: { title: "Flicksy unterstützen", desc: "Ein einmaliges Geschenk. Keine Verlängerung.", thanks: "Danke für deine Unterstützung! Willkommen in der Flicksy Family. ♥",
     help: "Problem mit einer Zahlung? Schick es in einer Nachricht, so:\n/paysupport deine Nachricht", sent: "Nachricht gesendet. Die Antwort kommt hier oder vom Macher von Flicksy." },
 };
 
@@ -156,7 +156,10 @@ export async function handleSupportUpdate(env, update) {
     const who = await env.DB.prepare(
       "SELECT id FROM users WHERE id = ?1 AND public_id IS NOT NULL UNION ALL SELECT id FROM users WHERE telegram_id = ?2 LIMIT 1"
     ).bind(p.userId, message.from.id).first();
+    let fresh = false; // false when Telegram sends the same payment a second time
     if (who) {
+      fresh = !(await env.DB.prepare("SELECT 1 AS x FROM support_payments WHERE charge_id = ?1")
+        .bind(paid.telegram_payment_charge_id).first());
       await env.DB.batch([
         env.DB.prepare("INSERT OR IGNORE INTO support_payments (user_id, stars, charge_id) VALUES (?1, ?2, ?3)")
           .bind(who.id, paid.total_amount, paid.telegram_payment_charge_id),
@@ -165,6 +168,18 @@ export async function handleSupportUpdate(env, update) {
     }
     const t = await textFor(env, message.from);
     await tg(env, "sendMessage", { chat_id: message.chat.id, text: t.thanks });
+    if (fresh && env.SUPPORT_CHAT_ID) {
+      // just news for the channel: a failure here must not make Telegram send the payment again
+      try {
+        const name = (message.from.first_name || "").replace(/\s+/g, " ");
+        await tg(env, "sendMessage", {
+          chat_id: env.SUPPORT_CHAT_ID,
+          text: "💜 New supporter\n" + name + (message.from.username ? " @" + message.from.username : "") + "\n⭐ " + paid.total_amount,
+        });
+      } catch (e) {
+        // nothing to do
+      }
+    }
     return true;
   }
 
