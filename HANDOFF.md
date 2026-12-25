@@ -1,6 +1,12 @@
 # Flicksy – HANDOFF (read this first in a new chat)
 
-Last updated: Dec 25, 2026.
+Last updated: Dec 26, 2026.
+
+## Dec 26, 2026 (READ FIRST; newer than everything below)
+**Next chat = LOOK / APPEARANCE (theme).** Two parts: (1) what supporters were promised: "your own colour" (shown as Soon on the Support page); (2) a few ideas of his own, not told yet: ASK him first. Then a clickable mock before building. The Theme row in Settings is still "Soon"; see the theme screen in `docs/settings-sample.html`.
+**Support Flicksy is DONE and tested with a real 1-Star payment** (schema 28, table `support_payments`; `src/support.js`; `public/settings-support.js`; Stars only, any amount 1-10000, no Gram because perks are digital goods). Flow: payment -> "Welcome to Flicksy Family" in the user's language -> supporter badge -> "New supporter" post in the private channel (secret `SUPPORT_CHAT_ID`). `/paysupport <text>` goes to that channel; a Reply there is sent to the person. Flicksy Family = maker (first account) + supporters, with follow buttons; supporters always show the supporter badge there (golden seal with heart, drawn in `public/badges.js`; he rejected F-logo and other variants).
+Live versions: `badges.js?v=9`, `social.js?v=60`, `settings-support.js?v=1`, `backup.js?v=48`.
+Still waiting: new D1 Insights shots (see Dec 25), import speed on his phone, the greyed-out .csv (Dec 25, kept for later).
 
 ## Dec 25, 2026 (READ FIRST; newer than section 0 below, whose D1 "Next" and Dec 23 test plan are done)
 **D1 (Insights Dec 24, 24 h):** 556k rows read, 7k written, 4k queries, 4.59 MB. Top: episode count 467k (82 runs x 5.7k rows), profile movie/series count 41k (28 runs), library list 35k, status counts 25k, episode insert 10k. Why 82 vs 28 runs was never explained (they ran in the same batch).
