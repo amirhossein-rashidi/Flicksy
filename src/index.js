@@ -69,6 +69,7 @@ import {
   handleHeaderOptions,
 } from "./social.js";
 import { dropAfter } from "./usercache.js";
+import { handleFont } from "./fonts.js";
 
 function tooMany() {
   return json({ error: "rate_limited" }, 429, { "retry-after": "30" });
@@ -104,6 +105,10 @@ export default {
 
       if (path.startsWith("/tmdb-img/") && method === "GET") {
         return await handleImageProxy(url);
+      }
+
+      if (path.startsWith("/font/") && method === "GET") {
+        return await handleFont(url);
       }
 
       if (path.startsWith("/share/") && method === "GET") {
