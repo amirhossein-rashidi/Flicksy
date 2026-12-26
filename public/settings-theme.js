@@ -56,15 +56,28 @@
   var COLOR_RE = /rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\s*\)|#[0-9a-f]{6}\b/gi;
   var originals = new Map();
 
+  // Every other shade of violet (glows, lavender text), found by its hue.
+  function shade(key) {
+    var c = key.charAt(0) === "#"
+      ? [1, 3, 5].map(function (i) { return parseInt(key.substr(i, 2), 16); })
+      : key.split(",").map(Number);
+    var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, light = (max + min) / 2;
+    if (!d || light < 0.35 || d / (1 - Math.abs(2 * light - 1)) < 0.5) return null;
+    var hue = 60 * (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4);
+    if (hue < 246 || hue > 285) return null;
+    if (light > 0.68) return "color-mix(in srgb, var(--accent) " + Math.max(20, Math.round((1 - light) * 260)) + "%, #fff)";
+    return light < 0.5 ? "color-mix(in srgb, var(--accent) 75%, #000)" : "var(--accent)";
+  }
+
   function repaint(css) {
     var keep = [];
     // never rewrite the definition of --accent itself (it would point at itself)
     css = css.replace(/--accent:[^;]+;?/g, function (m) { keep.push(m); return "\u0001"; });
     css = css.replace(COLOR_RE, function (m, r, g, b, a) {
       var key = r === undefined ? m.toLowerCase() : r + "," + g + "," + b;
-      if (color !== "violet" && ACCENTS[key]) {
-        return a === undefined ? ACCENTS[key] : "color-mix(in srgb, " + ACCENTS[key] + " " + Math.round(a * 100) + "%, transparent)";
-      }
+      var to = color !== "violet" && (ACCENTS[key] || shade(key));
+      if (to) return a === undefined ? to : "color-mix(in srgb, " + to + " " + Math.round(a * 100) + "%, transparent)";
       if (black && DARKS[key]) return a === undefined ? "rgb(" + DARKS[key] + ")" : "rgba(" + DARKS[key] + "," + a + ")";
       return m;
     });
