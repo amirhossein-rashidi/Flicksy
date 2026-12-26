@@ -10,16 +10,16 @@
   var COLORS = [["violet", "#8b5cf6"], ["ocean", "#3b82f6"], ["teal", "#0d9488"], ["forest", "#16a34a"],
     ["gold", "#b7791f"], ["orange", "#ea6a0c"], ["ember", "#e5483a"], ["rose", "#db3f8e"]];
 
-  var KEYS = ["th_bg", "th_dark", "th_black", "th_color", "th_note", "th_locked"];
+  var KEYS = ["th_bg", "th_dark", "th_black", "th_color", "th_note", "th_locked", "th_glow"];
   var TEXT = {
-    en: ["Background", "Default", "Black", "Your colour", "Colours are for supporters. Violet is free.", "Support Flicksy to unlock this colour."],
-    fa: ["پس‌زمینه", "پیش‌فرض", "مشکی", "رنگ تو", "رنگ‌ها مخصوص حامی‌هاست. بنفش برای همه آزاد است.", "برای باز شدن این رنگ، از Flicksy حمایت کن."],
-    ar: ["الخلفية", "الافتراضي", "أسود", "لونك", "الألوان للداعمين. البنفسجي متاح للجميع.", "ادعم Flicksy لفتح هذا اللون."],
-    tr: ["Arka plan", "Varsayılan", "Siyah", "Rengin", "Renkler destekçilere özel. Mor herkese açık.", "Bu rengi açmak için Flicksy’yi destekle."],
-    ru: ["Фон", "Стандарт", "Чёрный", "Твой цвет", "Цвета для поддержавших. Фиолетовый доступен всем.", "Поддержи Flicksy, чтобы открыть этот цвет."],
-    es: ["Fondo", "Original", "Negro", "Tu color", "Los colores son para quienes apoyan. El violeta es gratis.", "Apoya a Flicksy para desbloquear este color."],
-    fr: ["Fond", "Par défaut", "Noir", "Ta couleur", "Les couleurs sont pour les soutiens. Le violet est gratuit.", "Soutiens Flicksy pour débloquer cette couleur."],
-    de: ["Hintergrund", "Standard", "Schwarz", "Deine Farbe", "Farben sind für Unterstützer. Violett ist frei.", "Unterstütze Flicksy, um diese Farbe freizuschalten."]
+    en: ["Background", "Default", "Black", "Your colour", "Colours are for supporters. Violet is free.", "Support Flicksy to unlock this colour.", "Glow"],
+    fa: ["پس‌زمینه", "پیش‌فرض", "مشکی", "رنگ تو", "رنگ‌ها مخصوص حامی‌هاست. بنفش برای همه آزاد است.", "برای باز شدن این رنگ، از Flicksy حمایت کن.", "هاله‌ی رنگی"],
+    ar: ["الخلفية", "الافتراضي", "أسود", "لونك", "الألوان للداعمين. البنفسجي متاح للجميع.", "ادعم Flicksy لفتح هذا اللون.", "التوهّج"],
+    tr: ["Arka plan", "Varsayılan", "Siyah", "Rengin", "Renkler destekçilere özel. Mor herkese açık.", "Bu rengi açmak için Flicksy’yi destekle.", "Işıltı"],
+    ru: ["Фон", "Стандарт", "Чёрный", "Твой цвет", "Цвета для поддержавших. Фиолетовый доступен всем.", "Поддержи Flicksy, чтобы открыть этот цвет.", "Свечение"],
+    es: ["Fondo", "Original", "Negro", "Tu color", "Los colores son para quienes apoyan. El violeta es gratis.", "Apoya a Flicksy para desbloquear este color.", "Resplandor"],
+    fr: ["Fond", "Par défaut", "Noir", "Ta couleur", "Les couleurs sont pour les soutiens. Le violet est gratuit.", "Soutiens Flicksy pour débloquer cette couleur.", "Halo"],
+    de: ["Hintergrund", "Standard", "Schwarz", "Deine Farbe", "Farben sind für Unterstützer. Violett ist frei.", "Unterstütze Flicksy, um diese Farbe freizuschalten.", "Leuchten"]
   };
   var strings = {};
   Object.keys(TEXT).forEach(function (lang) {
@@ -36,6 +36,7 @@
   var black = load("fx_theme_black", "") === "1";
   var supporter = load("fx_theme_sup", "") === "1";
   if (!supporter) color = "violet";
+  var glow = load("fx_theme_glow", "") !== "0";
 
   function hex(name) {
     for (var i = 0; i < COLORS.length; i++) if (COLORS[i][0] === name) return COLORS[i][1];
@@ -47,27 +48,37 @@
   var ACCENTS = {
     "139,92,246": "var(--accent)", "#8b5cf6": "var(--accent)",
     "168,85,247": "color-mix(in srgb, var(--accent) 82%, #fff)", "#a855f7": "color-mix(in srgb, var(--accent) 82%, #fff)",
+    "29,78,216": "color-mix(in srgb, var(--accent) 65%, #000)", "#1d4ed8": "color-mix(in srgb, var(--accent) 65%, #000)",
     "99,102,241": "color-mix(in srgb, var(--accent) 80%, #000)", "#6366f1": "color-mix(in srgb, var(--accent) 80%, #000)"
-  };
-  var DARKS = {
-    "7,7,26": "0,0,0", "#07071a": "0,0,0", "12,12,30": "0,0,0", "#0c0c1e": "0,0,0",
-    "23,23,48": "19,19,23", "#171730": "19,19,23", "30,30,61": "30,30,34", "#1e1e3d": "30,30,34"
   };
   var COLOR_RE = /rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\s*\)|#[0-9a-f]{6}\b/gi;
   var originals = new Map();
 
-  // Every other shade of violet (glows, lavender text), found by its hue.
-  function shade(key) {
+  function parts(key) {
     var c = key.charAt(0) === "#"
       ? [1, 3, 5].map(function (i) { return parseInt(key.substr(i, 2), 16); })
       : key.split(",").map(Number);
     var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255;
     var max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, light = (max + min) / 2;
-    if (!d || light < 0.35 || d / (1 - Math.abs(2 * light - 1)) < 0.5) return null;
-    var hue = 60 * (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4);
-    if (hue < 246 || hue > 285) return null;
-    if (light > 0.68) return "color-mix(in srgb, var(--accent) " + Math.max(20, Math.round((1 - light) * 260)) + "%, #fff)";
-    return light < 0.5 ? "color-mix(in srgb, var(--accent) 75%, #000)" : "var(--accent)";
+    var hue = !d ? 0 : 60 * (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4);
+    return { hue: hue, light: light, sat: d ? d / (1 - Math.abs(2 * light - 1)) : 0 };
+  }
+
+  // Every other shade of violet (glows, lavender text), found by its hue.
+  function shade(c) {
+    if (c.light < 0.35 || c.sat < 0.5 || c.hue < 246 || c.hue > 285) return null;
+    if (c.light > 0.68) return "color-mix(in srgb, var(--accent) " + Math.max(20, Math.round((1 - c.light) * 260)) + "%, #fff)";
+    return c.light < 0.5 ? "color-mix(in srgb, var(--accent) 75%, #000)" : "var(--accent)";
+  }
+
+  // The dark navy of pages, menus and bars: neutral on black, lightly tinted by a chosen colour.
+  function surface(c) {
+    if (c.light > 0.3 || c.sat < 0.2 || c.hue < 220 || c.hue > 265) return null;
+    if (!black && color === "violet") return null;
+    var v = Math.round(c.light * 255 * (black ? 0.7 : 0.85));
+    if (black) return c.light < 0.1 ? "rgb(0, 0, 0)" : "rgb(" + v + ", " + v + ", " + (v + 2) + ")";
+    if (c.light < 0.1) return "color-mix(in srgb, var(--accent) 4%, #09090c)";
+    return "color-mix(in srgb, var(--accent) 12%, rgb(" + v + ", " + v + ", " + v + "))";
   }
 
   function repaint(css) {
@@ -76,9 +87,9 @@
     css = css.replace(/--accent:[^;]+;?/g, function (m) { keep.push(m); return "\u0001"; });
     css = css.replace(COLOR_RE, function (m, r, g, b, a) {
       var key = r === undefined ? m.toLowerCase() : r + "," + g + "," + b;
-      var to = color !== "violet" && (ACCENTS[key] || shade(key));
+      var c = parts(key);
+      var to = (color !== "violet" && (ACCENTS[key] || shade(c))) || surface(c);
       if (to) return a === undefined ? to : "color-mix(in srgb, " + to + " " + Math.round(a * 100) + "%, transparent)";
-      if (black && DARKS[key]) return a === undefined ? "rgb(" + DARKS[key] + ")" : "rgba(" + DARKS[key] + "," + a + ")";
       return m;
     });
     return css.replace(/\u0001/g, function () { return keep.shift(); });
@@ -101,6 +112,7 @@
     var root = document.documentElement.style;
     if (color === "violet") root.removeProperty("--accent");
     else root.setProperty("--accent", hex(color));
+    document.documentElement.classList.toggle("th-noglow", !glow);
     Array.prototype.forEach.call(document.styleSheets, function (sheet) {
       try { walk(sheet.cssRules); } catch (e) {} // sheets from another site cannot be read
     });
@@ -114,6 +126,8 @@
   // ---------- the page ----------
   var style = document.createElement("style");
   style.textContent =
+    ".fxset .th-glow{margin-top:16px}" +
+    "html.th-noglow .glow{display:none}" +
     ".fxset .th-colors{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));justify-items:center;padding:14px 8px}" +
     ".fxset .th-dot{position:relative;width:30px;max-width:100%;aspect-ratio:1;padding:0;border-radius:50%;border:3px solid var(--card)}" +
     ".fxset .th-dot.active{box-shadow:0 0 0 2px var(--c)}" +
@@ -165,6 +179,14 @@
       mark();
       body.appendChild(box);
       body.appendChild(S.note(st("th_note")));
+
+      var glowBox = S.group("th-glow");
+      glowBox.appendChild(S.row({ label: st("th_glow"), control: S.sw(glow, function (next) {
+        glow = next;
+        save("fx_theme_glow", next ? "" : "0");
+        apply();
+      }, st("th_glow")) }));
+      body.appendChild(glowBox);
 
       // The maker and the supporters are on the family list, marked "self" for the viewer.
       FX.api("/api/family").then(function (res) {
