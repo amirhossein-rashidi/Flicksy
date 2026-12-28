@@ -5,13 +5,50 @@
 // Same privacy as the profile lists: a private profile is shown only to the owner and accepted followers.
 
 import { json } from "./util.js";
-import { TMDB_IMG, posterSql } from "./tmdb.js";
+import { TMDB_IMG, posterSql, tmdbGet } from "./tmdb.js";
 import { cleanPublicId } from "./social.js";
 
 const KINDS = {
   movies: { type: "movie", statuses: ["watched"] },
   series: { type: "tv", statuses: ["watched", "watching"] },
 };
+
+// Sets items[i].progress = { watched, total } for series: the profile owner's watched episodes and the
+// same episode total the series page shows (all seasons except specials).
+async function addProgress(env, ownerId, rows, items) {
+  try {
+    const ids = rows.map((r) => r.title_id);
+    const found = await env.DB.prepare(
+      "SELECT title_id, COUNT(*) AS n FROM episode_progress WHERE user_id = ?1 AND season_number >= 1 " +
+        "AND title_id IN (" + ids.map((x, i) => "?" + (i + 2)).join(",") + ") GROUP BY title_id"
+    )
+      .bind(ownerId, ...ids)
+      .all();
+    const seen = new Map((found.results || []).map((r) => [r.title_id, r.n]));
+    await Promise.all(
+      rows.map(async (r, i) => {
+        const watched = seen.get(r.title_id) || 0;
+        // marked as watched as a whole, without single episodes: a full bar, no request needed
+        if (!watched && r.status === "watched") {
+          items[i].progress = { watched: 1, total: 1 };
+          return;
+        }
+        if (!env.TMDB_TOKEN) return;
+        try {
+          const res = await tmdbGet(env, "/tv/" + r.tmdb_id + "?language=en-US", 6 * 60 * 60);
+          const total = ((res.data && res.data.seasons) || [])
+            .filter((s) => s.season_number >= 1 && s.episode_count > 0)
+            .reduce((sum, s) => sum + s.episode_count, 0);
+          if (total > 0) items[i].progress = { watched: Math.min(watched, total), total: total };
+        } catch (e) {
+          // no bar for this one
+        }
+      })
+    );
+  } catch (e) {
+    // the shelf still works without bars
+  }
+}
 
 export async function handleProfileTitles(url, env, user) {
   const pid = cleanPublicId(url.searchParams.get("id"));
@@ -35,7 +72,7 @@ export async function handleProfileTitles(url, env, user) {
   // one ordered read per status (each follows the user_titles index), merged here
   const need = offset + limit + 1;
   const sql =
-    "SELECT ut.id AS ut_id, ut.last_activity_at AS at, t.tmdb_id, t.media_type, t.title, t.title_fa, t.year, " +
+    "SELECT ut.id AS ut_id, ut.title_id, ut.status, ut.last_activity_at AS at, t.tmdb_id, t.media_type, t.title, t.title_fa, t.year, " +
     posterSql(user) + " AS poster_path, t.tmdb_rating " +
     "FROM user_titles ut JOIN titles t ON t.id = ut.title_id " +
     "WHERE ut.user_id = ?1 AND ut.status = ?2 AND t.media_type = ?3 " +
@@ -57,5 +94,8 @@ export async function handleProfileTitles(url, env, user) {
     poster: r.poster_path ? TMDB_IMG + r.poster_path : null,
     rating: typeof r.tmdb_rating === "number" && r.tmdb_rating > 0 ? Math.round(r.tmdb_rating * 10) / 10 : null,
   }));
+  // progress bars are only for the short shelf row: the "see all" page would need too many TMDB requests
+  if (kind.type === "tv" && limit <= 12 && page.length) await addProgress(env, target.id, page, items);
+
   return json({ items: items, more: rows.length > offset + limit, locked: false });
 }
