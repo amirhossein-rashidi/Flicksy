@@ -34,6 +34,28 @@
     return s;
   }
 
+  try {
+    var css = document.createElement("style");
+    css.textContent =
+      ".sh-bar { position: absolute; left: 8px; right: 8px; bottom: 8px; height: 5px; border-radius: 9px; overflow: hidden; background: rgba(0,0,0,.6); box-shadow: 0 0 0 1px rgba(255,255,255,.18); }" +
+      ".sh-bar i { display: block; height: 100%; border-radius: 9px; background: var(--accent); }" +
+      ".sh-bar.done i { background: var(--ok); }" +
+      ".pimg.has-bar .badge-status { bottom: 19px; }";
+    document.head.appendChild(css);
+  } catch (e) {}
+
+  // A thin bar at the bottom of a series poster: how much of it the profile owner has watched.
+  function addBar(card, progress) {
+    var box = card.querySelector(".pimg");
+    if (!box || !progress || !progress.total) return;
+    var bar = el("span", "sh-bar" + (progress.watched >= progress.total ? " done" : ""));
+    var fill = el("i");
+    fill.style.width = Math.round((progress.watched / progress.total) * 100) + "%";
+    bar.appendChild(fill);
+    box.classList.add("has-bar");
+    box.appendChild(bar);
+  }
+
   var current = null; // the shelves on screen: their count labels
 
   function fetchPage(pid, kind, limit, offset) {
@@ -85,7 +107,11 @@
     fetchPage(pid, kind, 10, 0).then(function (d) {
       if (!sec.isConnected || !d || d.locked || !d.items.length) return;
       var row = el("div", "hscroll");
-      d.items.forEach(function (it) { row.appendChild(FX.posterCard(it)); });
+      d.items.forEach(function (it) {
+        var card = FX.posterCard(it);
+        addBar(card, it.progress);
+        row.appendChild(card);
+      });
       sec.appendChild(row);
       go.style.display = d.more ? "" : "none";
       sec.style.display = "";
