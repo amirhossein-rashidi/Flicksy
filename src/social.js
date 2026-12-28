@@ -117,7 +117,7 @@ export async function handleProfile(url, env, user) {
   if (!pid) return json({ error: "bad_id" }, 400);
 
   const target = await env.DB.prepare(
-    "SELECT id, public_id, display_name, username, username_visible, follows_visible, photo_url, header, is_private, created_at " +
+    "SELECT id, public_id, display_name, username, username_visible, follows_visible, photo_url, header, is_private, created_at, bio, socials_json, socials_visible " +
       "FROM users WHERE public_id = ?1"
   )
     .bind(pid)
@@ -200,6 +200,17 @@ export async function handleProfile(url, env, user) {
 
   const badges = await computeBadges(env, target.id);
 
+  // Bio and links follow the same rule as lists: a private profile shows them only to the owner
+  // and accepted followers. Links switched off in Edit profile are not sent to anyone.
+  let socials = {};
+  if (canSeeLists && target.socials_visible !== 0 && target.socials_json) {
+    try {
+      socials = JSON.parse(target.socials_json) || {};
+    } catch (e) {
+      socials = {};
+    }
+  }
+
   return json({
     badges: badges,
     profile: {
@@ -210,6 +221,8 @@ export async function handleProfile(url, env, user) {
       header: target.header || null,
       is_private: target.is_private === 1,
       joined: target.created_at,
+      bio: canSeeLists ? target.bio || "" : "",
+      socials: socials,
     },
     stats: stats,
     follows_visible: isSelf || target.follows_visible !== 0,
