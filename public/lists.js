@@ -331,7 +331,7 @@
   try {
     var slantCss = document.createElement("style");
     slantCss.textContent =
-      ".lcard.wide { width: 176px; }" +
+      ".lcard.wide { width: 176px; align-self: flex-start; }" +
       ".lcard.wide .lnew-box { aspect-ratio: 5 / 4; }" +
       ".lslant { display: flex; direction: ltr; gap: 3px; aspect-ratio: 5 / 4; border-radius: 14px; overflow: hidden; background: #15152f; border: 1px solid var(--line); box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .8); }" +
       ".lslant span { position: relative; flex: 1; min-width: 0; overflow: hidden; transform: skewX(-10deg); }" +
