@@ -233,7 +233,7 @@
       try { paintTitle(posterColor(img)); } catch (e) {}
     };
     // through our own server, so the picture may be read
-    img.src = m ? "/tmdb-img/w92/" + m[1] : src;
+    img.src = m ? "/tmdb-img/w185/" + m[1] : src;
   }
 
   // ---------- the page ----------
