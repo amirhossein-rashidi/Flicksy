@@ -19,7 +19,7 @@
       sx_follow: "Follow", sx_request: "Request", sx_following: "Following", sx_requested: "Requested",
       sx_unfollow: "Unfollow", sx_cancel_req: "Cancel request", sx_cancel: "Cancel",
       sx_following_n: "Following",
-      sx_movies: "Movies", sx_episodes: "Episodes", sx_followers: "Followers",
+      sx_movies: "Movies", sx_episodes: "Episodes", sx_watchtime: "Watch time", sx_wt_mo: "mo", sx_wt_d: "d", sx_wt_h: "h", sx_followers: "Followers",
       sx_lists: "Public lists", sx_lists_empty: "No public lists yet.",
       sx_lists_locked: "This profile is private. Public lists can still be opened from their share links.",
       sx_private_badge: "Private profile", sx_list_count: "{n} titles",
@@ -61,7 +61,7 @@
       sx_follow: "دنبال کردن", sx_request: "درخواست", sx_following: "دنبال می‌کنی", sx_requested: "درخواست داده‌ای",
       sx_unfollow: "لغو دنبال کردن", sx_cancel_req: "لغو درخواست", sx_cancel: "انصراف",
       sx_following_n: "دنبال‌شونده",
-      sx_movies: "فیلم", sx_episodes: "اپیزود", sx_followers: "دنبال‌کننده",
+      sx_movies: "فیلم", sx_episodes: "اپیزود", sx_watchtime: "زمان تماشا", sx_wt_mo: " ماه", sx_wt_d: " روز", sx_wt_h: " ساعت", sx_followers: "دنبال‌کننده",
       sx_lists: "لیست‌های عمومی", sx_lists_empty: "هنوز لیست عمومی ندارد.",
       sx_lists_locked: "این پروفایل خصوصی است. لیست‌های عمومی را هنوز می‌شود با لینک اشتراک‌شان باز کرد.",
       sx_private_badge: "پروفایل خصوصی", sx_list_count: "{n} عنوان",
@@ -101,7 +101,7 @@
       sx_follow: "متابعة", sx_request: "طلب", sx_following: "تتابعه", sx_requested: "تم الطلب",
       sx_unfollow: "إلغاء المتابعة", sx_cancel_req: "إلغاء الطلب", sx_cancel: "إلغاء",
       sx_following_n: "يتابع",
-      sx_movies: "أفلام", sx_episodes: "حلقات", sx_followers: "متابعون",
+      sx_movies: "أفلام", sx_episodes: "حلقات", sx_watchtime: "وقت المشاهدة", sx_wt_mo: " ش", sx_wt_d: " ي", sx_wt_h: " س", sx_followers: "متابعون",
       sx_lists: "القوائم العامة", sx_lists_empty: "لا توجد قوائم عامة بعد.",
       sx_lists_locked: "هذا الملف خاص. ما زال يمكن فتح القوائم العامة من روابط مشاركتها.",
       sx_private_badge: "ملف خاص", sx_list_count: "{n} عنوان",
@@ -146,7 +146,7 @@
       sx_follow: "Takip et", sx_request: "İstek gönder", sx_following: "Takiptesin", sx_requested: "İstek gönderildi",
       sx_unfollow: "Takibi bırak", sx_cancel_req: "İsteği geri çek", sx_cancel: "Vazgeç",
       sx_following_n: "Takip",
-      sx_movies: "Film", sx_episodes: "Bölüm", sx_followers: "Takipçi",
+      sx_movies: "Film", sx_episodes: "Bölüm", sx_watchtime: "İzleme süresi", sx_wt_mo: " ay", sx_wt_d: " g", sx_wt_h: " sa", sx_followers: "Takipçi",
       sx_lists: "Herkese açık listeler", sx_lists_empty: "Henüz herkese açık liste yok.",
       sx_lists_locked: "Bu profil gizli. Herkese açık listeler paylaşım bağlantılarıyla yine açılabilir.",
       sx_private_badge: "Gizli profil", sx_list_count: "{n} yapım",
@@ -191,7 +191,7 @@
       sx_follow: "Подписаться", sx_request: "Запрос", sx_following: "Вы подписаны", sx_requested: "Запрос отправлен",
       sx_unfollow: "Отписаться", sx_cancel_req: "Отменить запрос", sx_cancel: "Отмена",
       sx_following_n: "Подписки",
-      sx_movies: "Фильмы", sx_episodes: "Серии", sx_followers: "Подписчики",
+      sx_movies: "Фильмы", sx_episodes: "Серии", sx_watchtime: "Время просмотра", sx_wt_mo: " мес", sx_wt_d: " дн", sx_wt_h: " ч", sx_followers: "Подписчики",
       sx_lists: "Публичные списки", sx_lists_empty: "Публичных списков пока нет.",
       sx_lists_locked: "Профиль закрыт. Публичные списки всё равно открываются по ссылкам.",
       sx_private_badge: "Закрытый профиль", sx_list_count: "{n} шт.",
@@ -236,7 +236,7 @@
       sx_follow: "Seguir", sx_request: "Solicitar", sx_following: "Siguiendo", sx_requested: "Solicitado",
       sx_unfollow: "Dejar de seguir", sx_cancel_req: "Cancelar solicitud", sx_cancel: "Cancelar",
       sx_following_n: "Siguiendo",
-      sx_movies: "Películas", sx_episodes: "Episodios", sx_followers: "Seguidores",
+      sx_movies: "Películas", sx_episodes: "Episodios", sx_watchtime: "Tiempo visto", sx_wt_mo: " m", sx_wt_d: " d", sx_wt_h: " h", sx_followers: "Seguidores",
       sx_lists: "Listas públicas", sx_lists_empty: "Aún no hay listas públicas.",
       sx_lists_locked: "Este perfil es privado. Las listas públicas aún se abren con sus enlaces.",
       sx_private_badge: "Perfil privado", sx_list_count: "{n} títulos",
@@ -281,7 +281,7 @@
       sx_follow: "Suivre", sx_request: "Demander", sx_following: "Suivi", sx_requested: "Demandé",
       sx_unfollow: "Ne plus suivre", sx_cancel_req: "Annuler la demande", sx_cancel: "Annuler",
       sx_following_n: "Abonnements",
-      sx_movies: "Films", sx_episodes: "Épisodes", sx_followers: "Abonnés",
+      sx_movies: "Films", sx_episodes: "Épisodes", sx_watchtime: "Temps de visionnage", sx_wt_mo: " mois", sx_wt_d: " j", sx_wt_h: " h", sx_followers: "Abonnés",
       sx_lists: "Listes publiques", sx_lists_empty: "Pas encore de liste publique.",
       sx_lists_locked: "Ce profil est privé. Les listes publiques restent accessibles par leurs liens.",
       sx_private_badge: "Profil privé", sx_list_count: "{n} titres",
@@ -326,7 +326,7 @@
       sx_follow: "Folgen", sx_request: "Anfragen", sx_following: "Folgst du", sx_requested: "Angefragt",
       sx_unfollow: "Nicht mehr folgen", sx_cancel_req: "Anfrage zurückziehen", sx_cancel: "Abbrechen",
       sx_following_n: "Folge ich",
-      sx_movies: "Filme", sx_episodes: "Folgen", sx_followers: "Follower",
+      sx_movies: "Filme", sx_episodes: "Folgen", sx_watchtime: "Sehzeit", sx_wt_mo: " Mon.", sx_wt_d: " T", sx_wt_h: " Std.", sx_followers: "Follower",
       sx_lists: "Öffentliche Listen", sx_lists_empty: "Noch keine öffentlichen Listen.",
       sx_lists_locked: "Dieses Profil ist privat. Öffentliche Listen lassen sich weiter über ihre Links öffnen.",
       sx_private_badge: "Privates Profil", sx_list_count: "{n} Titel",
@@ -482,11 +482,13 @@
       ".pf-link { display: grid; place-items: center; min-width: 30px; height: 32px; padding: 0; font-size: 12.5px; font-weight: 700; text-align: center; }" +
       ".pf-link svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }" +
       ".pf-link svg.pf-solid { width: 19px; height: 19px; fill: currentColor; stroke: none; }" +
-      ".pf-stats { display: flex; direction: ltr; margin: 20px 0 2px; }" +
-      ".pf-stat { flex: 1; text-align: center; }" +
-      ".pf-stat + .pf-stat { border-inline-start: 1px solid var(--line); }" +
-      ".pf-stat b { display: block; font-size: 28px; font-weight: 900; letter-spacing: -1px; }" +
+      ".pf-stats { display: flex; direction: ltr; margin: 18px 0 2px; padding: 14px 0; border-radius: 18px; background: var(--surface); }" +
+      ".pf-stat { flex: 1; min-width: 0; text-align: center; position: relative; padding: 0 4px; }" +
+      ".pf-stat + .pf-stat::before { content: ''; position: absolute; left: 0; top: 18%; bottom: 18%; width: 1.5px; background: linear-gradient(transparent, var(--accent), transparent); }" +
+      ".pf-stat b { display: block; font-size: 22px; font-weight: 900; letter-spacing: -.5px; white-space: nowrap; }" +
       ".pf-stat span { font-size: 12px; color: var(--muted); }" +
+      ".pf-stat:last-child { flex: 1.35; }" +
+      ".pf-stat b.pf-long { font-size: 18px; line-height: 1.5; letter-spacing: 0; }" +
       ".pf-tabline { display: flex; gap: 22px; border-bottom: 1px solid var(--line); margin: 24px 0 4px; }" +
       ".pf-tabline button { padding: 10px 2px; font-size: 15px; font-weight: 800; position: relative; }" +
       ".pf-tabline button::after { content: ''; position: absolute; inset-inline: 0; bottom: -1px; height: 3px; border-radius: 3px; background: var(--grad); }" +
@@ -730,10 +732,32 @@
   }
 
   // ---------- profile pieces shared by your profile and other people's ----------
+  function num(n) { return Number(n || 0).toLocaleString("en-US"); }
+
+  // Estimated hours from the badge counts, shown as months and days, days and hours, or hours.
+  function watchTime(badges) {
+    var h = badges && badges.counts ? badges.counts.hours : null;
+    if (typeof h !== "number") return "–";
+    var days = Math.floor(h / 24);
+    if (days >= 30) return Math.floor(days / 30) + lt("sx_wt_mo") + " " + (days % 30) + lt("sx_wt_d");
+    if (days >= 1) return days + lt("sx_wt_d") + " " + (h % 24) + lt("sx_wt_h");
+    return h + lt("sx_wt_h");
+  }
+
+  // A long value ("11 months 29 days" in some languages) gets a smaller size so it stays in its column.
+  function setStat(node, value) {
+    var b = node.firstChild;
+    b.textContent = String(value);
+    b.classList.toggle("pf-long", b.textContent.length > 8);
+  }
+
   function pfStat(label, value) {
     var d = el("div", "pf-stat");
-    d.appendChild(el("b", "", String(value)));
+    var b = el("b");
+    b.setAttribute("dir", "auto");
+    d.appendChild(b);
     d.appendChild(el("span", "", label));
+    setStat(d, value);
     return d;
   }
 
@@ -960,9 +984,9 @@
     }
 
     var vstats = el("div", "pf-stats");
-    vstats.appendChild(pfStat(lt("sx_movies"), (d.stats && d.stats.movies) || 0));
-    vstats.appendChild(pfStat(lt("sx_episodes"), (d.stats && d.stats.episodes) || 0));
-    vstats.appendChild(pfStat(I18N.t("pf_lists"), d.lists_locked ? "–" : d.lists.length));
+    vstats.appendChild(pfStat(lt("sx_movies"), num(d.stats && d.stats.movies)));
+    vstats.appendChild(pfStat(lt("sx_episodes"), num(d.stats && d.stats.episodes)));
+    vstats.appendChild(pfStat(lt("sx_watchtime"), watchTime(d.badges)));
     body.appendChild(vstats);
 
     var sec = el("section", "section");
@@ -1441,27 +1465,24 @@
 
     var sMovies = pfStat(lt("sx_movies"), "–");
     var sEps = pfStat(lt("sx_episodes"), "–");
-    var sLists = pfStat(I18N.t("pf_lists"), "–");
+    var sTime = pfStat(lt("sx_watchtime"), "–");
     var stats = el("div", "pf-stats");
     stats.appendChild(sMovies);
     stats.appendChild(sEps);
-    stats.appendChild(sLists);
+    stats.appendChild(sTime);
     view.appendChild(stats);
 
     if (!me.public_id) return;
     FX.api("/api/profile?id=" + encodeURIComponent(me.public_id)).then(function (res) {
       if (res.status !== 200 || !head.isConnected) return;
       var st = res.data.stats || {};
-      sMovies.firstChild.textContent = String(st.movies || 0);
-      sEps.firstChild.textContent = String(st.episodes || 0);
+      sMovies.firstChild.textContent = num(st.movies);
+      sEps.firstChild.textContent = num(st.episodes);
+      setStat(sTime, watchTime(res.data.badges));
       if (FX.shelvesCounts) FX.shelvesCounts(st);
       if (FX.badgeAttach) FX.badgeAttach(myName, res.data.badges, { own: true });
       clear(socHolder);
       aboutBlock(socHolder, res.data.profile, socLine(st, true));
-    }).catch(function () {});
-    FX.api("/api/lists").then(function (res) {
-      if (res.status !== 200 || !head.isConnected) return;
-      sLists.firstChild.textContent = String((res.data.lists || []).length);
     }).catch(function () {});
   };
 
