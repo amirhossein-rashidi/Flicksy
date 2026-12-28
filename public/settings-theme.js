@@ -1,4 +1,4 @@
-// Settings > Theme: background (dark / black) and the supporters' colour.
+// Settings > Theme: background, the supporters' colour, the glow and the app font (src/fonts.js).
 // Needs settings.js (FX.set). Nothing is changed while the default (violet, dark) is chosen.
 (function () {
   var FX = window.FX;
@@ -10,16 +10,16 @@
   var COLORS = [["violet", "#8b5cf6"], ["ocean", "#3b82f6"], ["teal", "#0d9488"], ["forest", "#16a34a"],
     ["gold", "#b7791f"], ["orange", "#ea6a0c"], ["ember", "#e5483a"], ["rose", "#db3f8e"]];
 
-  var KEYS = ["th_bg", "th_dark", "th_black", "th_color", "th_note", "th_locked", "th_glow"];
+  var KEYS = ["th_bg", "th_dark", "th_black", "th_color", "th_note", "th_locked", "th_glow", "th_text", "th_font"];
   var TEXT = {
-    en: ["Background", "Default", "Black", "Your colour", "Colours are for supporters. Violet is free.", "Support Flicksy to unlock this colour.", "Glow"],
-    fa: ["پس‌زمینه", "پیش‌فرض", "مشکی", "رنگ تو", "رنگ‌ها مخصوص حامی‌هاست. بنفش برای همه آزاد است.", "برای باز شدن این رنگ، از Flicksy حمایت کن.", "هاله‌ی رنگی"],
-    ar: ["الخلفية", "الافتراضي", "أسود", "لونك", "الألوان للداعمين. البنفسجي متاح للجميع.", "ادعم Flicksy لفتح هذا اللون.", "التوهّج"],
-    tr: ["Arka plan", "Varsayılan", "Siyah", "Rengin", "Renkler destekçilere özel. Mor herkese açık.", "Bu rengi açmak için Flicksy’yi destekle.", "Işıltı"],
-    ru: ["Фон", "Стандарт", "Чёрный", "Твой цвет", "Цвета для поддержавших. Фиолетовый доступен всем.", "Поддержи Flicksy, чтобы открыть этот цвет.", "Свечение"],
-    es: ["Fondo", "Original", "Negro", "Tu color", "Los colores son para quienes apoyan. El violeta es gratis.", "Apoya a Flicksy para desbloquear este color.", "Resplandor"],
-    fr: ["Fond", "Par défaut", "Noir", "Ta couleur", "Les couleurs sont pour les soutiens. Le violet est gratuit.", "Soutiens Flicksy pour débloquer cette couleur.", "Halo"],
-    de: ["Hintergrund", "Standard", "Schwarz", "Deine Farbe", "Farben sind für Unterstützer. Violett ist frei.", "Unterstütze Flicksy, um diese Farbe freizuschalten.", "Leuchten"]
+    en: ["Background", "Default", "Black", "Your colour", "Colours are for supporters. Violet is free.", "Support Flicksy to unlock this colour.", "Glow", "Text", "Font"],
+    fa: ["پس‌زمینه", "پیش‌فرض", "مشکی", "رنگ تو", "رنگ‌ها مخصوص حامی‌هاست. بنفش برای همه آزاد است.", "برای باز شدن این رنگ، از Flicksy حمایت کن.", "هاله‌ی رنگی", "متن", "فونت"],
+    ar: ["الخلفية", "الافتراضي", "أسود", "لونك", "الألوان للداعمين. البنفسجي متاح للجميع.", "ادعم Flicksy لفتح هذا اللون.", "التوهّج", "النص", "الخط"],
+    tr: ["Arka plan", "Varsayılan", "Siyah", "Rengin", "Renkler destekçilere özel. Mor herkese açık.", "Bu rengi açmak için Flicksy’yi destekle.", "Işıltı", "Metin", "Yazı tipi"],
+    ru: ["Фон", "Стандарт", "Чёрный", "Твой цвет", "Цвета для поддержавших. Фиолетовый доступен всем.", "Поддержи Flicksy, чтобы открыть этот цвет.", "Свечение", "Текст", "Шрифт"],
+    es: ["Fondo", "Original", "Negro", "Tu color", "Los colores son para quienes apoyan. El violeta es gratis.", "Apoya a Flicksy para desbloquear este color.", "Resplandor", "Texto", "Fuente"],
+    fr: ["Fond", "Par défaut", "Noir", "Ta couleur", "Les couleurs sont pour les soutiens. Le violet est gratuit.", "Soutiens Flicksy pour débloquer cette couleur.", "Halo", "Texte", "Police"],
+    de: ["Hintergrund", "Standard", "Schwarz", "Deine Farbe", "Farben sind für Unterstützer. Violett ist frei.", "Unterstütze Flicksy, um diese Farbe freizuschalten.", "Leuchten", "Text", "Schriftart"]
   };
   var strings = {};
   Object.keys(TEXT).forEach(function (lang) {
@@ -28,6 +28,50 @@
   });
   S.addStrings(strings);
   var st = S.st;
+
+  // ---------- fonts ----------
+  var LATIN = "U+0020-024F, U+0400-04FF, U+2010-2027, U+20AC";
+  var ARABIC = "U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF";
+  var faces = "";
+  function face(id, file, weight, range) {
+    faces += "@font-face{font-family:'Fx-" + id + "';src:url('/font/" + file + "');font-weight:" + weight +
+      ";font-display:swap;unicode-range:" + range + "}";
+  }
+  ["nunito", "lora"].forEach(function (id) {
+    face(id, id + "-latin", "400 800", "U+0020-00FF, U+2010-2027, U+20AC");
+    face(id, id + "-latin-ext", "400 800", "U+0100-024F");
+    face(id, id + "-cyrillic", "400 800", "U+0400-04FF");
+  });
+  face("estedad", "estedad-arabic", "100 900", ARABIC);
+  face("rubik", "rubik-arabic", "300 900", ARABIC);
+  face("naskh", "noto-naskh-arabic-arabic", "400 700", ARABIC);
+  face("samim", "samim", "100 500", ARABIC);
+  face("samim", "samim-bold", "600 900", ARABIC);
+  face("sahel", "sahel", "100 900", ARABIC);
+  face("koodak", "koodak", "400", ARABIC);
+  var fontStyle = document.createElement("style");
+  fontStyle.textContent = faces;
+  document.head.appendChild(fontStyle);
+
+  // The first one of each list is the app's own font.
+  var LISTS = {
+    latin: [["", "Manrope"], ["nunito", "Nunito"], ["lora", "Lora"]],
+    fa: [["", "وزیرمتن"], ["estedad", "استعداد"], ["koodak", "کودک"], ["samim", "صمیم"], ["sahel", "ساحل"]],
+    ar: [["", "Vazirmatn"], ["naskh", "Noto Naskh"], ["rubik", "Rubik"]]
+  };
+  var SAMPLE = {
+    en: "Tonight’s film", fa: "امشب چه فیلمی ببینیم؟", ar: "ماذا نشاهد الليلة؟", tr: "Bu akşamın filmi",
+    ru: "Что посмотрим вечером?", es: "La película de esta noche", fr: "Le film de ce soir", de: "Der Film für heute Abend"
+  };
+  function script() { return I18N.lang === "fa" || I18N.lang === "ar" ? I18N.lang : "latin"; }
+  function chosen() {
+    var id = load("fx_font_" + script(), "");
+    return LISTS[script()].some(function (f) { return f[0] === id; }) ? id : "";
+  }
+  function family(id) {
+    var own = "'Manrope', 'Vazirmatn', sans-serif";
+    return id ? "'Fx-" + id + "', " + own : own;
+  }
 
   function load(key, def) { try { return localStorage.getItem(key) || def; } catch (e) { return def; } }
   function save(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
@@ -92,13 +136,18 @@
       if (to) return a === undefined ? to : "color-mix(in srgb, " + to + " " + Math.round(a * 100) + "%, transparent)";
       return m;
     });
+    var font = chosen();
+    if (font) {
+      css = css.replace(/((?:^|;)\s*(?:font-family|font)\s*:[^;]*?)(["']?\b(?:Manrope|Vazirmatn)\b["']?)/g,
+        "$1\"Fx-" + font + "\", $2");
+    }
     return css.replace(/\u0001/g, function () { return keep.shift(); });
   }
 
   function walk(rules) {
     for (var i = 0; i < rules.length; i++) {
       var r = rules[i];
-      if (r.style) {
+      if (r.style && r.type !== 5) { // 5 = @font-face, left alone
         var was = originals.has(r) ? originals.get(r) : r.style.cssText;
         var now = repaint(was);
         if (now !== was) { originals.set(r, was); r.style.cssText = now; }
@@ -188,6 +237,35 @@
       }, st("th_glow")) }));
       body.appendChild(glowBox);
 
+      body.appendChild(S.label(st("th_text")));
+      var fontBox = S.group("inner");
+      var open = false;
+      function fonts() {
+        var list = LISTS[script()];
+        var now = chosen();
+        fontBox.textContent = "";
+        var head = S.row({ label: st("th_font"), noChev: true, onTap: function () { open = !open; fonts(); } });
+        var value = el("span", "val", list.filter(function (f) { return f[0] === now; })[0][1] + (open ? " ▴" : " ▾"));
+        value.style.fontFamily = family(now);
+        head.appendChild(value);
+        fontBox.appendChild(head);
+        if (!open) return;
+        list.forEach(function (f) {
+          var line = S.row({ label: SAMPLE[I18N.lang] || SAMPLE.en, value: f[1], noChev: true, onTap: function () {
+            save("fx_font_" + script(), f[0]);
+            apply();
+            fonts();
+          } });
+          line.style.fontFamily = family(f[0]);
+          var check = el("span", "s-check" + (f[0] === now ? "" : " off"));
+          check.innerHTML = S.CHECK;
+          line.appendChild(check);
+          fontBox.appendChild(line);
+        });
+      }
+      fonts();
+      body.appendChild(fontBox);
+
       // The maker and the supporters are on the family list, marked "self" for the viewer.
       FX.api("/api/family").then(function (res) {
         if (res.status !== 200) return;
@@ -203,6 +281,9 @@
 
   apply();
   window.addEventListener("load", apply);
-  // other files add their styles later
-  if (window.MutationObserver) new MutationObserver(apply).observe(document.head, { childList: true });
+  // other files add their styles later, and each language has its own font
+  if (window.MutationObserver) {
+    new MutationObserver(apply).observe(document.head, { childList: true });
+    new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  }
 })();
