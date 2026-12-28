@@ -19,7 +19,7 @@
       sx_follow: "Follow", sx_request: "Request", sx_following: "Following", sx_requested: "Requested",
       sx_unfollow: "Unfollow", sx_cancel_req: "Cancel request", sx_cancel: "Cancel",
       sx_following_n: "Following",
-      sx_movies: "Movies", sx_episodes: "Episodes", sx_watchtime: "Watch time", sx_wt_mo: "mo", sx_wt_d: "d", sx_wt_h: "h", sx_followers: "Followers",
+      sx_movies: "Movies", sx_episodes: "Episodes", sx_watchtime: "Watch time", sx_id_copied: "ID copied", sx_wt_mo: "mo", sx_wt_d: "d", sx_wt_h: "h", sx_followers: "Followers",
       sx_lists: "Public lists", sx_lists_empty: "No public lists yet.",
       sx_lists_locked: "This profile is private. Public lists can still be opened from their share links.",
       sx_private_badge: "Private profile", sx_list_count: "{n} titles",
@@ -61,7 +61,7 @@
       sx_follow: "دنبال کردن", sx_request: "درخواست", sx_following: "دنبال می‌کنی", sx_requested: "درخواست داده‌ای",
       sx_unfollow: "لغو دنبال کردن", sx_cancel_req: "لغو درخواست", sx_cancel: "انصراف",
       sx_following_n: "دنبال‌شونده",
-      sx_movies: "فیلم", sx_episodes: "اپیزود", sx_watchtime: "زمان تماشا", sx_wt_mo: " ماه", sx_wt_d: " روز", sx_wt_h: " ساعت", sx_followers: "دنبال‌کننده",
+      sx_movies: "فیلم", sx_episodes: "اپیزود", sx_watchtime: "زمان تماشا", sx_id_copied: "آیدی کپی شد", sx_wt_mo: " ماه", sx_wt_d: " روز", sx_wt_h: " ساعت", sx_followers: "دنبال‌کننده",
       sx_lists: "لیست‌های عمومی", sx_lists_empty: "هنوز لیست عمومی ندارد.",
       sx_lists_locked: "این پروفایل خصوصی است. لیست‌های عمومی را هنوز می‌شود با لینک اشتراک‌شان باز کرد.",
       sx_private_badge: "پروفایل خصوصی", sx_list_count: "{n} عنوان",
@@ -101,7 +101,7 @@
       sx_follow: "متابعة", sx_request: "طلب", sx_following: "تتابعه", sx_requested: "تم الطلب",
       sx_unfollow: "إلغاء المتابعة", sx_cancel_req: "إلغاء الطلب", sx_cancel: "إلغاء",
       sx_following_n: "يتابع",
-      sx_movies: "أفلام", sx_episodes: "حلقات", sx_watchtime: "وقت المشاهدة", sx_wt_mo: " ش", sx_wt_d: " ي", sx_wt_h: " س", sx_followers: "متابعون",
+      sx_movies: "أفلام", sx_episodes: "حلقات", sx_watchtime: "وقت المشاهدة", sx_id_copied: "تم نسخ المعرّف", sx_wt_mo: " ش", sx_wt_d: " ي", sx_wt_h: " س", sx_followers: "متابعون",
       sx_lists: "القوائم العامة", sx_lists_empty: "لا توجد قوائم عامة بعد.",
       sx_lists_locked: "هذا الملف خاص. ما زال يمكن فتح القوائم العامة من روابط مشاركتها.",
       sx_private_badge: "ملف خاص", sx_list_count: "{n} عنوان",
@@ -146,7 +146,7 @@
       sx_follow: "Takip et", sx_request: "İstek gönder", sx_following: "Takiptesin", sx_requested: "İstek gönderildi",
       sx_unfollow: "Takibi bırak", sx_cancel_req: "İsteği geri çek", sx_cancel: "Vazgeç",
       sx_following_n: "Takip",
-      sx_movies: "Film", sx_episodes: "Bölüm", sx_watchtime: "İzleme süresi", sx_wt_mo: " ay", sx_wt_d: " g", sx_wt_h: " sa", sx_followers: "Takipçi",
+      sx_movies: "Film", sx_episodes: "Bölüm", sx_watchtime: "İzleme süresi", sx_id_copied: "Kimlik kopyalandı", sx_wt_mo: " ay", sx_wt_d: " g", sx_wt_h: " sa", sx_followers: "Takipçi",
       sx_lists: "Herkese açık listeler", sx_lists_empty: "Henüz herkese açık liste yok.",
       sx_lists_locked: "Bu profil gizli. Herkese açık listeler paylaşım bağlantılarıyla yine açılabilir.",
       sx_private_badge: "Gizli profil", sx_list_count: "{n} yapım",
@@ -191,7 +191,7 @@
       sx_follow: "Подписаться", sx_request: "Запрос", sx_following: "Вы подписаны", sx_requested: "Запрос отправлен",
       sx_unfollow: "Отписаться", sx_cancel_req: "Отменить запрос", sx_cancel: "Отмена",
       sx_following_n: "Подписки",
-      sx_movies: "Фильмы", sx_episodes: "Серии", sx_watchtime: "Время просмотра", sx_wt_mo: " мес", sx_wt_d: " дн", sx_wt_h: " ч", sx_followers: "Подписчики",
+      sx_movies: "Фильмы", sx_episodes: "Серии", sx_watchtime: "Время просмотра", sx_id_copied: "ID скопирован", sx_wt_mo: " мес", sx_wt_d: " дн", sx_wt_h: " ч", sx_followers: "Подписчики",
       sx_lists: "Публичные списки", sx_lists_empty: "Публичных списков пока нет.",
       sx_lists_locked: "Профиль закрыт. Публичные списки всё равно открываются по ссылкам.",
       sx_private_badge: "Закрытый профиль", sx_list_count: "{n} шт.",
@@ -236,7 +236,7 @@
       sx_follow: "Seguir", sx_request: "Solicitar", sx_following: "Siguiendo", sx_requested: "Solicitado",
       sx_unfollow: "Dejar de seguir", sx_cancel_req: "Cancelar solicitud", sx_cancel: "Cancelar",
       sx_following_n: "Siguiendo",
-      sx_movies: "Películas", sx_episodes: "Episodios", sx_watchtime: "Tiempo visto", sx_wt_mo: " m", sx_wt_d: " d", sx_wt_h: " h", sx_followers: "Seguidores",
+      sx_movies: "Películas", sx_episodes: "Episodios", sx_watchtime: "Tiempo visto", sx_id_copied: "ID copiado", sx_wt_mo: " m", sx_wt_d: " d", sx_wt_h: " h", sx_followers: "Seguidores",
       sx_lists: "Listas públicas", sx_lists_empty: "Aún no hay listas públicas.",
       sx_lists_locked: "Este perfil es privado. Las listas públicas aún se abren con sus enlaces.",
       sx_private_badge: "Perfil privado", sx_list_count: "{n} títulos",
@@ -281,7 +281,7 @@
       sx_follow: "Suivre", sx_request: "Demander", sx_following: "Suivi", sx_requested: "Demandé",
       sx_unfollow: "Ne plus suivre", sx_cancel_req: "Annuler la demande", sx_cancel: "Annuler",
       sx_following_n: "Abonnements",
-      sx_movies: "Films", sx_episodes: "Épisodes", sx_watchtime: "Temps de visionnage", sx_wt_mo: " mois", sx_wt_d: " j", sx_wt_h: " h", sx_followers: "Abonnés",
+      sx_movies: "Films", sx_episodes: "Épisodes", sx_watchtime: "Temps de visionnage", sx_id_copied: "ID copié", sx_wt_mo: " mois", sx_wt_d: " j", sx_wt_h: " h", sx_followers: "Abonnés",
       sx_lists: "Listes publiques", sx_lists_empty: "Pas encore de liste publique.",
       sx_lists_locked: "Ce profil est privé. Les listes publiques restent accessibles par leurs liens.",
       sx_private_badge: "Profil privé", sx_list_count: "{n} titres",
@@ -326,7 +326,7 @@
       sx_follow: "Folgen", sx_request: "Anfragen", sx_following: "Folgst du", sx_requested: "Angefragt",
       sx_unfollow: "Nicht mehr folgen", sx_cancel_req: "Anfrage zurückziehen", sx_cancel: "Abbrechen",
       sx_following_n: "Folge ich",
-      sx_movies: "Filme", sx_episodes: "Folgen", sx_watchtime: "Sehzeit", sx_wt_mo: " Mon.", sx_wt_d: " T", sx_wt_h: " Std.", sx_followers: "Follower",
+      sx_movies: "Filme", sx_episodes: "Folgen", sx_watchtime: "Sehzeit", sx_id_copied: "ID kopiert", sx_wt_mo: " Mon.", sx_wt_d: " T", sx_wt_h: " Std.", sx_followers: "Follower",
       sx_lists: "Öffentliche Listen", sx_lists_empty: "Noch keine öffentlichen Listen.",
       sx_lists_locked: "Dieses Profil ist privat. Öffentliche Listen lassen sich weiter über ihre Links öffnen.",
       sx_private_badge: "Privates Profil", sx_list_count: "{n} Titel",
@@ -452,7 +452,7 @@
       ".sp-own-stats { margin-top: 0; padding-top: 0; border-top: none; }" +
       ".sp-locked { margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--surface); border: 1px dashed var(--line); font-size: 13px; line-height: 1.8; color: var(--muted); }" +
       /* profile: the cover fades into the page and the avatar overlaps it */
-      ".sp-idline { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 5px 13px; border-radius: 999px; font-size: 12.5px; color: #cfc2ff; background: rgba(139,92,246,.16); border: 1px solid rgba(168,85,247,.28); direction: ltr; }" +
+      ".sp-idline { display: inline-block; margin-top: 4px; padding: 4px 0; border: 0; background: none; font-size: 13px; color: var(--muted); direction: ltr; cursor: pointer; }" +
       ".pf-head { position: relative; }" +
       ".spage .pf-cover { margin: 0; }" +
       ".spage .page-scroll, .sheet { overflow-x: hidden; }" +
@@ -715,21 +715,6 @@
     if (reopen) reopen();
   }
 
-  function miniMosaic(posters) {
-    var box = el("div", "lmosaic");
-    for (var i = 0; i < 4; i++) {
-      var cell = el("div", "lcell");
-      if (posters[i]) {
-        var img = el("img");
-        img.src = posters[i];
-        img.alt = "";
-        img.loading = "lazy";
-        cell.appendChild(img);
-      }
-      box.appendChild(cell);
-    }
-    return box;
-  }
 
   // ---------- profile pieces shared by your profile and other people's ----------
   function num(n) { return Number(n || 0).toLocaleString("en-US"); }
@@ -927,6 +912,30 @@
     into.appendChild(row);
   }
 
+  // The "@name · number" line: a tap copies the numeric Flicksy ID.
+  function idLine(text, id) {
+    return button("sp-idline", text, function () {
+      if (!id) return;
+      var value = String(id);
+      function done() { FX.haptic(); FX.toast(lt("sx_id_copied")); }
+      // older Telegram webviews have no clipboard API
+      function old() {
+        var box = document.createElement("textarea");
+        box.value = value;
+        box.setAttribute("readonly", "");
+        box.style.cssText = "position:fixed;opacity:0";
+        document.body.appendChild(box);
+        box.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) {}
+        box.remove();
+        if (ok) done(); else FX.toast(value);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(value).then(done, old);
+      else old();
+    });
+  }
+
   function drawProfile(p) {
     var root = p.root;
     clear(root);
@@ -963,7 +972,7 @@
     var sub = [];
     if (pr.username) sub.push("@" + pr.username);
     sub.push(pr.public_id);
-    body.appendChild(el("div", "sp-idline", sub.join(" · ")));
+    body.appendChild(idLine(sub.join(" · "), pr.public_id));
     if (pr.is_private) {
       var ptag = el("div");
       ptag.appendChild(el("span", "tag sp-priv-tag", lt("sx_private_badge")));
@@ -984,8 +993,8 @@
     }
 
     var vstats = el("div", "pf-stats");
-    vstats.appendChild(pfStat(lt("sx_movies"), num(d.stats && d.stats.movies)));
     vstats.appendChild(pfStat(lt("sx_episodes"), num(d.stats && d.stats.episodes)));
+    vstats.appendChild(pfStat(lt("sx_movies"), num(d.stats && d.stats.movies)));
     vstats.appendChild(pfStat(lt("sx_watchtime"), watchTime(d.badges)));
     body.appendChild(vstats);
 
@@ -998,8 +1007,8 @@
     } else {
       var row = el("div", "hscroll");
       d.lists.forEach(function (l) {
-        var c = button("lcard", null, function () { if (FX.openListByCode) FX.openListByCode(l.share_code); });
-        c.appendChild(miniMosaic(l.posters || []));
+        var c = button("lcard wide", null, function () { if (FX.openListByCode) FX.openListByCode(l.share_code); });
+        c.appendChild(FX.slantCover(l.posters || []));
         c.appendChild(el("div", "ptitle", l.title));
         c.appendChild(el("div", "psub", lt("sx_list_count", { n: l.count })));
         row.appendChild(c);
@@ -1456,7 +1465,7 @@
       var idParts = [];
       if (me.username) idParts.push("@" + me.username);
       idParts.push(me.public_id);
-      fg.appendChild(el("div", "sp-idline", idParts.join(" · ")));
+      fg.appendChild(idLine(idParts.join(" · "), me.public_id));
     }
     var socHolder = el("div");
     fg.appendChild(socHolder);
@@ -1467,8 +1476,8 @@
     var sEps = pfStat(lt("sx_episodes"), "–");
     var sTime = pfStat(lt("sx_watchtime"), "–");
     var stats = el("div", "pf-stats");
-    stats.appendChild(sMovies);
     stats.appendChild(sEps);
+    stats.appendChild(sMovies);
     stats.appendChild(sTime);
     view.appendChild(stats);
 
