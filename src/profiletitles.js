@@ -13,9 +13,10 @@ const KINDS = {
   series: { type: "tv", statuses: ["watched", "watching"] },
 };
 
-// Sets items[i].progress = { watched, total } for series: the profile owner's watched episodes and the
-// same episode total the series page shows (all seasons except specials).
+// Sets items[i].progress = { watched, total, ended } for series: the profile owner's watched episodes,
+// the episodes aired so far (specials excluded), and whether TMDB says no more seasons will come.
 async function addProgress(env, ownerId, rows, items) {
+  if (!env.TMDB_TOKEN) return;
   try {
     const ids = rows.map((r) => r.title_id);
     const found = await env.DB.prepare(
@@ -27,19 +28,16 @@ async function addProgress(env, ownerId, rows, items) {
     const seen = new Map((found.results || []).map((r) => [r.title_id, r.n]));
     await Promise.all(
       rows.map(async (r, i) => {
-        const watched = seen.get(r.title_id) || 0;
-        // marked as watched as a whole, without single episodes: a full bar, no request needed
-        if (!watched && r.status === "watched") {
-          items[i].progress = { watched: 1, total: 1 };
-          return;
-        }
-        if (!env.TMDB_TOKEN) return;
         try {
           const res = await tmdbGet(env, "/tv/" + r.tmdb_id + "?language=en-US", 6 * 60 * 60);
-          const total = ((res.data && res.data.seasons) || [])
-            .filter((s) => s.season_number >= 1 && s.episode_count > 0)
-            .reduce((sum, s) => sum + s.episode_count, 0);
-          if (total > 0) items[i].progress = { watched: Math.min(watched, total), total: total };
+          if (!res.data) return;
+          const total = airedCount(res.data);
+          if (!total) return;
+          let watched = seen.get(r.title_id) || 0;
+          // marked as watched as a whole, without single episodes
+          if (!watched && r.status === "watched") watched = total;
+          const ended = res.data.status === "Ended" || res.data.status === "Canceled";
+          items[i].progress = { watched: Math.min(watched, total), total: total, ended: ended };
         } catch (e) {
           // no bar for this one
         }
@@ -48,6 +46,18 @@ async function addProgress(env, ownerId, rows, items) {
   } catch (e) {
     // the shelf still works without bars
   }
+}
+
+function airedCount(show) {
+  const seasons = (show.seasons || []).filter((s) => s.season_number >= 1 && s.episode_count > 0);
+  const last = show.last_episode_to_air;
+  if (!last || !(last.season_number >= 1)) return seasons.reduce((sum, s) => sum + s.episode_count, 0);
+  return seasons.reduce((sum, s) => {
+    if (s.season_number < last.season_number) return sum + s.episode_count;
+    // some shows number episodes across all seasons, so never count more than the season holds
+    if (s.season_number === last.season_number) return sum + Math.min(last.episode_number, s.episode_count);
+    return sum;
+  }, 0);
 }
 
 export async function handleProfileTitles(url, env, user) {
