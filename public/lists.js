@@ -313,16 +313,44 @@
     return box;
   }
 
+  // Profile list cover: up to three posters side by side, cut on a slant.
+  function slantCover(posters) {
+    var box = el("div", "lslant");
+    posters.slice(0, 3).forEach(function (src) {
+      var cell = el("span");
+      var img = el("img");
+      img.src = src;
+      img.alt = "";
+      img.loading = "lazy";
+      cell.appendChild(img);
+      box.appendChild(cell);
+    });
+    return box;
+  }
+  FX.slantCover = slantCover;
+  try {
+    var slantCss = document.createElement("style");
+    slantCss.textContent =
+      ".lcard.wide { width: 176px; }" +
+      ".lcard.wide .lnew-box { aspect-ratio: 5 / 4; }" +
+      ".lslant { display: flex; direction: ltr; gap: 3px; aspect-ratio: 5 / 4; border-radius: 14px; overflow: hidden; background: #15152f; border: 1px solid var(--line); box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .8); }" +
+      ".lslant span { position: relative; flex: 1; min-width: 0; overflow: hidden; transform: skewX(-10deg); }" +
+      ".lslant span:first-child { margin-left: -9%; }" +
+      ".lslant span:last-child { margin-right: -9%; }" +
+      ".lslant img { position: absolute; top: 0; left: -20%; width: 140%; max-width: none; height: 100%; object-fit: cover; transform: skewX(10deg); }";
+    document.head.appendChild(slantCss);
+  } catch (e) {}
+
   function listCard(l) {
-    var card = button("lcard", null, function () { openListPage({ id: l.id }); });
-    card.appendChild(mosaic(l.posters || []));
+    var card = button("lcard wide", null, function () { openListPage({ id: l.id }); });
+    card.appendChild(slantCover(l.posters || []));
     card.appendChild(el("div", "ptitle", l.title));
     card.appendChild(el("div", "psub", lt("list_count", { n: l.count })));
     return card;
   }
 
   function newCard(handler) {
-    var card = button("lcard", null, handler);
+    var card = button("lcard wide", null, handler);
     var box = el("div", "lnew-box");
     box.appendChild(icon("plus", 26));
     card.appendChild(box);
