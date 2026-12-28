@@ -37,23 +37,37 @@
   try {
     var css = document.createElement("style");
     css.textContent =
-      ".sh-bar { position: absolute; left: 8px; right: 8px; bottom: 8px; height: 5px; border-radius: 9px; overflow: hidden; background: rgba(0,0,0,.6); box-shadow: 0 0 0 1px rgba(255,255,255,.18); }" +
-      ".sh-bar i { display: block; height: 100%; border-radius: 9px; background: var(--accent); }" +
-      ".sh-bar.done i { background: var(--ok); }" +
-      ".pimg.has-bar .badge-status { bottom: 19px; }";
+      ".sh-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(0,0,0,.65); }" +
+      ".sh-bar i { display: block; height: 100%; }" +
+      ".sh-sec .pimg.has-bar { border-bottom: 0; }" +
+      ".sh-count { direction: ltr; unicode-bidi: isolate; display: inline-block; font-weight: 700; }" +
+      // the profile shelves and their "see all" page show no tick on the posters
+      ".sh-sec .badge-status.s-watched, .sh-all .badge-status.s-watched { display: none; }";
     document.head.appendChild(css);
   } catch (e) {}
 
-  // A thin bar at the bottom of a series poster: how much of it the profile owner has watched.
-  function addBar(card, progress) {
+  // Series: a bar on the bottom edge of the poster and "watched/aired" under the title.
+  // Gold = still watching, green = caught up with more to come, purple = finished for good (the same in every theme).
+  function addBar(card, progress, year) {
     var box = card.querySelector(".pimg");
     if (!box || !progress || !progress.total) return;
-    var bar = el("span", "sh-bar" + (progress.watched >= progress.total ? " done" : ""));
+    var done = progress.watched >= progress.total;
+    // set on the element, so the theme's colour rewriting leaves them alone
+    var colour = !done ? "#f5c451" : progress.ended ? "#a855f7" : "#34d399";
+    var bar = el("span", "sh-bar");
     var fill = el("i");
     fill.style.width = Math.round((progress.watched / progress.total) * 100) + "%";
+    fill.style.background = colour;
     bar.appendChild(fill);
     box.classList.add("has-bar");
     box.appendChild(bar);
+    var sub = card.querySelector(".psub");
+    if (!sub) return;
+    var count = el("span", "sh-count", progress.watched + "/" + progress.total);
+    count.style.color = colour;
+    clear(sub);
+    sub.appendChild(count);
+    if (year) sub.appendChild(document.createTextNode(" · " + year));
   }
 
   var current = null; // the shelves on screen: their count labels
@@ -66,7 +80,7 @@
 
   function openAll(pid, kind) {
     FX.openPage(tr("all_" + kind), function (body) {
-      var grid = el("div", "grid");
+      var grid = el("div", "grid sh-all");
       body.appendChild(grid);
       var foot = el("div", "sh-foot");
       body.appendChild(foot);
@@ -109,7 +123,7 @@
       var row = el("div", "hscroll");
       d.items.forEach(function (it) {
         var card = FX.posterCard(it);
-        addBar(card, it.progress);
+        addBar(card, it.progress, it.year);
         row.appendChild(card);
       });
       sec.appendChild(row);
