@@ -144,7 +144,7 @@
       body.appendChild(S.label(st("sup_thanks_head")));
       body.appendChild(item(st("sup_badge"), st("sup_badge_d")));
       body.appendChild(item(st("sup_name"), st("sup_name_d")));
-      body.appendChild(item(st("sup_color"), st("sup_color_d"), true, true));
+      body.appendChild(item(st("sup_color"), st("sup_color_d"), true, false));
       body.appendChild(FX.button("big-pill", st("sup_see"), function () { FX.haptic(); openFamily(); }));
     });
   }
