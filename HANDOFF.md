@@ -1,14 +1,26 @@
 # Flicksy – HANDOFF (read this first in a new chat)
 
-Last updated: Dec 26, 2026.
+Last updated: Dec 28, 2026.
 
-## Dec 26, 2026 (READ FIRST; newer than everything below)
-**Next chat = LOOK / APPEARANCE (theme).** Two parts: (1) what supporters were promised: "your own colour" (shown as Soon on the Support page); (2) a few ideas of his own, not told yet: ASK him first. Then a clickable mock before building. The Theme row in Settings is still "Soon"; see the theme screen in `docs/settings-sample.html`.
+## Dec 28, 2026 (READ FIRST; newer than everything below)
+**LOOK / APPEARANCE is DONE and live** (Settings > Theme). Files: `public/settings-theme.js` (everything on the phone), `src/fonts.js` (`GET /font/<name>`, public). No SQL.
+- Background: **Default** (his name for it, not "Dark") or **Black**. Light mode NOT built.
+- 8 colours, supporters and maker only (violet free; checked on the phone via `/api/family`, relation `self`). It is the ONLY paid appearance feature: he does not want most things paid.
+- **Glow** switch (the blurred blobs behind the page): free, on by default.
+- Fonts, free, one row that follows the app language: Latin + Russian = Manrope / Nunito / Lora; fa = Vazirmatn / Estedad / Koodak / Samim / Sahel; ar = Vazirmatn / Noto Naskh / Rubik. Served by our Worker from pinned jsDelivr files (no font site on the phone). Share cards keep the old font.
+- How recolouring works: `settings-theme.js` rewrites the loaded CSS rules (violet shades -> `--accent`, navy surfaces -> neutral or tinted) and the font names. So new CSS follows the theme by itself; colours set inline in JS or drawn on canvas do not.
+- "Colour from poster" was built, tested and REMOVED: he finds title pages classier without it. Do not suggest it again.
+- He likes to SEE a clickable mock first, keep earlier versions beside new ones, minimal and matching the app's sizes.
+Live versions: `settings-theme.js?v=7`, `settings-support.js?v=2`.
+Nothing is queued: ask him what is next.
+
+## Dec 26, 2026
+(The appearance work planned here is finished: see Dec 28.)
 **Support Flicksy is DONE and tested with a real 1-Star payment** (schema 28, table `support_payments`; `src/support.js`; `public/settings-support.js`; Stars only, any amount 1-10000, no Gram because perks are digital goods). Flow: payment -> "Welcome to Flicksy Family" in the user's language -> supporter badge -> "New supporter" post in the private channel (secret `SUPPORT_CHAT_ID`). `/paysupport <text>` goes to that channel; a Reply there is sent to the person. Flicksy Family = maker (first account) + supporters, with follow buttons; supporters always show the supporter badge there (golden seal with heart, drawn in `public/badges.js`; he rejected F-logo and other variants).
 Live versions: `badges.js?v=9`, `social.js?v=60`, `settings-support.js?v=1`, `backup.js?v=48`.
 Still waiting: new D1 Insights shots (see Dec 25), import speed on his phone, the greyed-out .csv (Dec 25, kept for later).
 
-## Dec 25, 2026 (READ FIRST; newer than section 0 below, whose D1 "Next" and Dec 23 test plan are done)
+## Dec 25, 2026 (newer than section 0 below, whose D1 "Next" and Dec 23 test plan are done)
 **D1 (Insights Dec 24, 24 h):** 556k rows read, 7k written, 4k queries, 4.59 MB. Top: episode count 467k (82 runs x 5.7k rows), profile movie/series count 41k (28 runs), library list 35k, status counts 25k, episode insert 10k. Why 82 vs 28 runs was never explained (they ran in the same batch).
 **Fixed and live:** comment / list / episode writes keep the `profilecounts` cache; `episodes.js` corrects the saved episode number inside the same batch; `social.js` counts and saves in one statement; `/api/import-sync` drops the cache. He checked tick / untick: correct.
 **Next:** new D1 Insights with the Count and Rows read columns after a normal day.
