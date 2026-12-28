@@ -475,6 +475,12 @@
       ".pf-name { margin-top: 14px; font-size: 30px; font-weight: 900; letter-spacing: -.8px; line-height: 1.15; }" +
       ".pf-soc { display: flex; gap: 18px; margin-top: 10px; font-size: 13px; color: #cfcfe6; }" +
       ".pf-soc b { color: #fff; }" +
+      ".pf-bio { margin: 12px 0 0; font-size: 14px; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; unicode-bidi: plaintext; text-align: start; }" +
+      ".pf-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; min-height: 32px; }" +
+      ".pf-row .pf-soc { margin: 0; }" +
+      ".pf-links { display: flex; flex-wrap: wrap; direction: ltr; gap: 2px; margin-inline-start: auto; color: #cfcfe6; }" +
+      ".pf-link { display: grid; place-items: center; min-width: 30px; height: 32px; padding: 0; font-size: 12.5px; font-weight: 700; text-align: center; }" +
+      ".pf-link svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }" +
       ".pf-stats { display: flex; direction: ltr; margin: 20px 0 2px; }" +
       ".pf-stat { flex: 1; text-align: center; }" +
       ".pf-stat + .pf-stat { border-inline-start: 1px solid var(--line); }" +
@@ -842,6 +848,59 @@
     return soc;
   }
 
+  // Links: we store only the username (website: host and path), the address is built here.
+  var NETS = [
+    ["instagram", "Instagram", "https://instagram.com/", '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8"/>'],
+    ["x", "X", "https://x.com/", '<path d="M4 4l16 16"/><path d="M20 4L4 20"/>'],
+    ["tiktok", "TikTok", "https://tiktok.com/@", '<path d="M10 18V5l9-2v11"/><circle cx="6.8" cy="18" r="3.2"/><circle cx="15.8" cy="14" r="3.2"/>'],
+    ["youtube", "YouTube", "https://youtube.com/@", '<rect x="2.8" y="6" width="18.4" height="12" rx="3.5"/><path d="M10.2 9.4l5 2.6-5 2.6z"/>'],
+    ["letterboxd", "Letterboxd", "https://letterboxd.com/", '<circle cx="6.5" cy="12" r="3.6"/><circle cx="12" cy="12" r="3.6"/><circle cx="17.5" cy="12" r="3.6"/>'],
+    ["website", "Website", "https://", '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.4 2.5 3.6 5.6 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.6-3.6-9S9.6 5.5 12 3z"/>']
+  ];
+
+  function openOutside(url) {
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.openLink) tg.openLink(url);
+    else window.open(url, "_blank", "noopener");
+  }
+
+  // Up to 4 logos are all shown; with more, 3 and a "+n" button that shows the rest.
+  function linkIcons(socials) {
+    var have = NETS.filter(function (n) { return socials && typeof socials[n[0]] === "string" && socials[n[0]]; });
+    if (!have.length) return null;
+    var box = el("div", "pf-links");
+    function add(n) {
+      var b = button("pf-link", null, function () { openOutside(n[2] + socials[n[0]]); });
+      b.setAttribute("aria-label", n[1]);
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + n[3] + "</svg>";
+      box.appendChild(b);
+    }
+    var first = have.length > 4 ? 3 : have.length;
+    have.slice(0, first).forEach(add);
+    if (have.length > first) {
+      var more = button("pf-link", "+" + (have.length - first), function () {
+        more.remove();
+        have.slice(first).forEach(add);
+      });
+      box.appendChild(more);
+    }
+    return box;
+  }
+
+  // The bio, then one line: followers / following on one side, the links on the other.
+  function aboutBlock(into, pr, soc) {
+    if (pr && pr.bio) {
+      var bio = el("p", "pf-bio", pr.bio);
+      bio.setAttribute("dir", "auto");
+      into.appendChild(bio);
+    }
+    var row = el("div", "pf-row");
+    row.appendChild(soc);
+    var links = linkIcons(pr && pr.socials);
+    if (links) row.appendChild(links);
+    into.appendChild(row);
+  }
+
   function drawProfile(p) {
     var root = p.root;
     clear(root);
@@ -887,7 +946,7 @@
     }
     // the lists open for you when the person allows it (a private profile: only when you follow them)
     var canOpenLists = d.relation === "self" || (d.follows_visible !== false && (!pr.is_private || d.relation === "following"));
-    body.appendChild(socLine(d.stats, canOpenLists, pr.public_id));
+    aboutBlock(body, pr, socLine(d.stats, canOpenLists, pr.public_id));
 
     if (d.relation !== "self") {
       var act = el("div", "sp-act");
@@ -1396,7 +1455,7 @@
       if (FX.shelvesCounts) FX.shelvesCounts(st);
       if (FX.badgeAttach) FX.badgeAttach(myName, res.data.badges, { own: true });
       clear(socHolder);
-      socHolder.appendChild(socLine(st, true));
+      aboutBlock(socHolder, res.data.profile, socLine(st, true));
     }).catch(function () {});
     FX.api("/api/lists").then(function (res) {
       if (res.status !== 200 || !head.isConnected) return;
