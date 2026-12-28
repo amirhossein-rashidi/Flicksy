@@ -1,5 +1,4 @@
-// Settings > Theme: background, the supporters' colour, the glow, the app font (src/fonts.js)
-// and title pages taking their colour from the poster.
+// Settings > Theme: background, the supporters' colour, the glow and the app font (src/fonts.js).
 // Needs settings.js (FX.set). Nothing is changed while the default (violet, dark) is chosen.
 (function () {
   var FX = window.FX;
@@ -11,16 +10,16 @@
   var COLORS = [["violet", "#8b5cf6"], ["ocean", "#3b82f6"], ["teal", "#0d9488"], ["forest", "#16a34a"],
     ["gold", "#b7791f"], ["orange", "#ea6a0c"], ["ember", "#e5483a"], ["rose", "#db3f8e"]];
 
-  var KEYS = ["th_bg", "th_dark", "th_black", "th_color", "th_note", "th_locked", "th_glow", "th_text", "th_font", "th_poster"];
+  var KEYS = ["th_bg", "th_dark", "th_black", "th_color", "th_note", "th_locked", "th_glow", "th_text", "th_font"];
   var TEXT = {
-    en: ["Background", "Default", "Black", "Your colour", "Colours are for supporters. Violet is free.", "Support Flicksy to unlock this colour.", "Glow", "Text", "Font", "Colour from poster"],
-    fa: ["پس‌زمینه", "پیش‌فرض", "مشکی", "رنگ تو", "رنگ‌ها مخصوص حامی‌هاست. بنفش برای همه آزاد است.", "برای باز شدن این رنگ، از Flicksy حمایت کن.", "هاله‌ی رنگی", "متن", "فونت", "رنگ از پوستر"],
-    ar: ["الخلفية", "الافتراضي", "أسود", "لونك", "الألوان للداعمين. البنفسجي متاح للجميع.", "ادعم Flicksy لفتح هذا اللون.", "التوهّج", "النص", "الخط", "لون من الملصق"],
-    tr: ["Arka plan", "Varsayılan", "Siyah", "Rengin", "Renkler destekçilere özel. Mor herkese açık.", "Bu rengi açmak için Flicksy’yi destekle.", "Işıltı", "Metin", "Yazı tipi", "Afişten renk"],
-    ru: ["Фон", "Стандарт", "Чёрный", "Твой цвет", "Цвета для поддержавших. Фиолетовый доступен всем.", "Поддержи Flicksy, чтобы открыть этот цвет.", "Свечение", "Текст", "Шрифт", "Цвет из постера"],
-    es: ["Fondo", "Original", "Negro", "Tu color", "Los colores son para quienes apoyan. El violeta es gratis.", "Apoya a Flicksy para desbloquear este color.", "Resplandor", "Texto", "Fuente", "Color del póster"],
-    fr: ["Fond", "Par défaut", "Noir", "Ta couleur", "Les couleurs sont pour les soutiens. Le violet est gratuit.", "Soutiens Flicksy pour débloquer cette couleur.", "Halo", "Texte", "Police", "Couleur de l’affiche"],
-    de: ["Hintergrund", "Standard", "Schwarz", "Deine Farbe", "Farben sind für Unterstützer. Violett ist frei.", "Unterstütze Flicksy, um diese Farbe freizuschalten.", "Leuchten", "Text", "Schriftart", "Farbe vom Poster"]
+    en: ["Background", "Default", "Black", "Your colour", "Colours are for supporters. Violet is free.", "Support Flicksy to unlock this colour.", "Glow", "Text", "Font"],
+    fa: ["پس‌زمینه", "پیش‌فرض", "مشکی", "رنگ تو", "رنگ‌ها مخصوص حامی‌هاست. بنفش برای همه آزاد است.", "برای باز شدن این رنگ، از Flicksy حمایت کن.", "هاله‌ی رنگی", "متن", "فونت"],
+    ar: ["الخلفية", "الافتراضي", "أسود", "لونك", "الألوان للداعمين. البنفسجي متاح للجميع.", "ادعم Flicksy لفتح هذا اللون.", "التوهّج", "النص", "الخط"],
+    tr: ["Arka plan", "Varsayılan", "Siyah", "Rengin", "Renkler destekçilere özel. Mor herkese açık.", "Bu rengi açmak için Flicksy’yi destekle.", "Işıltı", "Metin", "Yazı tipi"],
+    ru: ["Фон", "Стандарт", "Чёрный", "Твой цвет", "Цвета для поддержавших. Фиолетовый доступен всем.", "Поддержи Flicksy, чтобы открыть этот цвет.", "Свечение", "Текст", "Шрифт"],
+    es: ["Fondo", "Original", "Negro", "Tu color", "Los colores son para quienes apoyan. El violeta es gratis.", "Apoya a Flicksy para desbloquear este color.", "Resplandor", "Texto", "Fuente"],
+    fr: ["Fond", "Par défaut", "Noir", "Ta couleur", "Les couleurs sont pour les soutiens. Le violet est gratuit.", "Soutiens Flicksy pour débloquer cette couleur.", "Halo", "Texte", "Police"],
+    de: ["Hintergrund", "Standard", "Schwarz", "Deine Farbe", "Farben sind für Unterstützer. Violett ist frei.", "Unterstütze Flicksy, um diese Farbe freizuschalten.", "Leuchten", "Text", "Schriftart"]
   };
   var strings = {};
   Object.keys(TEXT).forEach(function (lang) {
@@ -82,7 +81,6 @@
   var supporter = load("fx_theme_sup", "") === "1";
   if (!supporter) color = "violet";
   var glow = load("fx_theme_glow", "") !== "0";
-  var poster = load("fx_theme_poster", "") === "1";
 
   function hex(name) {
     for (var i = 0; i < COLORS.length; i++) if (COLORS[i][0] === name) return COLORS[i][1];
@@ -134,7 +132,7 @@
     css = css.replace(COLOR_RE, function (m, r, g, b, a) {
       var key = r === undefined ? m.toLowerCase() : r + "," + g + "," + b;
       var c = parts(key);
-      var to = ((color !== "violet" || poster) && (ACCENTS[key] || shade(c))) || surface(c);
+      var to = (color !== "violet" && (ACCENTS[key] || shade(c))) || surface(c);
       if (to) return a === undefined ? to : "color-mix(in srgb, " + to + " " + Math.round(a * 100) + "%, transparent)";
       return m;
     });
@@ -174,74 +172,10 @@
     } catch (e) {}
   }
 
-  // ---------- title pages ----------
-  var detail = document.getElementById("detail");
-  var shown = "";
-
-  // The strongest colourful hue of a picture, or null for a grey or very dark one.
-  function posterColor(img) {
-    var canvas = document.createElement("canvas");
-    canvas.width = 24;
-    canvas.height = 36;
-    var ctx = canvas.getContext("2d");
-    ctx.drawImage(img, 0, 0, 24, 36);
-    var data = ctx.getImageData(0, 0, 24, 36).data;
-    var buckets = [];
-    for (var i = 0; i < 24; i++) buckets.push({ w: 0, hue: 0, sat: 0 });
-    for (var p = 0; p < data.length; p += 4) {
-      var c = parts(data[p] + "," + data[p + 1] + "," + data[p + 2]);
-      if (c.sat < 0.3 || c.light < 0.18 || c.light > 0.82) continue;
-      var w = c.sat * (1 - Math.abs(c.light - 0.5));
-      var b = buckets[Math.floor(c.hue / 15) % 24];
-      b.w += w;
-      b.hue += c.hue * w;
-      b.sat += c.sat * w;
-    }
-    var best = buckets.reduce(function (a, b) { return b.w > a.w ? b : a; });
-    if (best.w < 8) return null;
-    var hue = Math.round(best.hue / best.w);
-    var sat = Math.round(Math.min(0.75, Math.max(0.45, best.sat / best.w)) * 100);
-    var light = hue > 35 && hue < 200 ? 36 : 50; // yellows and greens need to be darker under white text
-    return "hsl(" + hue + ", " + sat + "%, " + light + "%)";
-  }
-
-  function paintTitle(value) {
-    var s = detail.style;
-    detail.classList.toggle("th-tinted", !!value);
-    if (!value) {
-      ["--accent", "--accent-2", "--grad"].forEach(function (name) { s.removeProperty(name); });
-      return;
-    }
-    var deep = "color-mix(in srgb, " + value + " 75%, #000)";
-    s.setProperty("--accent", value);
-    s.setProperty("--accent-2", deep);
-    s.setProperty("--grad", "linear-gradient(135deg, " + value + ", " + deep + ")");
-  }
-
-  function tint() {
-    if (!detail) return;
-    var node = poster && detail.querySelector("img.d-poster");
-    var src = node ? node.getAttribute("src") : "";
-    if (src === shown) return;
-    shown = src;
-    paintTitle(null);
-    if (!src) return;
-    var m = src.match(/image\.tmdb\.org\/t\/p\/\w+\/([^/?]+)/) || src.match(/\/tmdb-img\/\w+\/([^/?]+)/);
-    var img = new Image();
-    img.onload = function () {
-      if (shown !== src) return;
-      try { paintTitle(posterColor(img)); } catch (e) {}
-    };
-    // through our own server, so the picture may be read
-    img.src = m ? "/tmdb-img/w185/" + m[1] : src;
-  }
-
   // ---------- the page ----------
   var style = document.createElement("style");
   style.textContent =
     ".fxset .th-glow{margin-top:16px}" +
-    "#detail.th-tinted .d-hero-shade::after{content:'';position:absolute;inset:0;" +
-    "background:linear-gradient(transparent 35%,color-mix(in srgb,var(--accent) 28%,transparent) 75%,transparent)}" +
     "html.th-noglow .glow{display:none}" +
     ".fxset .th-colors{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));justify-items:center;padding:14px 8px}" +
     ".fxset .th-dot{position:relative;width:30px;max-width:100%;aspect-ratio:1;padding:0;border-radius:50%;border:3px solid var(--card)}" +
@@ -301,12 +235,6 @@
         save("fx_theme_glow", next ? "" : "0");
         apply();
       }, st("th_glow")) }));
-      glowBox.appendChild(S.row({ label: st("th_poster"), control: S.sw(poster, function (next) {
-        poster = next;
-        save("fx_theme_poster", next ? "1" : "");
-        apply();
-        tint();
-      }, st("th_poster")) }));
       body.appendChild(glowBox);
 
       body.appendChild(S.label(st("th_text")));
@@ -353,8 +281,6 @@
 
   apply();
   window.addEventListener("load", apply);
-  if (detail && window.MutationObserver) new MutationObserver(tint).observe(detail, { childList: true, subtree: true });
-
   // other files add their styles later, and each language has its own font
   if (window.MutationObserver) {
     new MutationObserver(apply).observe(document.head, { childList: true });
