@@ -263,11 +263,12 @@
     if (!cur.note && o.note) cur.note = o.note;
     if (!cur.mood && o.mood) cur.mood = o.mood;
     if (!cur.actor && o.actor) cur.actor = o.actor;
+    if (!cur.watches && o.watches) cur.watches = o.watches;
     if (o.episodes) {
       for (var i = 0; i < o.episodes.length; i++) {
         var ep = o.episodes[i];
         var ek = ep[0] + ":" + ep[1];
-        if (cur.epKeys[ek] === undefined) { cur.epKeys[ek] = cur.episodes.length; cur.episodes.push([ep[0], ep[1], ep[2] || null]); }
+        if (cur.epKeys[ek] === undefined) { cur.epKeys[ek] = cur.episodes.length; cur.episodes.push(ep[3] ? [ep[0], ep[1], ep[2] || null, ep[3]] : [ep[0], ep[1], ep[2] || null]); }
         else if (ep[2] && (!cur.episodes[cur.epKeys[ek]][2] || ep[2] < cur.episodes[cur.epKeys[ek]][2])) cur.episodes[cur.epKeys[ek]][2] = ep[2];
       }
     }
@@ -287,7 +288,7 @@
     (d.episodes || []).forEach(function (e) { eps[e.tmdb_id] = e.items || []; });
     (d.library || []).forEach(function (l) {
       addItem(acc, "Flicksy", { type: l.type, tmdb: l.tmdb_id, imdb: l.imdb, title: l.title, year: l.year, status: l.status, rating: l.rating,
-        mood: l.mood && l.mood.length ? l.mood : null, actor: l.actor || null, started: l.started_at, finished: l.finished_at,
+        mood: l.mood && l.mood.length ? l.mood : null, actor: l.actor || null, watches: l.watches || null, started: l.started_at, finished: l.finished_at,
         episodes: l.type === "tv" ? (eps[l.tmdb_id] || []) : null });
     });
     (d.lists || []).forEach(function (l) {
@@ -588,6 +589,7 @@
       if (x.note) o.note = x.note;
       if (x.mood) o.mood = x.mood;
       if (x.actor) o.actor = x.actor;
+      if (x.watches) o.watches = x.watches;
     }
     if (episodes && episodes.length) o.episodes = episodes;
     return o;
