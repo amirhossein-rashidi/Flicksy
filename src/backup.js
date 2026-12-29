@@ -33,7 +33,11 @@ function cleanDate(v) {
   const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}):(\d{2}))?/.exec(v.trim());
   if (!m) return null;
   const y = parseInt(m[1], 10);
-  if (y < 1900 || y > 2100) return null;
+  if (y < 1900) return null;
+  // the day must exist (no 2026-02-30) and must not be in the future (one day of slack for time zones)
+  const d = new Date(Date.UTC(y, m[2] - 1, +m[3]));
+  if (d.getUTCMonth() !== m[2] - 1 || d.getUTCDate() !== +m[3] || d.getTime() > Date.now() + 86400000) return null;
+  if (m[4] && (+m[4] > 23 || +m[5] > 59 || +m[6] > 59)) return null;
   return m[1] + "-" + m[2] + "-" + m[3] + " " + (m[4] ? m[4] + ":" + m[5] + ":" + m[6] : "00:00:00");
 }
 
@@ -85,10 +89,34 @@ function cleanEntry(raw) {
       const s = ep[0];
       const n = ep[1];
       if (!Number.isInteger(s) || s < 0 || s > 300 || !Number.isInteger(n) || n < 1 || n > 5000) continue;
-      e.episodes.push({ s: s, e: n, at: cleanDate(ep[2]) });
+      e.episodes.push({ s: s, e: n, at: cleanDate(ep[2]), note: cleanNote(ep[3]) });
+    }
+  }
+
+  // movie watch dates: [day, 1 if it was a rewatch]
+  e.watches = [];
+  if (Array.isArray(raw.watches)) {
+    for (const w of raw.watches.slice(0, 100)) {
+      const at = Array.isArray(w) ? cleanDate(w[0]) : null;
+      if (at) e.watches.push({ d: at.slice(0, 10), rw: w[1] === 1 ? 1 : 0 });
     }
   }
   return e;
+}
+
+// my rating / feelings / favourite actor for one episode, as the backup stores them
+function cleanNote(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const note = { rating: null, mood: null, aid: null, an: null, ap: null };
+  if (Number.isInteger(raw.rating) && raw.rating >= 1 && raw.rating <= 10) note.rating = raw.rating;
+  if (Array.isArray(raw.mood)) note.mood = raw.mood.filter((x) => MOODS.indexOf(x) >= 0).slice(0, 3).join(",") || null;
+  const a = raw.actor;
+  if (a && typeof a === "object" && Number.isInteger(a.id) && typeof a.name === "string") {
+    note.aid = a.id;
+    note.an = a.name.slice(0, 80);
+    if (typeof a.photo === "string" && a.photo.indexOf("https://image.tmdb.org/") === 0) note.ap = a.photo.slice(0, 200);
+  }
+  return note.rating || note.mood || note.aid ? note : null;
 }
 
 export function cleanEntries(list) {
@@ -368,6 +396,8 @@ export async function importEntries(env, user, entries) {
 
   const results = [];
   const episodeRows = [];
+  const noteRows = [];
+  const watchRows = [];
   const touched = new Set();
 
   entries.forEach((e, i) => {
@@ -435,7 +465,12 @@ export async function importEntries(env, user, entries) {
     if (!same) { st.changed = true; touched.add(f.titleId); }
 
     if (f.mediaType === "tv") {
-      for (const ep of e.episodes) episodeRows.push({ t: f.titleId, s: ep.s, e: ep.e, at: ep.at });
+      for (const ep of e.episodes) {
+        episodeRows.push({ t: f.titleId, s: ep.s, e: ep.e, at: ep.at });
+        if (ep.note) noteRows.push(Object.assign({ t: f.titleId, s: ep.s, e: ep.e }, ep.note));
+      }
+    } else if (next.status === "watched") {
+      for (const w of e.watches || []) watchRows.push({ t: f.titleId, d: w.d, rw: w.rw });
     }
     results.push({ i: i, outcome: outcome, tmdb_id: f.tmdbId, media_type: f.mediaType, title: f.title, year: f.year, status: next.status, episodes: f.mediaType === "tv" ? e.episodes.length : 0 });
   });
@@ -470,6 +505,28 @@ export async function importEntries(env, user, entries) {
           "SELECT ?1, json_extract(value, '$.t'), json_extract(value, '$.s'), json_extract(value, '$.e'), " +
           "COALESCE(json_extract(value, '$.at'), datetime('now')) FROM json_each(?2) WHERE 1"
       ).bind(user.id, JSON.stringify(episodeRows))
+    );
+  }
+
+  // What is already saved is never replaced: notes are only added, and watch dates only for a movie that has none.
+  if (noteRows.length) {
+    statements.push(
+      env.DB.prepare(
+        "INSERT OR IGNORE INTO episode_notes (user_id, title_id, season_number, episode_number, rating, mood, " +
+          "fav_actor_id, fav_actor_name, fav_actor_photo) " +
+          "SELECT ?1, json_extract(value, '$.t'), json_extract(value, '$.s'), json_extract(value, '$.e'), " +
+          "json_extract(value, '$.rating'), json_extract(value, '$.mood'), json_extract(value, '$.aid'), " +
+          "json_extract(value, '$.an'), json_extract(value, '$.ap') FROM json_each(?2) WHERE 1"
+      ).bind(user.id, JSON.stringify(noteRows))
+    );
+  }
+  if (watchRows.length) {
+    statements.push(
+      env.DB.prepare(
+        "INSERT INTO watch_log (user_id, title_id, watched_on, is_rewatch) " +
+          "SELECT ?1, json_extract(value, '$.t'), json_extract(value, '$.d'), json_extract(value, '$.rw') FROM json_each(?2) " +
+          "WHERE NOT EXISTS (SELECT 1 FROM watch_log w WHERE w.user_id = ?1 AND w.title_id = json_extract(value, '$.t'))"
+      ).bind(user.id, JSON.stringify(watchRows))
     );
   }
 
@@ -597,9 +654,8 @@ function day(text) {
   return text ? String(text).slice(0, 10) : null;
 }
 
-// Reads everything the export needs in ONE batch. The CSV also needs the dates of every movie watch (watch_log);
-// the plain JSON backup does not, so it skips that query.
-async function loadExportRows(env, user, withCsv) {
+// Reads everything the export needs in ONE batch.
+async function loadExportRows(env, user) {
   const statements = [
     env.DB.prepare(
       "SELECT t.tmdb_id, t.media_type, t.imdb_id, t.title, t.year, ut.status, ut.rating, ut.mood, " +
@@ -620,7 +676,7 @@ async function loadExportRows(env, user, withCsv) {
         "WHERE li.list_id IN (SELECT id FROM lists WHERE owner_id = ?1) ORDER BY li.list_id, li.position, li.id"
     ).bind(user.id),
   ];
-  if (withCsv) {
+  {
     statements.push(
       env.DB.prepare(
         "SELECT t.tmdb_id, w.watched_on AS d, w.is_rewatch AS rw " +
@@ -629,17 +685,40 @@ async function loadExportRows(env, user, withCsv) {
       ).bind(user.id)
     );
   }
+  statements.push(
+    env.DB.prepare(
+      "SELECT t.tmdb_id, n.season_number AS s, n.episode_number AS n, n.rating, n.mood, n.fav_actor_id, n.fav_actor_name, " +
+        "n.fav_actor_photo FROM episode_notes n JOIN titles t ON t.id = n.title_id WHERE n.user_id = ?1"
+    ).bind(user.id),
+    env.DB.prepare(
+      "SELECT t.tmdb_id, t.media_type, t.title, c.season_number AS s, c.episode_number AS n, c.body, c.spoiler, c.created_at " +
+        "FROM comments c JOIN titles t ON t.id = c.title_id WHERE c.user_id = ?1 AND c.deleted = 0 ORDER BY c.id"
+    ).bind(user.id),
+    env.DB.prepare(
+      "SELECT u.public_id, u.display_name, f.status, f.created_at FROM follows f JOIN users u ON u.id = f.followed_id " +
+        "WHERE f.follower_id = ?1 ORDER BY f.created_at"
+    ).bind(user.id)
+  );
   const res = await env.DB.batch(statements);
   return {
     lib: res[0].results || [],
     eps: res[1].results || [],
     lists: res[2].results || [],
     items: res[3].results || [],
-    watches: withCsv ? res[4].results || [] : [],
+    watches: res[4].results || [],
+    notes: res[5].results || [],
+    comments: res[6].results || [],
+    following: res[7].results || [],
   };
 }
 
 function backupFromRows(user, rows) {
+  const watches = new Map();
+  for (const r of rows.watches) {
+    if (!watches.has(r.tmdb_id)) watches.set(r.tmdb_id, []);
+    watches.get(r.tmdb_id).push([r.d, r.rw ? 1 : 0]);
+  }
+
   const library = rows.lib.map((r) => {
     const o = { tmdb_id: r.tmdb_id, type: r.media_type, imdb: r.imdb_id || undefined, title: r.title, year: r.year || undefined, status: r.status };
     if (r.rating) o.rating = r.rating;
@@ -647,8 +726,18 @@ function backupFromRows(user, rows) {
     if (r.fav_actor_id) o.actor = { id: r.fav_actor_id, name: r.fav_actor_name, photo: r.fav_actor_photo };
     if (r.started_at) o.started_at = r.started_at;
     if (r.finished_at) o.finished_at = r.finished_at;
+    if (r.media_type === "movie" && watches.has(r.tmdb_id)) o.watches = watches.get(r.tmdb_id);
     return o;
   });
+
+  const notes = new Map();
+  for (const r of rows.notes) {
+    const note = {};
+    if (r.rating) note.rating = r.rating;
+    if (r.mood) note.mood = r.mood.split(",");
+    if (r.fav_actor_id) note.actor = { id: r.fav_actor_id, name: r.fav_actor_name, photo: r.fav_actor_photo };
+    notes.set(r.tmdb_id + ":" + r.s + ":" + r.n, note);
+  }
 
   const episodes = [];
   let cur = null;
@@ -657,7 +746,8 @@ function backupFromRows(user, rows) {
       cur = { tmdb_id: r.tmdb_id, items: [] };
       episodes.push(cur);
     }
-    cur.items.push([r.s, r.n, day(r.at)]);
+    const note = notes.get(r.tmdb_id + ":" + r.s + ":" + r.n);
+    cur.items.push(note ? [r.s, r.n, day(r.at), note] : [r.s, r.n, day(r.at)]);
   }
 
   const byList = new Map();
@@ -683,21 +773,13 @@ function backupFromRows(user, rows) {
     library: library,
     episodes: episodes,
     lists: outLists,
+    // kept for your records: an import does not post comments or follow people again
+    comments: rows.comments.map((c) => ({
+      tmdb_id: c.tmdb_id, type: c.media_type, title: c.title, season: c.s || undefined, episode: c.n || undefined,
+      text: c.body, spoiler: !!c.spoiler, at: c.created_at,
+    })),
+    following: rows.following.map((f) => ({ flicksy_id: f.public_id, name: f.display_name, status: f.status, since: f.created_at })),
   };
-}
-
-async function buildBackup(env, user) {
-  return backupFromRows(user, await loadExportRows(env, user, false));
-}
-
-// GET /api/backup-export  -> the backup as JSON
-export async function handleBackupExport(url, env, user) {
-  try {
-    const data = await buildBackup(env, user);
-    return json(data);
-  } catch (e) {
-    return json({ error: "server_error" }, 500);
-  }
 }
 
 // Sends the files to the chat as ONE album (a message with several files). If Telegram refuses the album, the files
@@ -749,7 +831,7 @@ export async function handleBackupSend(request, env, user) {
 
   let rows, data, csv;
   try {
-    rows = await loadExportRows(env, user, true);
+    rows = await loadExportRows(env, user);
     data = backupFromRows(user, rows);
     csv = buildExportCsv(rows);
   } catch (e) {
