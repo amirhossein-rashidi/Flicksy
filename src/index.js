@@ -53,7 +53,7 @@ import { handlePerson } from "./person.js";
 import { handleBotSetup, handleBotWebhook, handleInlineSettings } from "./bot.js";
 import { handleShareImageSet, handleShareImageGet, handleImageProxy } from "./shareimg.js";
 import { handleCardUpload, handleCardGet, handleCardShare } from "./cardimg.js";
-import { handleImportBatch, handleImportListItems, handleImportSync, handleBackupExport, handleBackupSend } from "./backup.js";
+import { handleImportBatch, handleImportListItems, handleImportSync, handleBackupSend } from "./backup.js";
 import {
   handlePeopleSearch,
   handleProfile,
@@ -326,9 +326,6 @@ export default {
         }
         if (path === "/api/import-list-items" && method === "POST") {
           return await dropAfter(env, user, handleImportListItems(request, env, user), false, true);
-        }
-        if (path === "/api/backup-export" && method === "GET") {
-          return await handleBackupExport(url, env, user);
         }
         if (path === "/api/backup-send" && method === "POST") {
           return await handleBackupSend(request, env, user);
