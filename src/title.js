@@ -4,6 +4,7 @@ import { json, parseTitleRef, tmdbLang } from "./util.js";
 import { tmdbGet, mapList, imgUrl, TMDB_IMG, TMDB_BACKDROP, TMDB_PROFILE } from "./tmdb.js";
 import { attachLibraryState } from "./search.js";
 import { titleCommentCount } from "./comments.js";
+import { appCacheGet, appCachePut } from "./usercache.js";
 
 export async function handleTitle(url, env, user) {
   const ref = parseTitleRef(url.searchParams.get("tmdb_id"), url.searchParams.get("media_type"));
@@ -108,7 +109,7 @@ export async function handleTitle(url, env, user) {
   }
 
   const mine = await env.DB.prepare(
-    "SELECT ut.status, ut.rating, ut.mood, ut.fav_actor_id, ut.fav_actor_name, ut.fav_actor_photo " +
+    "SELECT ut.status, ut.rating, ut.mood, ut.fav_actor_id, ut.fav_actor_name, ut.fav_actor_photo, ut.updated_at " +
       "FROM user_titles ut JOIN titles t ON t.id = ut.title_id " +
       "WHERE ut.user_id = ?1 AND t.tmdb_id = ?2 AND t.media_type = ?3"
   )
@@ -145,29 +146,39 @@ export async function handleTitle(url, env, user) {
 
   // What everyone chose (counts only, nobody is named): stars (1-2 = 1 star ... 9-10 = 5 stars) and feelings.
   // Counted here in code from the saved ratings/feelings; if anything fails the app simply shows the words instead of numbers.
+  // Counting reads every saved rating of the title, so the result is kept for an hour for everybody. It is counted
+  // again sooner for a viewer who saved this title after the last count, so their own choice shows at once.
   let stats = null;
   try {
-    const rowsRes = await env.DB.prepare(
-      "SELECT ut.rating AS rating, ut.mood AS mood FROM user_titles ut JOIN titles t ON t.id = ut.title_id " +
-        "WHERE t.tmdb_id = ?1 AND t.media_type = ?2 AND ut.status = 'watched' LIMIT 50000"
-    )
-      .bind(ref.tmdbId, ref.mediaType)
-      .all();
-    const st = { rated: 0, stars: [0, 0, 0, 0, 0], moded: 0, moods: {} };
-    (rowsRes.results || []).forEach((r) => {
-      if (Number.isInteger(r.rating) && r.rating >= 1 && r.rating <= 10) {
-        st.stars[Math.ceil(r.rating / 2) - 1] += 1;
-        st.rated += 1;
-      }
-      if (typeof r.mood === "string" && r.mood) {
-        const list = r.mood.split(",").map((x) => x.trim()).filter(Boolean);
-        if (list.length) {
-          st.moded += 1;
-          list.forEach((e) => { st.moods[e] = (st.moods[e] || 0) + 1; });
+    const statsKey = "tstats:" + ref.mediaType + ":" + ref.tmdbId;
+    const kept = await appCacheGet(env, statsKey, 3600);
+    if (kept && kept.stats && !(mine && mine.updated_at && mine.updated_at >= kept.at)) {
+      stats = kept.stats;
+    } else {
+      const at = new Date().toISOString().slice(0, 19).replace("T", " ");
+      const rowsRes = await env.DB.prepare(
+        "SELECT ut.rating AS rating, ut.mood AS mood FROM user_titles ut JOIN titles t ON t.id = ut.title_id " +
+          "WHERE t.tmdb_id = ?1 AND t.media_type = ?2 AND ut.status = 'watched' LIMIT 50000"
+      )
+        .bind(ref.tmdbId, ref.mediaType)
+        .all();
+      const st = { rated: 0, stars: [0, 0, 0, 0, 0], moded: 0, moods: {} };
+      (rowsRes.results || []).forEach((r) => {
+        if (Number.isInteger(r.rating) && r.rating >= 1 && r.rating <= 10) {
+          st.stars[Math.ceil(r.rating / 2) - 1] += 1;
+          st.rated += 1;
         }
-      }
-    });
-    stats = st;
+        if (typeof r.mood === "string" && r.mood) {
+          const list = r.mood.split(",").map((x) => x.trim()).filter(Boolean);
+          if (list.length) {
+            st.moded += 1;
+            list.forEach((e) => { st.moods[e] = (st.moods[e] || 0) + 1; });
+          }
+        }
+      });
+      stats = st;
+      await appCachePut(env, statsKey, { at: at, stats: st });
+    }
   } catch (e) {
     stats = null;
   }
