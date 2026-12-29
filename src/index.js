@@ -1,7 +1,6 @@
 // Flicksy backend (Cloudflare Worker) - the router.
 // Each feature lives in its own file in this folder.
 
-import { handleFixPosters } from "./fixposters.js";
 import { handleSupportInvoice, handleFamily } from "./support.js";
 import { handleProfileTitles } from "./profiletitles.js";
 import { handleAccountGet, handleAccountSet, handleAccountDelete, handleEmailCode, handleEmailVerify } from "./account.js";
@@ -93,11 +92,12 @@ export default {
         return await handleHealth(env);
       }
 
+      // Owner only: /bot/setup?key=<the ADMIN_KEY secret>. Without that secret the page does not exist.
       if (path === "/bot/setup" && method === "GET") {
+        const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+        if (!(await allow(env, "health", ip))) return tooMany();
+        if (!env.ADMIN_KEY || url.searchParams.get("key") !== env.ADMIN_KEY) return json({ error: "not_found" }, 404);
         return await handleBotSetup(request, env);
-      }
-      if (path === "/bot/fix-posters" && method === "GET") {
-        return await handleFixPosters(request, env);
       }
       if (path === "/bot/webhook" && method === "POST") {
         return await handleBotWebhook(request, env);
