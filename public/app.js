@@ -2421,7 +2421,6 @@
       if (!ok) return;
       if (d.data) { d.data.mood = []; d.data.fav_actor = null; }
       if (ep && ep.status === "ready" && ep.watched > 0) {
-        api("/api/episodes", { method: "PUT", body: { tmdb_id: item.tmdb_id, scope: "all", watched: false } });
         ep.seasons.forEach(function (s) { s.watched = 0; });
         Object.keys(ep.cache).forEach(function (k) {
           if (ep.cache[k].episodes) ep.cache[k].episodes.forEach(function (e) { markEpisodeLocal(e, false); });
