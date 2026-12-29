@@ -273,12 +273,15 @@ export async function handleLibraryDelete(url, env, user) {
   const ref = parseTitleRef(url.searchParams.get("tmdb_id"), url.searchParams.get("media_type"));
   if (!ref) return json({ error: "bad_title" }, 400);
 
-  await env.DB.prepare(
-    "DELETE FROM user_titles WHERE user_id = ?1 AND title_id = " +
-      "(SELECT id FROM titles WHERE tmdb_id = ?2 AND media_type = ?3)"
-  )
-    .bind(user.id, ref.tmdbId, ref.mediaType)
-    .run();
+  const title = "(SELECT id FROM titles WHERE tmdb_id = ?2 AND media_type = ?3)";
+  const tables = ["user_titles"];
+  // A series takes its marked episodes and my ratings / feelings for them with it: all or nothing (one batch).
+  if (ref.mediaType === "tv") tables.push("episode_progress", "episode_notes");
+  await env.DB.batch(
+    tables.map((t) =>
+      env.DB.prepare("DELETE FROM " + t + " WHERE user_id = ?1 AND title_id = " + title).bind(user.id, ref.tmdbId, ref.mediaType)
+    )
+  );
 
   try {
     await env.DB.prepare(
