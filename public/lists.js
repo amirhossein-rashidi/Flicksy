@@ -332,7 +332,9 @@
     var slantCss = document.createElement("style");
     slantCss.textContent =
       ".lcard.wide { width: 176px; align-self: flex-start; }" +
-      ".lcard.wide .lnew-box { aspect-ratio: 5 / 4; }" +
+      // one fixed size for both, borders included, so the "New list" box matches the covers on every phone
+      ".lcard.wide { padding: 0; }" +
+      ".lcard.wide .lslant, .lcard.wide .lnew-box { box-sizing: border-box; width: 176px; height: 140px; aspect-ratio: auto; margin: 0; }" +
       ".lslant { display: flex; direction: ltr; gap: 3px; aspect-ratio: 5 / 4; border-radius: 14px; overflow: hidden; background: #15152f; border: 1px solid var(--line); box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .8); }" +
       ".lslant span { position: relative; flex: 1; min-width: 0; overflow: hidden; transform: skewX(-10deg); }" +
       ".lslant span:first-child { margin-left: -9%; }" +
