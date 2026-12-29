@@ -46,9 +46,17 @@
     document.head.appendChild(css);
   } catch (e) {}
 
-  // Series: a bar on the bottom edge of the poster and "watched/aired" under the title.
+  // Under the name on a profile: movies show only the year, series only the episode count.
+  function profileCard(item) {
+    var card = FX.posterCard(item);
+    var sub = card.querySelector(".psub");
+    if (sub) sub.textContent = item.media_type === "movie" && item.year ? String(item.year) : "";
+    return card;
+  }
+
+  // Series: a bar on the bottom edge of the poster and "watched/aired" under the name.
   // Gold = still watching, green = caught up with more to come, purple = finished for good (the same in every theme).
-  function addBar(card, progress, year) {
+  function addBar(card, progress) {
     var box = card.querySelector(".pimg");
     if (!box || !progress || !progress.total) return;
     var done = progress.watched >= progress.total;
@@ -65,9 +73,7 @@
     if (!sub) return;
     var count = el("span", "sh-count", progress.watched + "/" + progress.total);
     count.style.color = colour;
-    clear(sub);
     sub.appendChild(count);
-    if (year) sub.appendChild(document.createTextNode(" · " + year));
   }
 
   var current = null; // the shelves on screen: their count labels
@@ -96,7 +102,7 @@
             foot.appendChild(retry);
             return;
           }
-          d.items.forEach(function (it) { grid.appendChild(FX.posterCard(it)); });
+          d.items.forEach(function (it) { grid.appendChild(profileCard(it)); });
           offset += d.items.length;
           if (d.more) foot.appendChild(button("btn glass", tr("more"), load));
         });
@@ -122,8 +128,8 @@
       if (!sec.isConnected || !d || d.locked || !d.items.length) return;
       var row = el("div", "hscroll");
       d.items.forEach(function (it) {
-        var card = FX.posterCard(it);
-        addBar(card, it.progress, it.year);
+        var card = profileCard(it);
+        addBar(card, it.progress);
         row.appendChild(card);
       });
       sec.appendChild(row);
