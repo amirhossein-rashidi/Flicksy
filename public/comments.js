@@ -748,7 +748,13 @@
       } else if (res.status === 200) {
         c.likes = res.data.likes;
       }
-    }).catch(function () {});
+    }).catch(function () {
+      if (page !== p) return;
+      c.liked = !c.liked;
+      c.likes = Math.max(0, c.likes + (c.liked ? 1 : -1));
+      draw(p);
+      FX.toast(ct("cm_fail"), true);
+    });
   }
 
   // Reply button. On a comment of the main list it opens that comment's thread; inside a thread, replying to
