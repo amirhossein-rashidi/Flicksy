@@ -113,6 +113,15 @@ async function upsertUser(env, tgUser) {
     tgUser.username ||
     "User";
 
+  // Most opens change nothing: then nothing is written (and no username is searched for).
+  // last_seen_at is refreshed at most once an hour.
+  const seen = await env.DB.prepare(
+    "SELECT username, display_name, photo_url, language_code, last_seen_at > datetime('now', '-1 hour') AS fresh " +
+      "FROM users WHERE telegram_id = ?1"
+  )
+    .bind(tgUser.id)
+    .first();
+
   // Telegram usernames are not case-sensitive and can pass from one person to another.
   // If someone else in our table still holds this username, they lose it (they get it
   // back, with the right owner, the next time they open the app).
@@ -120,7 +129,17 @@ async function upsertUser(env, tgUser) {
     typeof tgUser.username === "string" && /^[A-Za-z0-9_]{3,32}$/.test(tgUser.username)
       ? tgUser.username
       : null;
-  if (username) {
+  if (
+    seen &&
+    seen.fresh &&
+    seen.username === username &&
+    seen.display_name === displayName &&
+    seen.photo_url === (tgUser.photo_url || null) &&
+    seen.language_code === (tgUser.language_code || null)
+  ) {
+    return await env.DB.prepare(USER_SELECT).bind(tgUser.id).first();
+  }
+  if (username && (!seen || seen.username !== username)) {
     await env.DB.prepare(
       "UPDATE users SET username = NULL WHERE lower(username) = lower(?1) AND telegram_id != ?2"
     )
