@@ -502,3 +502,8 @@ CREATE TABLE IF NOT EXISTS support_payments (
 CREATE INDEX IF NOT EXISTS idx_support_payments_user ON support_payments (user_id);
 
 INSERT INTO schema_version (version) SELECT 28 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 28);
+
+-- ===== Migration 29: indexes for the username lookup on every app open and for comment counts per person =====
+CREATE INDEX IF NOT EXISTS idx_users_username_lower ON users (lower(username));
+CREATE INDEX IF NOT EXISTS idx_comments_user ON comments (user_id, deleted);
+INSERT INTO schema_version (version) SELECT 29 WHERE NOT EXISTS (SELECT 1 FROM schema_version WHERE version = 29);
