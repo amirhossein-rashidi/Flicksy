@@ -6,6 +6,7 @@
 // "app" = the bell on Home, "bot" = a message in the bot chat. Tables come from migration 11 (db/schema.sql);
 // before it is run everything here quietly does nothing.
 
+import { appCacheGet, appCachePut } from "./usercache.js";
 import { json } from "./util.js";
 
 const BOT_USERNAME = "flicksyrobot";
@@ -192,6 +193,10 @@ export async function notifyFollowBot(env, actor, targetUserId, isRequest) {
   try {
     const prefs = await getPrefs(env, targetUserId);
     if (prefs.follow_bot !== 1 || prefs.bot_all !== 1) return;
+    // unfollow and follow again must not send the message again: one per pair in 24 hours
+    const key = "followmsg:" + actor.id + ":" + targetUserId;
+    if (await appCacheGet(env, key, 24 * 60 * 60)) return;
+    await appCachePut(env, key, 1);
     const who = await recipient(env, targetUserId);
     await sendBot(env, who, isRequest ? "request" : "follow", { name: actor.display_name }, "https://t.me/" + BOT_USERNAME + "?startapp=user-" + actor.public_id);
   } catch (e) {
