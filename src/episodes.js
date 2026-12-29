@@ -182,6 +182,18 @@ export async function handleEpisodesSet(request, env, user) {
   let info = null;
   try {
     if (scope === "episode") {
+      // Only when marking: it must be an episode TMDB knows. If TMDB cannot be asked, the mark is accepted.
+      if (body.watched) {
+        let res = null;
+        try {
+          res = await tmdbGet(env, "/tv/" + ref.tmdbId + "/season/" + season + "?language=en-US", CACHE_SECONDS);
+        } catch (e) {}
+        if (res && res.status === 404) return json({ error: "season_not_found" }, 404);
+        const list = res && res.data && Array.isArray(res.data.episodes) ? res.data.episodes : [];
+        if (list.length && !list.some((x) => x.episode_number === episode)) {
+          return json({ error: "episode_not_found" }, 404);
+        }
+      }
       plan.push({ season: season, numbers: [episode] });
     } else if (scope === "season") {
       const res = await tmdbGet(env, "/tv/" + ref.tmdbId + "/season/" + season + "?language=en-US", CACHE_SECONDS);
