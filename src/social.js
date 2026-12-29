@@ -198,7 +198,9 @@ export async function handleProfile(url, env, user) {
     }));
   }
 
-  const badges = await computeBadges(env, target.id);
+  // A private profile keeps its numbers, watch time (part of the badges), badges and join date for the owner
+  // and accepted followers. Followers / following counts stay.
+  const badges = canSeeLists ? await computeBadges(env, target.id) : null;
 
   // Bio and links follow the same rule as lists: a private profile shows them only to the owner
   // and accepted followers. Links switched off in Edit profile are not sent to anyone.
@@ -220,11 +222,11 @@ export async function handleProfile(url, env, user) {
       photo_url: target.photo_url || null,
       header: target.header || null,
       is_private: target.is_private === 1,
-      joined: target.created_at,
+      joined: canSeeLists ? target.created_at : null,
       bio: canSeeLists ? target.bio || "" : "",
       socials: socials,
     },
-    stats: stats,
+    stats: canSeeLists ? stats : { followers: stats.followers, following: stats.following },
     follows_visible: isSelf || target.follows_visible !== 0,
     relation: relation,
     lists_locked: !canSeeLists,
