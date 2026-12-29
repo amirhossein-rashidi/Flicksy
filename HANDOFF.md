@@ -1,8 +1,26 @@
 # Flicksy – HANDOFF (read this first in a new chat)
 
-Last updated: Dec 28, 2026.
+Last updated: Dec 29, 2026.
 
-## Dec 28, 2026 (READ FIRST; newer than everything below)
+## Dec 29, 2026 (READ FIRST; newer than everything below)
+**Profile page rebuilt, uploaded, and he says it looks fine.** No SQL. Own and other profiles:
+- ID line under the name has no frame; tapping it copies the numeric Flicksy ID. The "Your Flicksy ID" block at the bottom is gone (`public/inline.js` is no longer loaded; the file can be deleted).
+- Bio, then followers/following and the social logos on one line (Simple Icons logos; up to 4, more = 3 + "+n"). Private profile: bio and links only for self and accepted followers. Links switched off = sent to nobody.
+- Stats bar (his pick, "style 8"): Episodes, Movies, Watch time (estimate from badge hours), short theme-coloured separators.
+- Lists: 5:4 covers with up to three slanted posters; "New list" box is the same size.
+- Series posters: bar flush on the bottom edge. FIXED colours, not the theme: gold = watching, green = all aired seen and more to come, purple = ended and all seen. Under the name only "watched/aired". Movies: only the year. No tick on profile posters. No bars on the "see all" page (too many TMDB requests).
+- He does not want anything else under the posters (news belongs on Home).
+Live versions: `social.js?v=64`, `shelves.js?v=4`, `lists.js?v=48`; backend `src/social.js`, `src/profiletitles.js`.
+
+**How he wants files:** one per message, each with the direct GitHub edit link (`https://github.com/amirhossein-rashidi/Flicksy/edit/main/<path>`); for a new file, a link that pre-fills the file name. Clickable mocks in ENGLISH (Persian looked odd to him); chat stays Persian. Bingers is his reference app for examples, but the result must not look copied.
+
+**Ideas noted, not started (ask him which is next):**
+1. Stats page, opened from the profile stats bar (he sent Bingers screenshots). First version only from data we already store (total time, genres, decades, watch calendar, streaks, rewatches, ratings, feelings, favourite actors), cached. Languages, networks, most seen cast/directors need more TMDB data stored; "time left to catch up" is heavy. Show a mock first.
+2. Supporter avatars: light CSS animated frames round the Telegram photo, maybe the favourite character (actor photo from TMDB). No film GIFs (heavy, copyright).
+3. A "Tips & features" section; move help texts there (e.g. sending a list with @flicksyrobot inline).
+4. Still marked Soon in Edit profile: change photo, favourite character.
+
+## Dec 28, 2026
 **LOOK / APPEARANCE is DONE and live** (Settings > Theme). Files: `public/settings-theme.js` (everything on the phone), `src/fonts.js` (`GET /font/<name>`, public). No SQL.
 - Background: **Default** (his name for it, not "Dark") or **Black**. Light mode NOT built.
 - 8 colours, supporters and maker only (violet free; checked on the phone via `/api/family`, relation `self`). It is the ONLY paid appearance feature: he does not want most things paid.
