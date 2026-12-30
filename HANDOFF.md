@@ -1,8 +1,21 @@
 # Flicksy – HANDOFF (read this first in a new chat)
 
-Last updated: Dec 29, 2026.
+Last updated: Dec 30, 2026.
 
-## Dec 29, 2026 (READ FIRST; newer than everything below)
+## Dec 30, 2026 (READ FIRST; newer than everything below)
+**Fix brief from his audit agent (Muse): steps 1 and 2 are done, uploaded, and he says the app works.**
+- Migration 29 run (indexes: lower(username), comments(user_id, deleted)). Latest schema_version = 29.
+- `/bot/fix-posters` and `src/fixposters.js` removed. `/bot/setup?key=...` needs the Cloudflare secret `ADMIN_KEY` (he has not confirmed adding it; only needed to re-register the bot).
+- App open writes to D1 only when something changed; title page stats cached 1h.
+- Removing a series deletes its episode_progress AND episode_notes (ratings, feelings, favourite actor) on the server. Comments stay.
+- A single episode mark is checked against TMDB; import drops impossible and future dates. Comment like reverts when offline. Follow bot message max once per pair per 24h.
+- JSON backup now has episode notes and movie watch dates (restored on import), plus comments and following (export only). `/api/backup-export` removed.
+- Private profile (HIS decision, replaces the agent's): movie/episode counts and watch time are shown to everyone, like follower counts; lists, titles, badges and join date are only for self and accepted followers.
+His rule: no change may hurt normal use or add limits for users.
+
+**Held or not done:** auto-hide reported comments; send reports to the support channel (proposed, not approved); hide unfinished buttons (bell, profile camera, add character); validate IMPORTED episodes against TMDB (he wants it later); bot rate limit; lazy loading; very large libraries; translations (Director's Cut); dead code (notifs.js settings page, old privacy page, inline.js); tests.
+
+## Dec 29, 2026
 **Profile page rebuilt, uploaded, and he says it looks fine.** No SQL. Own and other profiles:
 - ID line under the name has no frame; tapping it copies the numeric Flicksy ID. The "Your Flicksy ID" block at the bottom is gone (`public/inline.js` is no longer loaded; the file can be deleted).
 - Bio, then followers/following and the social logos on one line (Simple Icons logos; up to 4, more = 3 + "+n"). Private profile: bio and links only for self and accepted followers. Links switched off = sent to nobody.
