@@ -5,7 +5,7 @@ Last updated: Dec 30, 2026.
 ## Dec 30, 2026 (READ FIRST; newer than everything below)
 **Fix brief from his audit agent (Muse): steps 1 and 2 are done, uploaded, and he says the app works.**
 - Migration 29 run (indexes: lower(username), comments(user_id, deleted)). Latest schema_version = 29.
-- `/bot/fix-posters` and `src/fixposters.js` removed. `/bot/setup?key=...` needs the Cloudflare secret `ADMIN_KEY` (he has not confirmed adding it; only needed to re-register the bot).
+- `/bot/fix-posters` and `src/fixposters.js` removed. `/bot/setup?key=...` needs the Cloudflare secret `ADMIN_KEY` (NOT added yet: he asked to do it later, so remind him when the bot next needs re-registering; the bot works without it).
 - App open writes to D1 only when something changed; title page stats cached 1h.
 - Removing a series deletes its episode_progress AND episode_notes (ratings, feelings, favourite actor) on the server. Comments stay.
 - A single episode mark is checked against TMDB; import drops impossible and future dates. Comment like reverts when offline. Follow bot message max once per pair per 24h.
