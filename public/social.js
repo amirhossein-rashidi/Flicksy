@@ -717,7 +717,7 @@
 
 
   // ---------- profile pieces shared by your profile and other people's ----------
-  function num(n) { return Number(n || 0).toLocaleString("en-US"); }
+  function num(n) { return n === undefined || n === null ? "–" : Number(n).toLocaleString("en-US"); }
 
   // Estimated hours from the badge counts, shown as months and days, days and hours, or hours.
   function watchTime(badges) {
