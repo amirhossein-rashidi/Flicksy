@@ -137,19 +137,74 @@ export async function handleProfile(url, env, user) {
     relation = relationOf(f);
   }
 
+  // The reads below do not depend on each other, so they all run at the same time.
   // Movie, series and episode counts read every row of the person's library, so they are saved
   // (user_cache) and reused for up to an hour. Writes that change them forget them (dropAfter in
   // usercache.js); ticking episodes corrects the saved number in place (episodes.js).
-  let watched = await cacheGet(env, target.id, "profilecounts", 3600);
-  if (!watched) watched = await countWatched(env, target.id);
+  const readWatched = async () =>
+    (await cacheGet(env, target.id, "profilecounts", 3600)) || countWatched(env, target.id);
 
-  const [followers, following] = await env.DB.batch([
-    env.DB.prepare(
-      "SELECT COUNT(*) AS n FROM follows WHERE followed_id = ?1 AND status = 'accepted'"
-    ).bind(target.id),
-    env.DB.prepare(
-      "SELECT COUNT(*) AS n FROM follows WHERE follower_id = ?1 AND status = 'accepted'"
-    ).bind(target.id),
+  const readFollows = () =>
+    env.DB.batch([
+      env.DB.prepare(
+        "SELECT COUNT(*) AS n FROM follows WHERE followed_id = ?1 AND status = 'accepted'"
+      ).bind(target.id),
+      env.DB.prepare(
+        "SELECT COUNT(*) AS n FROM follows WHERE follower_id = ?1 AND status = 'accepted'"
+      ).bind(target.id),
+    ]);
+
+  // Public lists are shown to everyone on a public profile. On a private profile only the owner
+  // and accepted followers see them here (anyone can still open a list from its share link).
+  const canSeeLists = isSelf || relation === "following" || target.is_private !== 1;
+  // The Profile tab (part=head) draws your own lists from /api/lists, so they are not built here.
+  // Your own profile opened as a page still gets them.
+  const headOnly = isSelf && url.searchParams.get("part") === "head";
+
+  const readLists = async () => {
+    if (!canSeeLists || headOnly) return [];
+    const [rows, previews] = await Promise.all([
+      env.DB.prepare(
+        "SELECT l.id, l.title, l.description, l.share_code, " +
+          "(SELECT COUNT(*) FROM list_items li WHERE li.list_id = l.id) AS n " +
+          "FROM lists l WHERE l.owner_id = ?1 AND l.visibility = 'public' " +
+          "ORDER BY l.updated_at DESC, l.id DESC LIMIT 30"
+      )
+        .bind(target.id)
+        .all(),
+      env.DB.prepare(
+        "SELECT list_id, poster_path FROM (" +
+          "SELECT li.list_id AS list_id, " + posterSql(user) + " AS poster_path, " +
+          "ROW_NUMBER() OVER (PARTITION BY li.list_id ORDER BY li.position, li.id) AS rn " +
+          "FROM list_items li JOIN titles t ON t.id = li.title_id " +
+          "WHERE li.list_id IN (SELECT id FROM lists WHERE owner_id = ?1 AND visibility = 'public')" +
+          ") WHERE rn <= 4"
+      )
+        .bind(target.id)
+        .all(),
+    ]);
+    const posters = new Map();
+    for (const p of previews.results || []) {
+      if (!p.poster_path) continue;
+      if (!posters.has(p.list_id)) posters.set(p.list_id, []);
+      posters.get(p.list_id).push(TMDB_IMG + p.poster_path);
+    }
+    return (rows.results || []).map((r) => ({
+      share_code: r.share_code,
+      title: r.title,
+      description: r.description || "",
+      count: r.n,
+      posters: posters.get(r.id) || [],
+    }));
+  };
+
+  // A private profile shows its numbers and watch time to everyone (like follower counts elsewhere); titles,
+  // lists, badges and the join date are only for the owner and accepted followers.
+  const [watched, [followers, following], lists, badges] = await Promise.all([
+    readWatched(),
+    readFollows(),
+    readLists(),
+    computeBadges(env, target.id),
   ]);
 
   const stats = {
@@ -159,48 +214,6 @@ export async function handleProfile(url, env, user) {
     followers: (followers.results && followers.results[0] && followers.results[0].n) || 0,
     following: (following.results && following.results[0] && following.results[0].n) || 0,
   };
-
-  // Public lists are shown to everyone on a public profile. On a private profile only the owner
-  // and accepted followers see them here (anyone can still open a list from its share link).
-  const canSeeLists = isSelf || relation === "following" || target.is_private !== 1;
-  let lists = [];
-  if (canSeeLists) {
-    const rows = await env.DB.prepare(
-      "SELECT l.id, l.title, l.description, l.share_code, " +
-        "(SELECT COUNT(*) FROM list_items li WHERE li.list_id = l.id) AS n " +
-        "FROM lists l WHERE l.owner_id = ?1 AND l.visibility = 'public' " +
-        "ORDER BY l.updated_at DESC, l.id DESC LIMIT 30"
-    )
-      .bind(target.id)
-      .all();
-    const previews = await env.DB.prepare(
-      "SELECT list_id, poster_path FROM (" +
-        "SELECT li.list_id AS list_id, " + posterSql(user) + " AS poster_path, " +
-        "ROW_NUMBER() OVER (PARTITION BY li.list_id ORDER BY li.position, li.id) AS rn " +
-        "FROM list_items li JOIN titles t ON t.id = li.title_id " +
-        "WHERE li.list_id IN (SELECT id FROM lists WHERE owner_id = ?1 AND visibility = 'public')" +
-        ") WHERE rn <= 4"
-    )
-      .bind(target.id)
-      .all();
-    const posters = new Map();
-    for (const p of previews.results || []) {
-      if (!p.poster_path) continue;
-      if (!posters.has(p.list_id)) posters.set(p.list_id, []);
-      posters.get(p.list_id).push(TMDB_IMG + p.poster_path);
-    }
-    lists = (rows.results || []).map((r) => ({
-      share_code: r.share_code,
-      title: r.title,
-      description: r.description || "",
-      count: r.n,
-      posters: posters.get(r.id) || [],
-    }));
-  }
-
-  // A private profile shows its numbers and watch time to everyone (like follower counts elsewhere); titles,
-  // lists, badges and the join date are only for the owner and accepted followers.
-  const badges = await computeBadges(env, target.id);
 
   // Bio and links follow the same rule as lists: a private profile shows them only to the owner
   // and accepted followers. Links switched off in Edit profile are not sent to anyone.
