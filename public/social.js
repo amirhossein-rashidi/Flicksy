@@ -746,6 +746,45 @@
     return d;
   }
 
+  // A changed number slides up into place (only the characters that differ). Text written right to left
+  // slides as one piece, because its letters cannot be separated.
+  function slideStat(node, value) {
+    var b = node.firstChild;
+    var from = b.textContent, to = String(value);
+    if (from === to) return;
+    var h = b.offsetHeight;
+    if (from === "\u2013" || !h) { setStat(node, to); return; }
+    setStat(node, to); // gives the final size
+    h = b.offsetHeight || h;
+    var whole = /[\u0590-\u08FF]/.test(from + to);
+    var n = Math.max(from.length, to.length);
+    var a = whole ? [from] : (new Array(n - from.length + 1).join(" ") + from).split("");
+    var z = whole ? [to] : (new Array(n - to.length + 1).join(" ") + to).split("");
+    var cols = [];
+    b.textContent = "";
+    z.forEach(function (ch, i) {
+      if (ch === a[i]) { b.appendChild(document.createTextNode(ch)); return; }
+      var cell = el("i"), col = el("i");
+      cell.style.cssText = "display:inline-block;overflow:hidden;vertical-align:top;font-style:normal;white-space:pre;height:" + h + "px";
+      col.style.cssText = "display:block;font-style:normal;transition:transform .65s cubic-bezier(.22,1,.36,1)";
+      [a[i], ch].forEach(function (c) {
+        var line = el("i", "", c);
+        line.style.cssText = "display:block;font-style:normal;height:" + h + "px;line-height:" + h + "px";
+        col.appendChild(line);
+      });
+      cell.appendChild(col);
+      b.appendChild(cell);
+      cols.push(col);
+    });
+    void b.offsetHeight;
+    cols.forEach(function (col, i) {
+      col.style.transitionDelay = (cols.length - 1 - i) * 60 + "ms";
+      col.style.transform = "translateY(-" + h + "px)";
+    });
+    var run = b.fxRun = (b.fxRun || 0) + 1;
+    setTimeout(function () { if (b.fxRun === run) b.textContent = to; }, 750 + cols.length * 60);
+  }
+
   // Your own followers / following: one sheet with a switch (Followers | Following) and a search box.
   function openFollowSheet(kind, pid) {
     var cur = kind, q = "", data = {};
@@ -1482,16 +1521,50 @@
     view.appendChild(stats);
 
     if (!me.public_id) return;
-    FX.api("/api/profile?id=" + encodeURIComponent(me.public_id)).then(function (res) {
-      if (res.status !== 200 || !head.isConnected) return;
-      var st = res.data.stats || {};
-      sMovies.firstChild.textContent = num(st.movies);
-      sEps.firstChild.textContent = num(st.episodes);
-      setStat(sTime, watchTime(res.data.badges));
-      if (FX.shelvesCounts) FX.shelvesCounts(st);
-      if (FX.badgeAttach) FX.badgeAttach(myName, res.data.badges, { own: true });
-      clear(socHolder);
-      aboutBlock(socHolder, res.data.profile, socLine(st, true));
+
+    // the followers line keeps its place while loading
+    var waiting = socLine(null, false);
+    waiting.style.visibility = "hidden";
+    aboutBlock(socHolder, null, waiting);
+
+    var aboutSign = null, badgeData = null;
+    function show(data, animate) {
+      var st = data.stats || {};
+      var put = animate ? slideStat : setStat;
+      put(sMovies, num(st.movies));
+      put(sEps, num(st.episodes));
+      put(sTime, watchTime(data.badges));
+      // the shelves are added right after this function, so their counts are filled a moment later
+      setTimeout(function () { if (head.isConnected && FX.shelvesCounts) FX.shelvesCounts(st); }, 0);
+      var sign = JSON.stringify(data.badges || null);
+      if (sign !== badgeData && FX.badgeAttach) {
+        badgeData = sign;
+        var mark = myName.querySelector(".bdg");
+        if (mark) mark.remove();
+        FX.badgeAttach(myName, data.badges, { own: true });
+      }
+      var pr = data.profile || {};
+      sign = JSON.stringify([pr.bio, pr.socials, st.followers, st.following]);
+      if (sign !== aboutSign) {
+        aboutSign = sign;
+        clear(socHolder);
+        aboutBlock(socHolder, pr, socLine(st, true));
+      }
+    }
+
+    var saved = FX.cacheRead && FX.cacheRead("head");
+    if (saved && saved.data && saved.data.stats) {
+      try { show(saved.data, false); } catch (e) {}
+    }
+
+    var sentAt = Date.now();
+    FX.api("/api/profile?part=head&id=" + encodeURIComponent(me.public_id)).then(function (res) {
+      if (res.status !== 200) return;
+      var data = { stats: res.data.stats || {}, badges: res.data.badges, profile: { bio: res.data.profile.bio, socials: res.data.profile.socials } };
+      if (FX.cacheSave) FX.cacheSave("head", data, sentAt);
+      if (!head.isConnected) return;
+      // wait until the tab is really on screen, so the change can be measured and seen
+      show(data, !!head.offsetParent);
     }).catch(function () {});
   };
 
