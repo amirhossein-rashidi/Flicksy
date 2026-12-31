@@ -170,10 +170,42 @@
     }
     // anything that is not a plain read changes the user's data: Home and Discover then rebuild when you come back to them
     var writes = init.method !== "GET" && String(path).indexOf("/api/card-") !== 0;
-    if (writes) dataVersion++;
+    if (writes) { dataVersion++; cacheOnWrite(String(path)); }
     return fetch(path, init).then(function (r) {
-      return r.json().then(function (data) { if (writes) dataVersion++; return { status: r.status, data: data }; });
+      return r.json().then(function (data) {
+        if (writes) { dataVersion++; cacheOnWrite(String(path)); }
+        return { status: r.status, data: data };
+      });
     });
+  }
+
+  // ---------- saved copies on the phone ----------
+  // Your own profile numbers and bio are kept, shown at once the next time, and then refreshed from the
+  // server. Nothing about other people is ever saved here. For "Continue watching" no titles are saved, only
+  // whether the row had any, so its space can be kept while it loads.
+  // Every copy carries the time its request was SENT. A copy never replaces a newer one, and an answer to a
+  // request sent before your latest change is not saved.
+  var lastWrite = 0;
+  function cacheKey(name) { return me && me.public_id ? "flicksy_c_" + name + "_" + me.public_id : null; }
+  function cacheRead(name) {
+    try {
+      var k = cacheKey(name), c = k ? JSON.parse(localStorage.getItem(k)) : null;
+      return c && typeof c.t === "number" ? c : null;
+    } catch (e) { return null; }
+  }
+  function cacheSave(name, data, sentAt) {
+    var k = cacheKey(name), old = cacheRead(name);
+    if (!k || sentAt <= lastWrite || (old && old.t > sentAt)) return;
+    try { localStorage.setItem(k, JSON.stringify({ t: sentAt, data: data })); } catch (e) {}
+  }
+  function cacheOnWrite(path) {
+    if (!/^\/api\/(library|episodes|import|backup|account|privacy|follow|badge-pin|profile-header|lists)/.test(path)) return;
+    lastWrite = Date.now();
+    var head = cacheKey("head");
+    try {
+      // bio, links, privacy, pinned badge, reset: the old profile must not be shown again
+      if (head && /^\/api\/(account|privacy|library-reset|badge-pin)/.test(path)) localStorage.removeItem(head);
+    } catch (e) {}
   }
 
   // Adds the chosen language to a URL.
@@ -255,10 +287,12 @@
         return all;
       });
     }
+    var asked = Date.now();
     library.loading = page(0, []).then(function (all) {
       library.loading = null;
       if (!all) return false;
       library.items = all;
+      library.sentAt = asked;
       library.loaded = true;
       library.stale = false;
       ingest(library.items);
@@ -541,6 +575,74 @@
     dotNodes.forEach(function (d, n) { d.addEventListener("click", function (e) { e.stopPropagation(); show(n); startTimer(); }); });
   }
 
+  // The "Continue watching" row. It no longer waits for the whole library: a small request (only the titles
+  // you are watching) fills it, so what you see is always fresh. The full library can bring it up to date too.
+  function isWatching(i) { return getMine(i).status === "watching"; }
+
+  function rowSign(items) {
+    return items.map(function (i) { return [key(i), displayTitle(i), i.poster, i.year, getMine(i).status].join("|"); }).join("~");
+  }
+
+  function fillContinue(cont, holder) {
+    var shown = null, freshAt = 0;
+
+    function draw(items) {
+      var list = items.filter(isWatching);
+      var sign = rowSign(list);
+      cont.style.visibility = "";
+      if (sign === shown) return;
+      shown = sign;
+      var old = holder.firstChild, left = old ? old.scrollLeft : 0;
+      clear(holder);
+      if (!list.length) { cont.classList.add("hidden"); return; }
+      var row = cardsRow(list);
+      // the first posters are on screen: load them right away
+      Array.prototype.slice.call(row.querySelectorAll("img"), 0, 4).forEach(function (img) { img.loading = "eager"; });
+      holder.appendChild(row);
+      cont.classList.remove("hidden");
+      if (left) row.scrollLeft = left;
+    }
+
+    // an invisible card of the same size, so the page does not jump when the titles arrive
+    function reserve() {
+      var row = el("div", "hscroll"), card = el("div", "pcard");
+      card.appendChild(el("div", "pimg"));
+      card.appendChild(el("div", "ptitle", "\u00a0"));
+      card.appendChild(el("div", "psub", "\u00a0"));
+      row.appendChild(card);
+      holder.appendChild(row);
+      cont.style.visibility = "hidden";
+      cont.classList.remove("hidden");
+    }
+
+    function apply(items, sentAt) {
+      if (sentAt < freshAt) return; // an older answer never replaces a newer one
+      freshAt = sentAt;
+      var list = items.filter(isWatching);
+      cacheSave("cont", { had: list.length > 0 }, sentAt);
+      draw(list);
+    }
+
+    // the library is already in memory and up to date: nothing to wait for
+    if (library.loaded && !library.stale) { apply(library.items, Date.now()); return; }
+
+    var saved = cacheRead("cont");
+    if (saved && saved.data && saved.data.had) reserve();
+
+    var sentAt = Date.now();
+    api("/api/library?status=watching&limit=500&counts=0").then(function (res) {
+      if (res.status !== 200 || freshAt > sentAt) return;
+      var items = res.data.items || [];
+      if (sentAt > lastWrite) ingest(items);
+      apply(items, sentAt);
+    }).catch(function () {});
+
+    ensureLibrary(false).then(function (ok) {
+      if (ok) apply(library.items, library.sentAt || sentAt);
+      else if (cont.style.visibility === "hidden") cont.classList.add("hidden");
+    });
+  }
+
   function renderHome() {
     var v = $("view-home");
     clear(v);
@@ -573,13 +675,7 @@
       if (currentTab === "home") buildHero(heroBox, items);
     });
 
-    ensureLibrary(false).then(function () {
-      var watching = library.items.filter(function (i) { return getMine(i).status === "watching"; });
-      if (!watching.length) return;
-      clear(contHolder);
-      contHolder.appendChild(cardsRow(watching));
-      cont.classList.remove("hidden");
-    });
+    fillContinue(cont, contHolder);
 
     v.appendChild(lazyRow("sec_trending", "trending"));
     if (FX.hooks.homeRows) FX.hooks.homeRows(v);
@@ -2704,6 +2800,8 @@
   FX.haptic = haptic;
   FX.problem = problem;
   FX.ingest = ingest;
+  FX.cacheRead = cacheRead;
+  FX.cacheSave = cacheSave;
   FX.openSheet = openSheet;
   FX.closeSheet = closeSheet;
   FX.me = function () { return me; };
