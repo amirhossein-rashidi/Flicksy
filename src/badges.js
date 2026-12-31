@@ -269,7 +269,9 @@ export async function computeBadges(env, userId) {
     return { counts: counts, earned: [], primary: null };
   }
 
+  // The next three reads do not depend on each other, so they run at the same time.
   // the most followed public list of this person
+  const readListFollowers = async () => {
   try {
     const r = await env.DB.prepare(
       "SELECT COALESCE(MAX(c), 0) AS n FROM (" +
@@ -282,8 +284,10 @@ export async function computeBadges(env, userId) {
   } catch (e) {
     // list_follows is added by migration 12
   }
+  };
 
   // badges that are given by hand
+  const readHandBadges = async () => {
   try {
     const rows = await env.DB.prepare("SELECT badge_id FROM user_badges WHERE user_id = ?1").bind(userId).all();
     (rows.results || []).forEach((r) => {
@@ -292,8 +296,9 @@ export async function computeBadges(env, userId) {
   } catch (e) {
     // user_badges is added by migration 13
   }
+  };
 
-  await addExtraCounts(env, userId, counts, seen);
+  await Promise.all([readListFollowers(), readHandBadges(), addExtraCounts(env, userId, counts, seen)]);
   await cachePut(env, userId, "badges", { v: 1, counts: counts, earned: earned });
 
   return finish(counts, earned, await pinnedBadge(env, userId));
