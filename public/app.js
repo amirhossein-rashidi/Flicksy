@@ -170,10 +170,14 @@
     }
     // anything that is not a plain read changes the user's data: Home and Discover then rebuild when you come back to them
     var writes = init.method !== "GET" && String(path).indexOf("/api/card-") !== 0;
-    if (writes) { dataVersion++; cacheOnWrite(String(path)); }
+    if (writes) { dataVersion++; cacheOnWrite(String(path), init.method); }
     return fetch(path, init).then(function (r) {
       return r.json().then(function (data) {
-        if (writes) { dataVersion++; cacheOnWrite(String(path)); }
+        if (writes) {
+          dataVersion++;
+          cacheOnWrite(String(path), init.method);
+          if (r.status === 200 && data) profileSaved(String(path), data);
+        }
         return { status: r.status, data: data };
       });
     });
@@ -198,13 +202,34 @@
     if (!k || sentAt <= lastWrite || (old && old.t > sentAt)) return;
     try { localStorage.setItem(k, JSON.stringify({ t: sentAt, data: data })); } catch (e) {}
   }
-  function cacheOnWrite(path) {
+  // A new bio, new links or another pinned badge go straight into the saved profile and onto the screen.
+  function profileSaved(path, data) {
+    var part = null, value = null, a = data.account;
+    if (path === "/api/account" && a) {
+      part = "profile";
+      value = { bio: a.bio, socials: a.socials_visible ? a.socials : {} };
+    } else if (path === "/api/badge-pin" && data.badges) {
+      part = "badges";
+      value = data.badges;
+    }
+    if (!part) return;
+    var k = cacheKey("head"), c = cacheRead("head");
+    if (k && c && c.data) {
+      c.data[part] = value;
+      c.t = Date.now();
+      try { localStorage.setItem(k, JSON.stringify(c)); } catch (e) {}
+    }
+    if (FX.onProfileSaved) FX.onProfileSaved(part, value);
+  }
+  function cacheOnWrite(path, method) {
     if (!/^\/api\/(library|episodes|import|backup|account|privacy|follow|badge-pin|profile-header|lists)/.test(path)) return;
     lastWrite = Date.now();
     var head = cacheKey("head");
     try {
-      // bio, links, privacy, pinned badge, reset: the old profile must not be shown again
-      if (head && /^\/api\/(account|privacy|library-reset|badge-pin)/.test(path)) localStorage.removeItem(head);
+      // Reset or a deleted account: the old profile must not be shown again
+      if (head && (path.indexOf("/api/library-reset") === 0 || (path === "/api/account" && method === "DELETE"))) {
+        localStorage.removeItem(head);
+      }
     } catch (e) {}
   }
 
