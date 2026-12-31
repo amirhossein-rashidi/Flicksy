@@ -1527,8 +1527,9 @@
     waiting.style.visibility = "hidden";
     aboutBlock(socHolder, null, waiting);
 
-    var aboutSign = null, badgeData = null;
+    var aboutSign = null, badgeData = null, shown = null, changed = {}, changedAt = {};
     function show(data, animate) {
+      shown = data;
       var st = data.stats || {};
       var put = animate ? slideStat : setStat;
       put(sMovies, num(st.movies));
@@ -1552,6 +1553,15 @@
       }
     }
 
+    // saved in Edit profile (or a badge pinned) while this tab stays open underneath: show it right away
+    FX.onProfileSaved = function (part, value) {
+      changed[part] = value;
+      changedAt[part] = Date.now();
+      if (!head.isConnected || !shown) return;
+      shown[part] = value;
+      show(shown, false);
+    };
+
     var saved = FX.cacheRead && FX.cacheRead("head");
     if (saved && saved.data && saved.data.stats) {
       try { show(saved.data, false); } catch (e) {}
@@ -1561,6 +1571,8 @@
     FX.api("/api/profile?part=head&id=" + encodeURIComponent(me.public_id)).then(function (res) {
       if (res.status !== 200) return;
       var data = { stats: res.data.stats || {}, badges: res.data.badges, profile: { bio: res.data.profile.bio, socials: res.data.profile.socials } };
+      // an answer asked before your latest save must not bring the old value back
+      Object.keys(changed).forEach(function (p) { if (changedAt[p] >= sentAt) data[p] = changed[p]; });
       if (FX.cacheSave) FX.cacheSave("head", data, sentAt);
       if (!head.isConnected) return;
       // wait until the tab is really on screen, so the change can be measured and seen
