@@ -109,18 +109,22 @@ export async function handleLibraryList(url, env, user) {
     "(SELECT MAX(wl.watched_on) FROM watch_log wl WHERE wl.user_id = ut.user_id AND wl.title_id = ut.title_id), " +
     "ut.finished_at, ut.started_at, ut.created_at) DESC, ut.id DESC" + tail;
 
-  let rows;
-  try {
-    rows = await env.DB.prepare(fast).bind(...binds).all();
-  } catch (e) {
-    // migration 18 has not been run yet: use the original (slower) ordering
-    rows = await env.DB.prepare(slow).bind(...binds).all();
-  }
-  const countRows = await env.DB.prepare(
-    "SELECT status, COUNT(*) AS n FROM user_titles WHERE user_id = ?1 GROUP BY status"
-  )
-    .bind(user.id)
-    .all();
+  const readRows = async () => {
+    try {
+      return await env.DB.prepare(fast).bind(...binds).all();
+    } catch (e) {
+      // migration 18 has not been run yet: use the original (slower) ordering
+      return env.DB.prepare(slow).bind(...binds).all();
+    }
+  };
+  // ?counts=0 (the Home "Continue watching" row) does not need the numbers, so they are not read.
+  const readCounts = async () => {
+    if (url.searchParams.get("counts") === "0") return { results: [] };
+    return env.DB.prepare("SELECT status, COUNT(*) AS n FROM user_titles WHERE user_id = ?1 GROUP BY status")
+      .bind(user.id)
+      .all();
+  };
+  const [rows, countRows] = await Promise.all([readRows(), readCounts()]);
 
   const counts = {};
   for (const s of STATUSES) counts[s] = 0;
