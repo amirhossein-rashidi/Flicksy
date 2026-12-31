@@ -1,8 +1,21 @@
 # Flicksy – HANDOFF (read this first in a new chat)
 
-Last updated: Dec 30, 2026.
+Last updated: Dec 31, 2026.
 
-## Dec 30, 2026 (READ FIRST; newer than everything below)
+## Dec 31, 2026 (READ FIRST; newer than everything below)
+**Speed work, stage 1: done, uploaded, he says everything looks fine.** No SQL.
+- Profile tab: `/api/profile?part=head` (no lists); server queries run in parallel (also in `computeBadges`).
+- Own stats + bio are saved on the phone (`flicksy_c_head_<public_id>`), shown at once, then refreshed. Changed numbers slide up (he picked "Slide" over count-up and fade). Never cache other people's profiles.
+- Saving bio/links or pinning a badge updates the saved copy and the open tab at once. The copy is dropped only on Reset and account delete (privacy changes nothing on your own view).
+- Every copy has the time its request was SENT: older never replaces newer; answers asked before a change are not saved.
+- Home "Continue watching": own small request (`/api/library?status=watching&counts=0`). Titles are NOT cached (he disliked seeing a finished show for a moment); only "had a row", to reserve its space.
+- No preload of Profile (his decision). Posters stay 342px; first 4 of Continue watching load eagerly.
+Versions: `app.js?v=80`, `social.js?v=67`.
+
+**Stage 2 (not started, decide after new D1 Insights):** ready counters for movies / series / episodes (one SQL with triggers, one extra row written per tick). Watch time stays as now. He wants counters checked against real counts before the code is deployed. Expected speed gain is small: badges still read the whole history for watch time.
+**Not measured:** load times (he only says it feels faster).
+
+## Dec 30, 2026
 **Fix brief from his audit agent (Muse): steps 1 and 2 are done, uploaded, and he says the app works.**
 - Migration 29 run (indexes: lower(username), comments(user_id, deleted)). Latest schema_version = 29.
 - `/bot/fix-posters` and `src/fixposters.js` removed. `/bot/setup?key=...` needs the Cloudflare secret `ADMIN_KEY` (NOT added yet: he asked to do it later, so remind him when the bot next needs re-registering; the bot works without it).
