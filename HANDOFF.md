@@ -1,8 +1,9 @@
 # Flicksy – HANDOFF (read this first in a new chat)
 
-Last updated: Dec 31, 2026.
+Last updated: Jan 1, 2027.
 
 ## Dec 31, 2026 (READ FIRST; newer than everything below)
+**Jan 1, 2027:** inline-results top button sends EMPTY initData: inside Telegram `app.js` now opens `?startapp=home` instead of the fatal screen (not yet confirmed on his phone); Privacy has "Find my Public lists by ID" again (`inline_hidden`); Notifications uses cards with notes below. Versions: `app.js?v=81`, `settings-pages.js?v=2`, `settings.css?v=9`.
 **Speed work, stage 1: done, uploaded, he says everything looks fine.** No SQL.
 - Profile tab: `/api/profile?part=head` (no lists); server queries run in parallel (also in `computeBadges`).
 - Own stats + bio are saved on the phone (`flicksy_c_head_<public_id>`), shown at once, then refreshed. Changed numbers slide up (he picked "Slide" over count-up and fade). Never cache other people's profiles.
