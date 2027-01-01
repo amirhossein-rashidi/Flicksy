@@ -2883,7 +2883,7 @@
     p.appendChild(button("btn primary", OPEN_APP[I18N.lang] || OPEN_APP.en, openMainApp));
     box.appendChild(p);
     v.appendChild(box);
-    // open by itself only once, and never if this page is already the result of that link (no loops)
+    // Telegram on Android ignores this without a recent tap, so the button stays. Only once, and never if this page is already the result of that link (no loops)
     if (!autoOpened && readStartParam() !== "home") { autoOpened = true; openMainApp(); }
   }
 
@@ -2941,10 +2941,10 @@
   function start(attempt) {
     initData = readInitData();
     if (!initData) {
-      if (attempt < 6) { setTimeout(function () { start(attempt + 1); }, 300); return; }
-      // Inside Telegram without sign-in data means the button above inline results (Telegram sends none there):
-      // hand over to the main Mini App. Outside Telegram nothing changes.
+      // Inside Telegram without sign-in data means the button above inline results (Telegram sends none there,
+      // and waiting does not help): offer the main Mini App right away. Outside Telegram nothing changes.
       if (insideTelegram()) { showOpenInApp(); return; }
+      if (attempt < 6) { setTimeout(function () { start(attempt + 1); }, 300); return; }
       showFatal(t("err_open_tg"));
       return;
     }
