@@ -90,17 +90,19 @@
 .fxset .switch.on::after { transform: translateX(20px); background: var(--accent-label); }
 [dir="rtl"] .fxset .switch.on::after { transform: translateX(-20px); }
 
-/* notifications: flat rows with In app / Bot switches */
+/* notifications: cards like the other pages, with In app / Bot switch columns */
 .fxset .notif-cols { display: flex; gap: 20px; flex: 0 0 auto; }
 .fxset .notif-cols .col { width: 50px; display: grid; place-items: center; }
-.fxset .notif-head { display: flex; align-items: flex-end; gap: 14px; padding: 4px 2px 0; }
+.fxset .notif-head { display: flex; align-items: flex-end; gap: 14px; padding: 4px 14px 6px; }
 .fxset .notif-head .tx { flex: 1; }
 .fxset .notif-head .col { font-size: 12.5px; color: var(--s-muted); text-align: center; }
-.fxset .notif-row { display: flex; align-items: center; gap: 14px; padding: 16px 2px; border-bottom: 1px solid var(--divider); }
+.fxset .notif-row { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 14px; position: relative; }
+.fxset .notif-row + .notif-row::before {
+  content: ""; position: absolute; top: 0; inset-inline-start: 14px; inset-inline-end: 0;
+  height: 1px; background: var(--divider);
+}
 .fxset .notif-row .tx { flex: 1; min-width: 0; }
-.fxset .notif-row .tt { display: block; font-size: 15.5px; font-weight: 600; line-height: 1.35; letter-spacing: -.1px; }
-.fxset .notif-row .sub { display: block; font-size: 13px; color: var(--s-muted); line-height: 1.45; margin-top: 2px; }
-.fxset .notif-label { margin: 22px 2px 0; }
+.fxset .notif-row .tt { display: block; font-size: 15px; font-weight: 500; line-height: 1.35; padding: 8px 0; }
 
 /* language picker */
 .fxset .s-check { flex: 0 0 auto; color: var(--accent); display: grid; place-items: center; width: 22px; }
