@@ -148,7 +148,9 @@ async function answerInline(env, iq, origin) {
     results: results,
     cache_time: personal ? 0 : 20,
     is_personal: personal,
-    button: { text: results.length ? words.open : words.none, web_app: { url: origin + "/" } },
+    // Not web_app: a Mini App opened from this button gets no sign-in data. It goes to the bot chat instead,
+    // where /start answers with the normal "Open Flicksy" button.
+    button: { text: results.length ? words.open : words.none, start_parameter: "app" },
   };
   await tg(env, "answerInlineQuery", payload);
 }
