@@ -23,15 +23,14 @@
     "nf_app": "In app",
     "nf_bot": "Bot",
     "nf_reply": "Replies",
-    "nf_reply_s": "Someone answers your comment",
     "nf_like": "Likes",
-    "nf_like_s": "Someone likes your comment",
     "nf_follow": "New followers",
-    "nf_follow_s": "Follows and follow requests",
     "nf_list_follow": "List followers",
-    "nf_list_follow_s": "Someone follows your list",
     "nf_bot_h": "Bot messages",
-    "nf_bot_all": "Send notifications to the bot chat",
+    "nf_bot_all": "Send to bot chat",
+    "nf_note": "Replies and likes on your comments, new followers and requests, and people who follow your lists.",
+    "p_byid": "Find my Public lists by ID",
+    "p_byid_note": "Anyone who types your Flicksy ID after @flicksyrobot can send your Public lists. A private profile is never found this way.",
     "nf_bot_all_s": "Turn off to stop all bot messages",
     "nf_fail": "Couldn't save. Try again.",
     "nf_unavail": "Notification settings aren't available yet.",
@@ -61,15 +60,14 @@
     "nf_app": "در اپ",
     "nf_bot": "ربات",
     "nf_reply": "پاسخ‌ها",
-    "nf_reply_s": "کسی به نظرت پاسخ می‌دهد",
     "nf_like": "لایک‌ها",
-    "nf_like_s": "کسی نظرت را می‌پسندد",
     "nf_follow": "دنبال‌کننده‌ی جدید",
-    "nf_follow_s": "دنبال‌کردن و درخواست دنبال‌کردن",
     "nf_list_follow": "دنبال‌کننده‌ی لیست",
-    "nf_list_follow_s": "کسی لیستت را دنبال می‌کند",
     "nf_bot_h": "پیام‌های ربات",
-    "nf_bot_all": "ارسال اعلان‌ها به چت ربات",
+    "nf_bot_all": "ارسال به چت ربات",
+    "nf_note": "پاسخ و لایک نظرهایت، دنبال‌کننده‌ها و درخواست‌های جدید، و کسانی که لیستت را دنبال می‌کنند.",
+    "p_byid": "پیدا شدن لیست‌های عمومی با آیدی",
+    "p_byid_note": "هر کس آیدی Flicksy تو را بعد از @flicksyrobot بنویسد، می‌تواند لیست‌های عمومی‌ات را بفرستد. پروفایل خصوصی این‌طور پیدا نمی‌شود.",
     "nf_bot_all_s": "خاموش کنی هیچ پیامی به ربات نمی‌آید",
     "nf_fail": "ذخیره نشد. دوباره تلاش کن.",
     "nf_unavail": "تنظیمات اعلان هنوز فعال نشده است.",
@@ -99,15 +97,14 @@
     "nf_app": "في التطبيق",
     "nf_bot": "البوت",
     "nf_reply": "الردود",
-    "nf_reply_s": "عندما يردّ أحد على تعليقك",
     "nf_like": "الإعجابات",
-    "nf_like_s": "عندما يعجبه أحد تعليقك",
     "nf_follow": "متابعون جدد",
-    "nf_follow_s": "المتابعات وطلبات المتابعة",
     "nf_list_follow": "متابعو القوائم",
-    "nf_list_follow_s": "عندما يتابع أحد قائمتك",
     "nf_bot_h": "رسائل البوت",
-    "nf_bot_all": "أرسل الإشعارات إلى محادثة البوت",
+    "nf_bot_all": "الإرسال إلى محادثة البوت",
+    "nf_note": "الردود والإعجابات على تعليقاتك، والمتابعون والطلبات الجديدة، ومن يتابع قوائمك.",
+    "p_byid": "العثور على قوائمي العامة بالمعرّف",
+    "p_byid_note": "من يكتب معرّف Flicksy الخاص بك بعد ‎@flicksyrobot يستطيع إرسال قوائمك العامة. الملف الخاص لا يمكن العثور عليه هكذا.",
     "nf_bot_all_s": "أوقفه لإيقاف كل رسائل البوت",
     "nf_fail": "تعذّر الحفظ. حاول مجدداً.",
     "nf_unavail": "إعدادات الإشعارات غير متاحة بعد.",
@@ -137,15 +134,14 @@
     "nf_app": "Uygulamada",
     "nf_bot": "Bot",
     "nf_reply": "Yanıtlar",
-    "nf_reply_s": "Biri yorumuna yanıt verince",
     "nf_like": "Beğeniler",
-    "nf_like_s": "Biri yorumunu beğenince",
     "nf_follow": "Yeni takipçiler",
-    "nf_follow_s": "Takipler ve takip istekleri",
     "nf_list_follow": "Liste takipçileri",
-    "nf_list_follow_s": "Biri listeni takip edince",
     "nf_bot_h": "Bot mesajları",
-    "nf_bot_all": "Bildirimleri bot sohbetine gönder",
+    "nf_bot_all": "Bot sohbetine gönder",
+    "nf_note": "Yorumlarına gelen yanıt ve beğeniler, yeni takipçiler ve istekler, listelerini takip edenler.",
+    "p_byid": "Listelerim kimlikle bulunsun",
+    "p_byid_note": "@flicksyrobot'tan sonra Flicksy kimliğini yazan herkes herkese açık listelerini gönderebilir. Gizli profil bu yolla bulunmaz.",
     "nf_bot_all_s": "Tüm bot mesajlarını durdurmak için kapat",
     "nf_fail": "Kaydedilemedi. Tekrar dene.",
     "nf_unavail": "Bildirim ayarları henüz kullanılamıyor.",
@@ -175,15 +171,14 @@
     "nf_app": "В приложении",
     "nf_bot": "Бот",
     "nf_reply": "Ответы",
-    "nf_reply_s": "Кто-то отвечает на твой комментарий",
     "nf_like": "Лайки",
-    "nf_like_s": "Кому-то нравится твой комментарий",
     "nf_follow": "Новые подписчики",
-    "nf_follow_s": "Подписки и запросы на подписку",
     "nf_list_follow": "Подписчики списков",
-    "nf_list_follow_s": "Кто-то подписался на твой список",
     "nf_bot_h": "Сообщения бота",
-    "nf_bot_all": "Присылать уведомления в чат с ботом",
+    "nf_bot_all": "Присылать в чат с ботом",
+    "nf_note": "Ответы и лайки к твоим комментариям, новые подписчики и запросы, подписки на твои списки.",
+    "p_byid": "Находить мои списки по ID",
+    "p_byid_note": "Тот, кто напишет твой Flicksy ID после @flicksyrobot, сможет отправить твои публичные списки. Закрытый профиль так не найти.",
     "nf_bot_all_s": "Выключи, чтобы бот ничего не присылал",
     "nf_fail": "Не удалось сохранить. Попробуй ещё раз.",
     "nf_unavail": "Настройки уведомлений пока недоступны.",
@@ -213,15 +208,14 @@
     "nf_app": "En la app",
     "nf_bot": "Bot",
     "nf_reply": "Respuestas",
-    "nf_reply_s": "Alguien responde a tu comentario",
     "nf_like": "Me gusta",
-    "nf_like_s": "A alguien le gusta tu comentario",
     "nf_follow": "Nuevos seguidores",
-    "nf_follow_s": "Seguidores y solicitudes de seguimiento",
     "nf_list_follow": "Seguidores de listas",
-    "nf_list_follow_s": "Alguien sigue tu lista",
     "nf_bot_h": "Mensajes del bot",
-    "nf_bot_all": "Enviar notificaciones al chat del bot",
+    "nf_bot_all": "Enviar al chat del bot",
+    "nf_note": "Respuestas y me gusta en tus comentarios, nuevos seguidores y solicitudes, y quienes siguen tus listas.",
+    "p_byid": "Encontrar mis listas por ID",
+    "p_byid_note": "Quien escriba tu ID de Flicksy después de @flicksyrobot puede enviar tus listas públicas. Un perfil privado nunca aparece así.",
     "nf_bot_all_s": "Desactívalo para parar todos los mensajes del bot",
     "nf_fail": "No se pudo guardar. Inténtalo de nuevo.",
     "nf_unavail": "Los ajustes de notificaciones aún no están disponibles.",
@@ -251,15 +245,14 @@
     "nf_app": "Dans l'appli",
     "nf_bot": "Bot",
     "nf_reply": "Réponses",
-    "nf_reply_s": "Quelqu'un répond à ton commentaire",
     "nf_like": "J'aime",
-    "nf_like_s": "Quelqu'un aime ton commentaire",
     "nf_follow": "Nouveaux abonnés",
-    "nf_follow_s": "Abonnements et demandes d'abonnement",
     "nf_list_follow": "Abonnés aux listes",
-    "nf_list_follow_s": "Quelqu'un suit ta liste",
     "nf_bot_h": "Messages du bot",
-    "nf_bot_all": "Envoyer les notifications dans le chat du bot",
+    "nf_bot_all": "Envoyer au chat du bot",
+    "nf_note": "Réponses et j’aime sur tes commentaires, nouveaux abonnés et demandes, et personnes qui suivent tes listes.",
+    "p_byid": "Trouver mes listes par ID",
+    "p_byid_note": "Toute personne qui écrit ton ID Flicksy après @flicksyrobot peut envoyer tes listes publiques. Un profil privé reste introuvable ainsi.",
     "nf_bot_all_s": "Désactive pour arrêter tous les messages du bot",
     "nf_fail": "Impossible d'enregistrer. Réessaie.",
     "nf_unavail": "Les réglages de notifications ne sont pas encore disponibles.",
@@ -289,15 +282,14 @@
     "nf_app": "In der App",
     "nf_bot": "Bot",
     "nf_reply": "Antworten",
-    "nf_reply_s": "Jemand antwortet auf deinen Kommentar",
     "nf_like": "Likes",
-    "nf_like_s": "Jemandem gefällt dein Kommentar",
     "nf_follow": "Neue Follower",
-    "nf_follow_s": "Follower und Folgeanfragen",
     "nf_list_follow": "Listen-Follower",
-    "nf_list_follow_s": "Jemand folgt deiner Liste",
     "nf_bot_h": "Bot-Nachrichten",
-    "nf_bot_all": "Benachrichtigungen an den Bot-Chat senden",
+    "nf_bot_all": "An den Bot-Chat senden",
+    "nf_note": "Antworten und Likes zu deinen Kommentaren, neue Follower und Anfragen sowie Follower deiner Listen.",
+    "p_byid": "Meine Listen per ID finden",
+    "p_byid_note": "Wer deine Flicksy-ID nach @flicksyrobot schreibt, kann deine öffentlichen Listen senden. Ein privates Profil wird so nie gefunden.",
     "nf_bot_all_s": "Ausschalten, um alle Bot-Nachrichten zu stoppen",
     "nf_fail": "Speichern fehlgeschlagen. Versuch es nochmal.",
     "nf_unavail": "Die Benachrichtigungseinstellungen sind noch nicht verfügbar.",
@@ -368,6 +360,13 @@
         adv.appendChild(item(st("p_follows"), function () { return state.follows_visible !== false; }, function (n) { return { follows_visible: n }; }));
         box.appendChild(adv);
         box.appendChild(S.note(st("p_note2")));
+
+        // Public lists by Flicksy ID (inline mode). The server stores the opposite: inline_hidden.
+        var byId = S.group("inner");
+        byId.style.marginTop = "10px";
+        byId.appendChild(item(st("p_byid"), function () { return !state.inline_hidden; }, function (n) { return { inline_hidden: !n }; }));
+        box.appendChild(byId);
+        box.appendChild(S.note(st("p_byid_note")));
       }).catch(function () {
         FX.clear(box);
         box.appendChild(FX.msg(netErr(), true));
@@ -376,7 +375,7 @@
   }
 
   // ---------- Notifications ----------
-  var ROWS = [["reply", "nf_reply", "nf_reply_s"], ["like", "nf_like", "nf_like_s"], ["follow", "nf_follow", "nf_follow_s"], ["list_follow", "nf_list_follow", "nf_list_follow_s"]];
+  var ROWS = [["reply", "nf_reply"], ["like", "nf_like"], ["follow", "nf_follow"], ["list_follow", "nf_list_follow"]];
 
   function saveNotif(patch, undo) {
     FX.api("/api/notif-prefs", { method: "PUT", body: patch }).then(function (res) {
@@ -387,11 +386,10 @@
     }).catch(function () { undo(); FX.toast(st("nf_fail"), true); });
   }
 
-  function notifRow(title, sub, cells) {
+  function notifRow(title, cells) {
     var row = el("div", "notif-row");
     var tx = el("span", "tx");
     tx.appendChild(el("span", "tt", title));
-    tx.appendChild(el("span", "sub", sub));
     row.appendChild(tx);
     var cols = el("span", "notif-cols");
     cells.forEach(function (c) {
@@ -431,12 +429,18 @@
           }, title);
         }
 
+        var main = S.group("notif-card");
         ROWS.forEach(function (r) {
-          box.appendChild(notifRow(st(r[1]), st(r[2]), [flip(r[0] + "_app", st(r[1])), flip(r[0] + "_bot", st(r[1]))]));
+          main.appendChild(notifRow(st(r[1]), [flip(r[0] + "_app", st(r[1])), flip(r[0] + "_bot", st(r[1]))]));
         });
+        box.appendChild(main);
+        box.appendChild(S.note(st("nf_note")));
 
-        box.appendChild(el("p", "sec-label notif-label", st("nf_bot_h")));
-        box.appendChild(notifRow(st("nf_bot_all"), st("nf_bot_all_s"), [null, flip("bot_all", st("nf_bot_all"))]));
+        box.appendChild(S.label(st("nf_bot_h")));
+        var bot = S.group("notif-card");
+        bot.appendChild(notifRow(st("nf_bot_all"), [null, flip("bot_all", st("nf_bot_all"))]));
+        box.appendChild(bot);
+        box.appendChild(S.note(st("nf_bot_all_s")));
       }).catch(function () { FX.clear(box); box.appendChild(FX.msg(st("nf_fail"), true)); });
     });
   }
