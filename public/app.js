@@ -2862,6 +2862,31 @@
     v.appendChild(box);
   }
 
+  function insideTelegram() {
+    var app = window.Telegram && Telegram.WebApp;
+    return !!(app && app.platform && app.platform !== "unknown");
+  }
+
+  var OPEN_APP = { en: "Open Flicksy", fa: "باز کردن Flicksy", ar: "افتح Flicksy", tr: "Flicksy'yi aç", ru: "Открыть Flicksy", es: "Abrir Flicksy", fr: "Ouvrir Flicksy", de: "Flicksy öffnen" };
+  var autoOpened = false;
+
+  function openMainApp() {
+    try { Telegram.WebApp.openTelegramLink("https://t.me/flicksyrobot?startapp=home"); } catch (e) {}
+  }
+
+  function showOpenInApp() {
+    var v = $("view-home");
+    clear(v);
+    var box = el("div", "empty");
+    box.appendChild(icon("film", 44));
+    var p = el("p", "");
+    p.appendChild(button("btn primary", OPEN_APP[I18N.lang] || OPEN_APP.en, openMainApp));
+    box.appendChild(p);
+    v.appendChild(box);
+    // open by itself only once, and never if this page is already the result of that link (no loops)
+    if (!autoOpened && readStartParam() !== "home") { autoOpened = true; openMainApp(); }
+  }
+
   // A shared link looks like https://t.me/flicksyrobot?startapp=list-CODE ; Telegram hands us "list-CODE" (older links: "l_CODE").
   function readStartParam() {
     try {
@@ -2917,6 +2942,9 @@
     initData = readInitData();
     if (!initData) {
       if (attempt < 6) { setTimeout(function () { start(attempt + 1); }, 300); return; }
+      // Inside Telegram without sign-in data means the button above inline results (Telegram sends none there):
+      // hand over to the main Mini App. Outside Telegram nothing changes.
+      if (insideTelegram()) { showOpenInApp(); return; }
       showFatal(t("err_open_tg"));
       return;
     }
